@@ -1,3 +1,8 @@
+<p align="center">
+  <img src="public/wordmark.png" alt="Constant Lift" width="480"><br>
+  <img src="public/logo.png" alt="A grey cat lifting a dumbbell" width="200">
+</p>
+
 # Constant Lift
 
 **Don't drop it.**

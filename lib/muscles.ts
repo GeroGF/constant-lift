@@ -18,6 +18,16 @@ const GROUPS: Record<string, string> = {
   abdominals: "Abs",
 };
 
+export type Kind = "push" | "pull" | "legs" | "mixed";
+
+const KIND: Record<string, Kind> = {
+  Chest: "push", Shoulders: "push", Triceps: "push",
+  Back: "pull", Biceps: "pull",
+  Quads: "legs", Hamstrings: "legs", Glutes: "legs", Calves: "legs",
+};
+
+export const kindOf = (muscle: string): Kind => KIND[muscle] ?? "mixed";
+
 export type MuscleStatus = {
   name: string;
   days: number;
@@ -56,4 +66,21 @@ export function muscleStatus(workouts: HevyWorkout[], templates: ExerciseTemplat
       return [{ name, days, usualGap: rhythm.usualGap, limit: rhythm.limit, overdue: days >= rhythm.limit }];
     })
     .sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.days - a.days);
+}
+
+/** De qué va cada entreno, según el músculo principal de la mayoría de sus series. */
+export function workoutKinds(workouts: HevyWorkout[], templates: ExerciseTemplate[]): Record<string, Kind> {
+  const byId = new Map(templates.map((t) => [t.id, t.primary_muscle_group]));
+  return Object.fromEntries(
+    workouts.map((w) => {
+      const sets = { push: 0, pull: 0, legs: 0, mixed: 0 };
+      for (const e of w.exercises) {
+        const kind = kindOf(GROUPS[byId.get(e.exercise_template_id) ?? ""] ?? "");
+        sets[kind] += e.sets.filter((s) => s.type !== "warmup").length;
+      }
+      const total = sets.push + sets.pull + sets.legs;
+      const main = (["push", "pull", "legs"] as const).find((k) => sets[k] > total * 0.6);
+      return [w.id, main ?? "mixed"];
+    }),
+  );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
 import { MAX_DAYS, musclesPastRest, RISK_HIGH, RISK_START, stageAt, type Stage } from "@/lib/what-if";
 import { Session } from "./session";
@@ -30,32 +31,34 @@ type Props = {
   muscles: { name: string; days: number; limit: number }[];
   workouts: HevyWorkout[];
   assisted: string[];
+  unit: Unit;
+  onUnit: (unit: Unit) => void;
+  injured: boolean;
+  onInjured: (injured: boolean) => void;
+  onDay: (day: number) => void;
 };
 
-export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted }: Props) {
-  const [open, setOpen] = useState(daysOff >= limit);
+export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit, onUnit, injured, onInjured, onDay }: Props) {
   const start = Math.min(daysOff, MAX_DAYS);
   const [day, setDay] = useState(Math.min(Math.max(limit, start), MAX_DAYS));
 
-  if (!open) {
-    return (
-      <button className="button" onClick={() => setOpen(true)}>
-        What if I stop training today?
-      </button>
-    );
+  function pick(next: number) {
+    setDay(next);
+    onDay(next);
   }
 
   const stage = stageAt(day, limit);
   const past = musclesPastRest(muscles, day - daysOff);
   const date = dateFormat.format(new Date(now + (day - daysOff) * 86_400_000));
   const marks = [
-    { day: limit, label: "We check in" },
+    { day: limit, label: "Past your rest" },
     { day: RISK_START, label: "3 weeks" },
     { day: RISK_HIGH, label: "8 weeks" },
   ].filter((m) => m.day >= start && m.day <= MAX_DAYS);
 
   return (
     <section className="what-if" aria-labelledby="what-if-title">
+      <div className="card pad">
       <h2 id="what-if-title">{daysOff >= limit ? "Where you are now" : "If you stopped training today"}</h2>
       <label htmlFor="days-off">
         <strong>{day} {day === 1 ? "day" : "days"} off</strong> <span className="muted">{date}</span>
@@ -66,12 +69,13 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted }: Pro
         min={start}
         max={MAX_DAYS}
         value={day}
-        onChange={(e) => setDay(Number(e.target.value))}
+        style={{ "--fill": `${((day - start) / Math.max(1, MAX_DAYS - start)) * 100}%` } as React.CSSProperties}
+        onChange={(e) => pick(Number(e.target.value))}
         aria-valuetext={`${day} days off, ${date}. ${STAGES[stage].title}`}
       />
       <div className="jumps">
         {marks.map((m) => (
-          <button key={m.label} className="quiet" aria-pressed={day === m.day} onClick={() => setDay(m.day)}>
+          <button key={m.label} className="jump" aria-pressed={day === m.day} onClick={() => pick(m.day)}>
             {m.label}
           </button>
         ))}
@@ -85,21 +89,16 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted }: Pro
           {past.length === muscles.length && past.length > 1 ? "every muscle you train" : past.join(", ")}
         </p>
       )}
-      <p>
-        <span className="muted">Constant Lift: </span>
-        {day < limit
-          ? `stays quiet until day ${limit}.`
-          : day === limit
-            ? "sends its first check-in today."
-            : `first checked in on day ${limit}.`}
-      </p>
+      {day < limit && <p><span className="muted">Normal rest for you: </span>up to day {limit - 1}.</p>}
 
       <p className="muted small">
         Based on general research (<a href="https://pubmed.ncbi.nlm.nih.gov/23529287/">detraining</a>,{" "}
         <a href="https://pubmed.ncbi.nlm.nih.gov/33629972/">maintenance</a>), not a measurement of your body.
       </p>
 
-      {day >= limit && workouts.length > 0 && <Session day={day} workouts={workouts} assisted={assisted} />}
+      </div>
+
+      {day >= limit && workouts.length > 0 && <Session day={day} workouts={workouts} assisted={assisted} unit={unit} onUnit={onUnit} hurt={injured} onHurt={onInjured} />}
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CUTS, planComeback, showWeight, suggestedCut, type PlannedExercise, type Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
+import { UnitToggle } from "./unit";
 
 const ERRORS: Record<string, string> = {
   expired: "Your Hevy session ended. Reload the page and try again.",
@@ -18,11 +19,11 @@ const amount = (e: PlannedExercise) => {
   return `${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}`;
 };
 
-export function Session({ day, workouts, assisted }: { day: number; workouts: HevyWorkout[]; assisted: string[] }) {
+type Props = { day: number; workouts: HevyWorkout[]; assisted: string[]; unit: Unit; onUnit: (unit: Unit) => void; hurt: boolean; onHurt: (hurt: boolean) => void };
+
+export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }: Props) {
   const [workoutId, setWorkoutId] = useState(workouts[0].id);
   const [chosenCut, setCut] = useState<number | null>(null);
-  const [unit, setUnit] = useState<Unit>("kg");
-  const [hurt, setHurt] = useState(false);
   const [status, setStatus] = useState<{ kind: "idle" | "saving" | "saved" | "error"; error?: string }>({ kind: "idle" });
 
   const workout = workouts.find((w) => w.id === workoutId) ?? workouts[0];
@@ -53,10 +54,13 @@ export function Session({ day, workouts, assisted }: { day: number; workouts: He
   }
 
   return (
-    <div className="session">
-      <h3>Your way back</h3>
+    <div className="card pad session">
+      <div className="row">
+        <h2>Your way back</h2>
+        <UnitToggle unit={unit} onUnit={onUnit} />
+      </div>
       <label className="check">
-        <input type="checkbox" checked={hurt} onChange={(e) => setHurt(e.target.checked)} />
+        <input type="checkbox" checked={hurt} onChange={(e) => onHurt(e.target.checked)} />
         I'm coming back from an injury or something hurts
       </label>
       {hurt ? (
@@ -80,15 +84,8 @@ export function Session({ day, workouts, assisted }: { day: number; workouts: He
                 ))}
               </select>
             </label>
-            <label>
-              Units
-              <select value={unit} onChange={(e) => setUnit(e.target.value as Unit)}>
-                <option value="kg">kg</option>
-                <option value="lb">lb</option>
-              </select>
-            </label>
           </div>
-          <ul>
+          <ul className="plan">
             {plan.map((e, i) => (
               <li key={i}>
                 <span>{e.title}</span>
