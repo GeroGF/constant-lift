@@ -6,6 +6,7 @@ export const COOKIES = {
   refresh: "cb_refresh",
   username: "cb_username",
   state: "cb_state",
+  routine: "cb_routine",
 } as const;
 
 // httpOnly: el JavaScript de la página no puede leer los tokens.
@@ -30,4 +31,5 @@ export function clearSession(res: NextResponse) {
   res.cookies.delete(COOKIES.access);
   res.cookies.delete(COOKIES.refresh);
   res.cookies.delete(COOKIES.username);
+  res.cookies.delete(COOKIES.routine);
 }

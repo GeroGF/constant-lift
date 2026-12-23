@@ -1,6 +1,8 @@
-# Comeback
+# Constant Lift
 
-Notices when you drift away from training, and makes coming back easy.
+**Don't drop it.**
+
+Tells you if you're keeping up with your Hevy routines, and checks in when you start missing sessions.
 An independent companion for [Hevy](https://www.hevyapp.com). Not affiliated with or endorsed by Hevy.
 
 ## Run it locally
@@ -17,10 +19,13 @@ npm run dev
 
 Open http://localhost:3000 and press **Connect with Hevy**.
 
+Run the tests with `npm test`.
+
 ## Status
 
 - [x] Connect a Hevy account and read workouts
-- [ ] Learn each person's normal pace
-- [ ] "What if I stop training today?"
-- [ ] Comeback session saved to Hevy
+- [x] Learn each person's normal pace, overall and per muscle
+- [x] Compare each week and each routine with what you usually do
+- [x] "What if I stop training today?"
+- [x] Easy return session saved to Hevy
 - [ ] Email alerts

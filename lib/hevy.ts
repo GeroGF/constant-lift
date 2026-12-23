@@ -1,13 +1,13 @@
 // Todo lo que habla con Hevy pasa por aquí. Solo se usa en el servidor.
 const WEB = process.env.HEVY_WEB_URL ?? "https://hevy.com";
 const API = process.env.HEVY_API_URL ?? "https://api.hevyapp.com";
-const PAGE_SIZE = 10; // máximo que permite la API
-const MAX_PAGES = 30; // los 300 entrenos más recientes
 
 export type HevySet = {
   type: string;
   weight_kg: number | null;
   reps: number | null;
+  distance_meters?: number | null;
+  duration_seconds?: number | null;
 };
 
 export type HevyWorkout = {
@@ -15,7 +15,21 @@ export type HevyWorkout = {
   title: string;
   start_time: string;
   end_time: string;
-  exercises: { title: string; exercise_template_id: string; sets: HevySet[] }[];
+  routine_id?: string | null;
+  exercises: { title: string; exercise_template_id: string; superset_id?: number | null; sets: HevySet[] }[];
+};
+
+export type HevyRoutine = {
+  id: string;
+  title: string;
+  exercises: { title: string; exercise_template_id: string; sets: { type: string }[] }[];
+};
+
+export type ExerciseTemplate = {
+  id: string;
+  type?: string;
+  primary_muscle_group: string;
+  secondary_muscle_groups: string[];
 };
 
 export type HevyTokens = {
@@ -26,8 +40,8 @@ export type HevyTokens = {
 };
 
 export class HevyError extends Error {
-  constructor(public status: number) {
-    super(`Hevy respondió ${status}`);
+  constructor(public status: number, public code?: string) {
+    super(`Hevy respondió ${status}${code ? ` (${code})` : ""}`);
   }
 }
 
@@ -79,25 +93,80 @@ export function refreshTokens(refreshToken: string) {
   return requestTokens({ grant_type: "refresh_token", refresh_token: refreshToken });
 }
 
-async function getPage(token: string, page: number) {
-  const res = await fetch(`${API}/v1/workouts?page=${page}&pageSize=${PAGE_SIZE}`, {
+async function getPage<T>(token: string, path: string, page: number, pageSize: number) {
+  const res = await fetch(`${API}${path}?page=${page}&pageSize=${pageSize}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new HevyError(res.status);
-  return (await res.json()) as { page_count: number; workouts: HevyWorkout[] };
+  return (await res.json()) as { page_count: number } & T;
 }
 
-export async function getWorkouts(token: string): Promise<HevyWorkout[]> {
-  const first = await getPage(token, 1);
-  const all = [...first.workouts];
-  const last = Math.min(first.page_count, MAX_PAGES);
+async function getAll<T>(token: string, path: string, pageSize: number, maxPages: number) {
+  const first = await getPage<T>(token, path, 1, pageSize);
+  const pages = [first];
+  const last = Math.min(first.page_count, maxPages);
   // De 4 en 4 para no saturar la API de Hevy.
   for (let page = 2; page <= last; page += 4) {
-    const pages = [page, page + 1, page + 2, page + 3].filter((p) => p <= last);
-    const results = await Promise.all(pages.map((p) => getPage(token, p)));
-    all.push(...results.flatMap((r) => r.workouts));
+    const batch = [page, page + 1, page + 2, page + 3].filter((p) => p <= last);
+    pages.push(...(await Promise.all(batch.map((p) => getPage<T>(token, path, p, pageSize)))));
   }
-  return all.sort((a, b) => Date.parse(b.start_time) - Date.parse(a.start_time));
+  return pages;
+}
+
+/** Los 300 entrenos más recientes, del más nuevo al más antiguo. */
+export async function getWorkouts(token: string): Promise<HevyWorkout[]> {
+  const pages = await getAll<{ workouts: HevyWorkout[] }>(token, "/v1/workouts", 10, 30);
+  return pages
+    .flatMap((p) => p.workouts)
+    .sort((a, b) => Date.parse(b.start_time) - Date.parse(a.start_time));
+}
+
+/** Qué músculos trabaja cada ejercicio, incluidos los que haya creado el usuario. */
+export async function getExerciseTemplates(token: string): Promise<ExerciseTemplate[]> {
+  const pages = await getAll<{ exercise_templates: ExerciseTemplate[] }>(token, "/v1/exercise_templates", 100, 20);
+  return pages.flatMap((p) => p.exercise_templates);
+}
+
+/** Las rutinas guardadas en Hevy. */
+export async function getRoutines(token: string): Promise<HevyRoutine[]> {
+  const pages = await getAll<{ routines: HevyRoutine[] }>(token, "/v1/routines", 10, 20);
+  return pages.flatMap((p) => p.routines);
+}
+
+export async function getWorkout(token: string, id: string): Promise<HevyWorkout> {
+  const res = await fetch(`${API}/v1/workouts/${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new HevyError(res.status);
+  const data = await res.json();
+  return data.workout ?? data;
+}
+
+/**
+ * Actualiza la rutina que creó Constant Lift o, si ya no existe, crea una nueva.
+ * Nunca toca otras rutinas: solo se usa el id que guardamos al crearla.
+ */
+export async function saveRoutine(token: string, routineId: string | undefined, routine: { title: string; notes: string; exercises: object[] }) {
+  const send = (method: "POST" | "PUT", path: string, body: object) =>
+    fetch(`${API}${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(15_000),
+    });
+
+  let res = routineId ? await send("PUT", `/v1/routines/${encodeURIComponent(routineId)}`, { routine }) : null;
+  if (res?.ok) return routineId;
+  if (!res || res.status === 404) res = await send("POST", "/v1/routines", { routine: { ...routine, folder_id: null } });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new HevyError(res.status, typeof data?.error === "string" ? data.error.slice(0, 200) : undefined);
+  }
+  const data = await res.json().catch(() => null);
+  const created = Array.isArray(data?.routine) ? data.routine[0] : (data?.routine ?? data);
+  return typeof created?.id === "string" ? (created.id as string) : undefined;
 }
