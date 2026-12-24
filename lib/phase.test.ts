@@ -59,8 +59,8 @@ test("solo propone subir lo que se ha repetido sin perder repeticiones", () => {
     w(5, { squat: [90, [8, 7]], bench: [80, [8, 8]], curl: [14, [10, 10]], row: [55, [8, 8]], assisted: [30, [8, 8]] }),
   ];
   assert.deepEqual(readyToGoUp(list, ["assisted"], "kg", now), [
-    { title: "squat", now: "90 kg", next: "92.5 kg" },
-    { title: "curl", now: "14 kg", next: "15 kg" },
+    { title: "squat", now: 90, next: 92.5 },
+    { title: "curl", now: 14, next: 15 },
   ]);
   const twice = w(1, { squat: [90, [8, 8]] });
   twice.exercises.push(twice.exercises[0]);

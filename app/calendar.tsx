@@ -2,18 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { dayKey, gapDays, monthGrid, monthKey, monthsBetween } from "@/lib/calendar";
-import { showWeight, type Unit } from "@/lib/comeback";
+import type { Unit } from "@/lib/comeback";
+import type { Format, Messages } from "@/lib/i18n";
 import type { HevySet, HevyWorkout } from "@/lib/hevy";
 import type { Kind } from "@/lib/muscles";
-import { emptyRun, markHoliday, REASONS, setMarks, weekTarget, type Marks, type Reason } from "@/lib/marks";
+import { daysFrom, emptyRun, MAX_TRIP, REASONS, setMarks, setTrip, shiftDay, tripAt, weekTarget, type Marks, type Reason, type Trip } from "@/lib/marks";
+import { useLang } from "./lang";
+import { TripCard, TripPlanner } from "./trip";
 import { UnitToggle } from "./unit";
 
-export const KINDS: Record<Kind, string> = { push: "Push", pull: "Pull", legs: "Legs", mixed: "Mixed" };
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" });
-const dayFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
-const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
+export const KINDS: Kind[] = ["push", "pull", "legs", "mixed"];
 const monthDate = (key: string) => new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1);
+
+export type Draft = { trip: Trip; previous: Trip | null };
 
 type Props = {
   now: number;
@@ -25,13 +26,20 @@ type Props = {
   onUnit: (unit: Unit) => void;
   marks: Marks;
   onMarks: (marks: Marks) => void;
+  /** Vacaciones que se están eligiendo; `previous` son las que se cambian. */
+  draft: Draft | null;
+  onDraft: (draft: Draft | null) => void;
   /** Entrenos que se pedían en una semana concreta. */
   targetOf: (monday: string, sunday: string) => number;
 };
 
-export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks, onMarks, targetOf }: Props) {
+export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf }: Props) {
+  const { t, f } = useLang();
+  const c = t.calendar;
   const today = new Date(now);
   const todayKey = dayKey(today);
+  // Mientras se eligen las vacaciones, el calendario ya las enseña.
+  const marks = useMemo(() => (draft ? setTrip(saved, draft.trip, draft.previous) : saved), [saved, draft]);
   const byDay = useMemo(() => {
     const map = new Map<string, HevyWorkout[]>();
     for (const w of [...workouts].reverse()) {
@@ -45,43 +53,63 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
     [gaps],
   );
   const firstDay = new Date(workouts[workouts.length - 1].start_time);
-  const months = monthsBetween(firstDay, today);
+  // Se puede mirar un año por delante, para apuntar viajes.
+  const months = monthsBetween(firstDay, new Date(today.getFullYear(), today.getMonth() + 12, 1));
 
   const [month, setMonth] = useState(monthKey(today));
   const [selected, setSelected] = useState(byDay.has(todayKey) ? todayKey : dayKey(new Date(workouts[0].start_time)));
+
+  // Al empezar a planear, o al cambiar el primer día, se va a su mes.
+  const [shown, setShown] = useState<string | undefined>(undefined);
+  if (draft?.trip.from !== shown) {
+    setShown(draft?.trip.from);
+    if (draft && months.includes(draft.trip.from.slice(0, 7))) setMonth(draft.trip.from.slice(0, 7));
+  }
+
+  function pickDay(key: string) {
+    if (!draft) {
+      setSelected(key);
+      return;
+    }
+    // Planeando: tocar un día posterior pone el último; uno anterior, el primero.
+    const { trip } = draft;
+    const days = key >= trip.from ? daysFrom(trip.from, key) + 1 : trip.days;
+    onDraft({ ...draft, trip: { from: key < trip.from ? key : trip.from, days: Math.min(MAX_TRIP, days) } });
+  }
 
   function goTo(next: string) {
     setMonth(next);
     // Al cambiar de mes se abre su último entreno, para no dejar el detalle vacío.
     const latest = [...byDay.keys()].filter((k) => k.startsWith(next)).sort().pop();
-    setSelected(latest ?? `${next}-01`);
+    if (!draft) setSelected(latest ?? `${next}-01`);
   }
 
+  const trip = tripAt(marks, selected);
   const index = months.indexOf(month);
   const weeks = monthGrid(month);
   const inMonth = [...byDay].filter(([k]) => k.startsWith(month)).reduce((n, [, list]) => n + list.length, 0);
 
   return (
-    <div className="calendar-layout">
-      <section className="card calendar" aria-label="Workout calendar">
+    <div className="calendar-layout" data-planning={draft ? "" : undefined}>
+      <section className="card calendar" aria-label={c.label}>
         <div className="month-bar">
-          <button className="icon" aria-label="Previous month" disabled={index >= months.length - 1} onClick={() => goTo(months[index + 1])}>
+          <button className="icon" aria-label={c.previous} disabled={index >= months.length - 1} onClick={() => goTo(months[index + 1])}>
             <Arrow left />
           </button>
-          <select aria-label="Month" value={month} onChange={(e) => goTo(e.target.value)}>
+          <select aria-label={c.month} value={month} onChange={(e) => goTo(e.target.value)}>
             {months.map((m) => (
-              <option key={m} value={m}>{monthFormat.format(monthDate(m))}</option>
+              <option key={m} value={m}>{f.month(monthDate(m))}</option>
             ))}
           </select>
-          <button className="icon" aria-label="Next month" disabled={index <= 0} onClick={() => goTo(months[index - 1])}>
+          <button className="icon" aria-label={c.next} disabled={index <= 0} onClick={() => goTo(months[index - 1])}>
             <Arrow />
           </button>
-          <span className="month-count">{inMonth} {inMonth === 1 ? "workout" : "workouts"}</span>
+          {month <= monthKey(today) && <span className="month-count">{c.count(inMonth)}</span>}
         </div>
 
         <div className="grid" key={month}>
-          {WEEKDAYS.map((d) => <span key={d} className="weekday" aria-hidden="true">{d}</span>)}
-          <span className="weekday" aria-hidden="true">Week</span>
+          {f.weekdays.map((d) => <span key={d} className="weekday" aria-hidden="true">{d}</span>)}
+          <span className="weekday" aria-hidden="true">{c.week}</span>
           {weeks.map((week) => {
             const done = week.reduce((n, d) => n + (byDay.get(d.key)?.length ?? 0), 0);
             const explained = week.filter((d) => marks[d.key] && !byDay.has(d.key));
@@ -98,8 +126,8 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
                 const mark = list.length ? undefined : marks[d.key];
                 const long = missed.has(d.key) && !list.length && !mark;
                 const label = [
-                  dayFormat.format(d.date),
-                  list.length ? list.map((w) => w.title).join(" and ") : mark ? REASONS[mark] : long ? "longer break" : "no workout",
+                  f.longDay(d.date),
+                  list.length ? list.map((w) => w.title).join(", ") : mark ? t.reasons[mark] : long ? c.longer : c.none,
                 ].join(", ");
                 return (
                   <button
@@ -110,17 +138,19 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
                     data-mark={mark}
                     data-outside={d.inMonth ? undefined : ""}
                     aria-label={label}
-                    aria-pressed={selected === d.key}
+                    aria-pressed={!draft && selected === d.key}
                     aria-current={d.key === todayKey ? "date" : undefined}
-                    disabled={d.key > todayKey && !mark}
+                    data-future={d.key > todayKey ? "" : undefined}
+                    data-start={mark === "holiday" && marks[shiftDay(d.key, -1)] !== "holiday" ? "" : undefined}
+                    data-end={mark === "holiday" && marks[shiftDay(d.key, 1)] !== "holiday" ? "" : undefined}
                     onClick={() => {
-                      setSelected(d.key);
-                      if (!d.inMonth && months.includes(d.key.slice(0, 7))) setMonth(d.key.slice(0, 7));
+                      pickDay(d.key);
+                      if (!draft && !d.inMonth && months.includes(d.key.slice(0, 7))) setMonth(d.key.slice(0, 7));
                     }}
                   >
                     <span className="disc">{d.date.getDate()}</span>
                     {list.length > 1 && <small>{list.length}</small>}
-                    {mark && <small><MarkIcon reason={mark} /></small>}
+                    {mark && (mark !== "holiday" || marks[shiftDay(d.key, -1)] !== "holiday") && <small><MarkIcon reason={mark} /></small>}
                   </button>
                 );
               }),
@@ -130,13 +160,34 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
         </div>
 
         <ul className="legend">
-          {(Object.keys(KINDS) as Kind[]).filter((k) => workouts.some((w) => (kinds[w.id] ?? "mixed") === k)).map((k) => <li key={k}><i data-kind={k} />{KINDS[k]}</li>)}
-          {missed.size > 0 && <li><i data-missed="" />Longer break</li>}
+          {KINDS.filter((k) => workouts.some((w) => (kinds[w.id] ?? "mixed") === k)).map((k) => <li key={k}><i data-kind={k} />{t.kinds[k]}</li>)}
+          {missed.size > 0 && <li><i data-missed="" />{c.longer}</li>}
+          {Object.values(marks).includes("holiday") && <li><i data-holiday="" />{t.reasons.holiday}</li>}
         </ul>
-        {usual !== null && <p className="hint">Every workout loads a plate on that week's bar. {usual === 0 ? "No workouts asked right now." : `You're aiming for ${usual} a week.`}</p>}
+        {draft ? <p className="hint">{c.tapLast}</p> : usual !== null && <p className="hint">{c.plates} {usual === 0 ? c.noGoal : t.says.aiming(usual)}</p>}
       </section>
 
-      <DayDetail
+      {draft ? (
+        <TripPlanner
+          trip={draft.trip}
+          editing={draft.previous !== null}
+          today={todayKey}
+          onTrip={(trip) => onDraft({ ...draft, trip })}
+          onSave={() => {
+            onMarks(marks);
+            setSelected(draft.trip.from);
+            onDraft(null);
+          }}
+          onCancel={() => onDraft(null)}
+        />
+      ) : trip && !byDay.has(selected) ? (
+        <TripCard
+          trip={trip}
+          today={todayKey}
+          onEdit={() => onDraft({ trip, previous: trip })}
+          onRemove={() => onMarks(setTrip(saved, null, trip))}
+        />
+      ) : <DayDetail
         dayId={selected}
         workouts={byDay.get(selected) ?? []}
         kinds={kinds}
@@ -147,18 +198,20 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
         onMarks={onMarks}
         unit={unit}
         onUnit={onUnit}
-      />
+        onHoliday={(days) => onDraft({ trip: { from: selected, days }, previous: null })}
+      />}
     </div>
   );
 }
 
 function Plates({ loaded, done, usual, judged, hidden }: { loaded: Kind[]; done: number; usual: number | null; judged: boolean; hidden: boolean }) {
+  const { t } = useLang();
   if (hidden) return <span />;
-  if (usual === 0 && done === 0) return <span className="plates"><span className="count">Off</span></span>;
+  if (usual === 0 && done === 0) return <span className="plates"><span className="count">{t.calendar.off}</span></span>;
   const total = Math.min(Math.max(done, usual ?? 0), 7);
   const short = judged && usual !== null && done < usual;
   return (
-    <span className="plates" data-short={short ? "" : undefined} role="img" aria-label={usual === null ? `${done} workouts this week` : `${done} of your usual ${usual} this week`}>
+    <span className="plates" data-short={short ? "" : undefined} role="img" aria-label={t.calendar.done(done, usual)}>
       <span className="sleeve">
         {Array.from({ length: total }, (_, i) => <i key={i} data-kind={loaded[i]} />)}
       </span>
@@ -167,51 +220,40 @@ function Plates({ loaded, done, usual, judged, hidden }: { loaded: Kind[]; done:
   );
 }
 
-function DayDetail({ dayId, workouts, kinds, missed, today, run, marks, onMarks, unit, onUnit }: {
+function DayDetail({ dayId, workouts, kinds, missed, today, run, marks, onMarks, unit, onUnit, onHoliday }: {
   dayId: string; workouts: HevyWorkout[]; kinds: Record<string, Kind>; missed: boolean; today: string;
-  run: string[]; marks: Marks; onMarks: (marks: Marks) => void; unit: Unit; onUnit: (unit: Unit) => void;
+  run: string[]; marks: Marks; onMarks: (marks: Marks) => void; unit: Unit; onUnit: (unit: Unit) => void; onHoliday: (days: number) => void;
 }) {
+  const { t, f } = useLang();
   const [y, m, d] = dayId.split("-").map(Number);
   const isToday = dayId === today;
   const mark = marks[dayId];
-  const openEnded = run.at(-1) === today || dayId > today;
-  const tomorrow = new Date(y, m - 1, d + 1);
-  let back = tomorrow;
-  while (marks[dayKey(back)] === "holiday") back = new Date(back.getFullYear(), back.getMonth(), back.getDate() + 1);
+  const future = dayId > today;
+  // Si el descanso ya terminó, se propone lo que quedaba de él; si sigue, una semana al menos.
+  const rest = run.filter((k) => k >= dayId).length;
+  const holidayDays = run.at(-1) === today || future ? Math.max(7, rest) : rest;
   return (
     <section className="day-detail" aria-live="polite">
       <div className="row">
-        <h2>{isToday ? "Today" : dayFormat.format(new Date(y, m - 1, d))}</h2>
+        <h2>{isToday ? t.day.today : f.capital(f.longDay(new Date(y, m - 1, d)))}</h2>
         {workouts.length > 0 && <UnitToggle unit={unit} onUnit={onUnit} />}
       </div>
       {workouts.length === 0 && (
         <div className="card pad reasons">
-          <p>
-            {missed && !mark ? "By this day your break was longer than your normal rest. " : isToday ? "Nothing logged yet. " : "No workout logged. "}
-            Hevy can't tell a planned rest from a skipped day, so you decide.
-          </p>
-          <div role="group" aria-label="What was this day?">
-            {(Object.keys(REASONS) as Reason[]).map((r) => (
-              <button key={r} aria-pressed={mark === r} onClick={() => onMarks(setMarks(marks, [dayId], mark === r ? null : r))}>
-                <MarkIcon reason={r} />{REASONS[r]}
+          {future ? <p>{t.day.future}</p> : <p>
+            {missed && !mark ? t.day.missed : isToday ? t.day.nothingYet : t.day.nothing} {t.day.decide}
+          </p>}
+          <div role="group" aria-label={t.day.question}>
+            {(REASONS).filter((r) => !future || r === "holiday").map((r) => (
+              <button key={r} aria-pressed={mark === r} onClick={() => (r === "holiday" ? onHoliday(holidayDays) : onMarks(setMarks(marks, [dayId], mark === r ? null : r)))}>
+                <MarkIcon reason={r} />{r === "holiday" && future ? t.day.holidayFrom : t.reasons[r]}
               </button>
             ))}
           </div>
           {mark && mark !== "trained" && run.length > 1 && run.some((k) => marks[k] !== mark) && (
             <button className="whole" onClick={() => onMarks(setMarks(marks, run, mark))}>
-              Use it for the whole break ({run.length} days)
+              {t.day.whole(run.length)}
             </button>
-          )}
-          {mark === "holiday" && openEnded && (
-            <label>
-              Back to training on
-              <input
-                type="date"
-                min={dayKey(tomorrow)}
-                value={dayKey(back)}
-                onChange={(e) => e.target.value > dayId && onMarks(markHoliday(marks, dayId, e.target.value))}
-              />
-            </label>
           )}
         </div>
       )}
@@ -221,6 +263,7 @@ function DayDetail({ dayId, workouts, kinds, missed, today, run, marks, onMarks,
 }
 
 function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; unit: Unit }) {
+  const { t, f } = useLang();
   const start = new Date(workout.start_time);
   const minutes = Math.round((Date.parse(workout.end_time) - start.getTime()) / 60_000);
   const working = workout.exercises.flatMap((e) => e.sets).filter((s) => s.type !== "warmup");
@@ -232,10 +275,10 @@ function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; un
       <header>
         <h3>{workout.title}</h3>
         <dl>
-          <div><dt>Started</dt><dd>{timeFormat.format(start)}</dd></div>
-          {minutes > 0 && minutes < 600 && <div><dt>Time</dt><dd>{minutes} min</dd></div>}
-          <div><dt>Sets</dt><dd>{working.length}</dd></div>
-          {total > 0 && <div><dt>Volume</dt><dd>{Math.round(total).toLocaleString("en-GB")} {unit}</dd></div>}
+          <div><dt>{t.day.started}</dt><dd>{f.time(start)}</dd></div>
+          {minutes > 0 && minutes < 600 && <div><dt>{t.day.time}</dt><dd>{minutes} min</dd></div>}
+          <div><dt>{t.day.sets}</dt><dd>{working.length}</dd></div>
+          {total > 0 && <div><dt>{t.day.volume}</dt><dd>{f.whole(total)} {unit}</dd></div>}
         </dl>
       </header>
       <ul>
@@ -245,7 +288,7 @@ function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; un
             <ol>
               {e.sets.map((s, j) => (
                 <li key={j} data-warmup={s.type === "warmup" ? "" : undefined}>
-                  {describe(s, unit)}{s.type === "warmup" && <span> warm-up</span>}
+                  {describe(s, unit, t, f)}{s.type === "warmup" && <span> {t.day.warmup}</span>}
                 </li>
               ))}
             </ol>
@@ -256,14 +299,14 @@ function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; un
   );
 }
 
-function describe(s: HevySet, unit: Unit) {
+function describe(s: HevySet, unit: Unit, t: Messages, f: Format) {
   const parts = [
-    s.weight_kg ? showWeight(s.weight_kg, unit) : null,
-    s.reps ? `${s.reps}${s.weight_kg ? "" : " reps"}` : null,
+    s.weight_kg ? f.weight(s.weight_kg, unit) : null,
+    s.reps ? `${s.reps}${s.weight_kg ? "" : ` ${t.day.reps}`}` : null,
     s.distance_meters ? `${s.distance_meters} m` : null,
     s.duration_seconds ? `${Math.floor(s.duration_seconds / 60)}:${String(Math.round(s.duration_seconds % 60)).padStart(2, "0")}` : null,
   ].filter(Boolean);
-  return parts.length ? parts.join(" × ") : "Done";
+  return parts.length ? parts.join(" × ") : t.day.done;
 }
 
 const MARK_PATHS: Record<Reason, string> = {

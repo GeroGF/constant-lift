@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { ExerciseTemplate, HevyWorkout } from "./hevy";
 import { muscleStatus } from "./muscles";
 import { musclesPastRest, stageAt } from "./what-if";
-import { daysSince, getRhythm, pastBreaks, weeklyPace } from "./rhythm";
+import { breakLevel, daysSince, getRhythm, pastBreaks, weeklyPace } from "./rhythm";
 
 const START = Date.UTC(2026, 8, 1, 18);
 const at = (day: number) => new Date(START + day * 86_400_000).toISOString();
@@ -74,4 +74,10 @@ test("el simulador suma los días que cada músculo ya llevaba", () => {
   const muscles = [{ name: "Chest", days: 3, limit: 8 }, { name: "Quads", days: 0, limit: 8 }];
   assert.deepEqual(musclesPastRest(muscles, 5), ["Chest"]);
   assert.deepEqual(musclesPastRest(muscles, 8), ["Chest", "Quads"]);
+});
+
+test("el parón se agrava según el ritmo de cada persona", () => {
+  assert.deepEqual([4, 5, 9, 10, 19, 20].map((d) => breakLevel(d, 5)), [0, 1, 1, 2, 2, 3]);
+  assert.deepEqual([10, 11, 22, 44].map((d) => breakLevel(d, 11)), [0, 1, 2, 3]);
+  assert.equal(breakLevel(200, Infinity), 0);
 });

@@ -2,13 +2,8 @@
 // se ven igual. Estas marcas son lo que la persona nos cuenta de cada día.
 import { addDays, dayKey } from "./calendar";
 
-export const REASONS = {
-  rest: "Planned rest",
-  trained: "Trained, not logged",
-  sick: "Sick or injured",
-  holiday: "Holiday",
-} as const;
-export type Reason = keyof typeof REASONS;
+export const REASONS = ["rest", "trained", "sick", "holiday"] as const;
+export type Reason = (typeof REASONS)[number];
 export type Marks = Record<string, Reason>;
 
 const parseKey = (key: string) => {
@@ -20,7 +15,7 @@ export function parseMarks(raw: string | null): Marks {
   try {
     const data = JSON.parse(raw ?? "{}");
     return Object.fromEntries(
-      Object.entries(data).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === "string" && Object.hasOwn(REASONS, v)),
+      Object.entries(data).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === "string" && (REASONS as readonly string[]).includes(v)),
     ) as Marks;
   } catch {
     return {};
@@ -46,22 +41,55 @@ export function setMarks(marks: Marks, days: string[], reason: Reason | null): M
   return next;
 }
 
-/** Marca vacaciones desde un día hasta la víspera de la vuelta. */
-export function markHoliday(marks: Marks, from: string, back: string): Marks {
+/** Unas vacaciones: el primer día y cuántos dura el viaje. */
+export type Trip = { from: string; days: number };
+
+export const MAX_TRIP = 120;
+export const shiftDay = (key: string, days: number) => dayKey(addDays(parseKey(key), days));
+export const daysFrom = (from: string, to: string) => Math.round((parseKey(to).getTime() - parseKey(from).getTime()) / 86_400_000);
+
+/** Las vacaciones a las que pertenece un día: todos los días seguidos marcados así. */
+export function tripAt(marks: Marks, day: string): Trip | null {
+  if (marks[day] !== "holiday") return null;
+  let from = day;
+  let to = day;
+  while (marks[shiftDay(from, -1)] === "holiday") from = shiftDay(from, -1);
+  while (marks[shiftDay(to, 1)] === "holiday") to = shiftDay(to, 1);
+  return { from, days: daysFrom(from, to) + 1 };
+}
+
+/** Las vacaciones de ahora o, si no hay, las próximas. */
+export function nextTrip(marks: Marks, today: string): Trip | null {
+  const day = Object.keys(marks).filter((k) => k >= today && marks[k] === "holiday").sort()[0];
+  return day ? tripAt(marks, day) : null;
+}
+
+/** Guarda unas vacaciones. Si se están cambiando, primero borra las fechas de antes. */
+export function setTrip(marks: Marks, trip: Trip | null, previous: Trip | null = null): Marks {
   const next = { ...marks };
-  for (let k = from; next[k] === "holiday"; k = dayKey(addDays(parseKey(k), 1))) delete next[k];
-  for (let k = from, i = 0; k < back && i < 366; k = dayKey(addDays(parseKey(k), 1)), i++) next[k] = "holiday";
+  for (let i = 0; previous && i < previous.days; i++) {
+    const k = shiftDay(previous.from, i);
+    if (next[k] === "holiday") delete next[k];
+  }
+  // Un entreno que se apuntó a mano sigue siendo un entreno.
+  for (let i = 0; trip && i < Math.min(trip.days, MAX_TRIP); i++) {
+    const k = shiftDay(trip.from, i);
+    if (next[k] !== "trained") next[k] = "holiday";
+  }
   return next;
 }
 
-/** Días sin entrenar que cuentan: se quitan los que tienen una explicación. */
+/**
+ * Días sin entrenar que cuentan: se quitan los que tienen una explicación.
+ * Volver de vacaciones empieza de cero: lo de antes del viaje ya no importa.
+ */
 export function unexplainedDays(daysOff: number, lastWorkout: string, today: string, marks: Marks) {
   const since = Object.entries(marks).filter(([k]) => k > lastWorkout && k <= today);
-  const lastTrained = since.filter(([, r]) => r === "trained").map(([k]) => k).sort().pop();
-  const base = lastTrained
-    ? Math.round((parseKey(today).getTime() - parseKey(lastTrained).getTime()) / 86_400_000)
+  const restart = since.filter(([, r]) => r === "trained" || r === "holiday").map(([k]) => k).sort().pop();
+  const base = restart
+    ? Math.round((parseKey(today).getTime() - parseKey(restart).getTime()) / 86_400_000)
     : daysOff;
-  const excused = since.filter(([k, r]) => r !== "trained" && k > (lastTrained ?? lastWorkout)).length;
+  const excused = since.filter(([k, r]) => r !== "trained" && k > (restart ?? lastWorkout)).length;
   return Math.max(0, base - excused);
 }
 

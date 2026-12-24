@@ -1,27 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import { CUTS, planComeback, showWeight, suggestedCut, type PlannedExercise, type Unit } from "@/lib/comeback";
+import { CUTS, planComeback, suggestedCut, type PlannedExercise, type Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
+import type { Messages } from "@/lib/i18n";
+import { useLang } from "./lang";
 import { UnitToggle } from "./unit";
 
-const ERRORS: Record<string, string> = {
-  expired: "Your Hevy session ended. Reload the page and try again.",
-  limit: "Your Hevy plan allows 4 routines and you already have them. Delete one in Hevy, then save again.",
-  scope: "Constant Lift doesn't have permission to save routines. Disconnect and connect Hevy again.",
-};
-
-const amount = (e: PlannedExercise) => {
+const amount = (e: PlannedExercise, t: Messages) => {
   const s = e.sets[0];
   if (s.reps) return `${e.sets.length} × ${s.reps}`;
   if (s.duration_seconds) return `${e.sets.length} × ${s.duration_seconds} s`;
   if (s.distance_meters) return `${e.sets.length} × ${s.distance_meters} m`;
-  return `${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}`;
+  return t.session.sets(e.sets.length);
 };
 
 type Props = { day: number; workouts: HevyWorkout[]; assisted: string[]; unit: Unit; onUnit: (unit: Unit) => void; hurt: boolean; onHurt: (hurt: boolean) => void };
 
 export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }: Props) {
+  const { t, f, lang } = useLang();
+  const s = t.session;
+  const errors: Record<string, string> = s.errors;
   const [workoutId, setWorkoutId] = useState(workouts[0].id);
   const [chosenCut, setCut] = useState<number | null>(null);
   const [status, setStatus] = useState<{ kind: "idle" | "saving" | "saved" | "error"; error?: string }>({ kind: "idle" });
@@ -30,7 +29,7 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }:
   const cut = chosenCut ?? suggestedCut(day);
   const plan = planComeback(workout, cut, unit, new Set(assisted));
   // Lo guardado deja de coincidir en cuanto se cambia algo.
-  const key = `${workoutId}-${cut}-${unit}`;
+  const key = `${workoutId}-${cut}-${unit}-${lang}`;
   const [savedKey, setSavedKey] = useState("");
   const saved = status.kind === "saved" && savedKey === key;
 
@@ -40,7 +39,7 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }:
       const res = await fetch("/api/comeback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workoutId, cut, unit }),
+        body: JSON.stringify({ workoutId, cut, unit, lang }),
       });
       if (res.ok) {
         setSavedKey(key);
@@ -56,31 +55,31 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }:
   return (
     <div className="card pad session">
       <div className="row">
-        <h2>Your way back</h2>
+        <h2>{s.title}</h2>
         <UnitToggle unit={unit} onUnit={onUnit} />
       </div>
       <label className="check">
         <input type="checkbox" checked={hurt} onChange={(e) => onHurt(e.target.checked)} />
-        I'm coming back from an injury or something hurts
+        {s.hurt}
       </label>
       {hurt ? (
-        <p>Then we won't guess a session for you. Check with a doctor or physio first, and come back when you're cleared to train.</p>
+        <p>{s.noSession}</p>
       ) : (
         <>
           <div className="options">
             <label>
-              Session
+              {s.session}
               <select value={workoutId} onChange={(e) => setWorkoutId(e.target.value)}>
                 {workouts.map((w, i) => (
-                  <option key={w.id} value={w.id}>{w.title}{i === 0 ? " (your last)" : ""}</option>
+                  <option key={w.id} value={w.id}>{w.title}{i === 0 ? ` ${s.yourLast}` : ""}</option>
                 ))}
               </select>
             </label>
             <label>
-              Weight
+              {s.weight}
               <select value={cut} onChange={(e) => setCut(Number(e.target.value))}>
                 {CUTS.map((c) => (
-                  <option key={c} value={c}>{c ? `${c}% less` : "Same weight"}{c === suggestedCut(day) ? " (suggested)" : ""}</option>
+                  <option key={c} value={c}>{c ? s.less(c) : s.same}{c === suggestedCut(day) ? ` ${s.suggested}` : ""}</option>
                 ))}
               </select>
             </label>
@@ -90,21 +89,21 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }:
               <li key={i}>
                 <span>{e.title}</span>
                 <span className="muted">
-                  was {e.setsBefore} {e.setsBefore === 1 ? "set" : "sets"}{e.weightBefore ? ` from ${showWeight(e.weightBefore, unit)}` : ""}
+                  {s.was(e.setsBefore, e.weightBefore ? f.weight(e.weightBefore, unit) : null)}
                 </span>
-                <span>{amount(e)}{e.sets[0].weight_kg ? `, ${showWeight(e.sets[0].weight_kg, unit)}` : ""}</span>
+                <span>{amount(e, t)}{e.sets[0].weight_kg ? `, ${f.weight(e.sets[0].weight_kg, unit)}` : ""}</span>
               </li>
             ))}
           </ul>
           <button className="button" onClick={save} disabled={status.kind === "saving" || saved}>
-            {status.kind === "saving" ? "Saving…" : saved ? "Saved to Hevy" : "Save to Hevy"}
+            {status.kind === "saving" ? s.saving : saved ? s.saved : s.save}
           </button>
           <p className="muted small" role="status">
             {saved
-              ? `It's in your Hevy routines as "Easy return: ${workout.title}".`
+              ? s.savedAs(s.routineTitle(workout.title))
               : status.kind === "error"
-                ? (ERRORS[status.error ?? ""] ?? "Hevy didn't save it. Try again in a minute.")
-                : "Adds one routine to your Hevy, or updates the one we made before. Your other routines stay as they are. The weights are a cautious starting point, so go by how you feel."}
+                ? (errors[status.error ?? ""] ?? s.failed)
+                : s.explain}
           </p>
         </>
       )}

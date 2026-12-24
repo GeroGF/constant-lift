@@ -7,16 +7,9 @@ import { muscleStatus, workoutKinds, type Kind, type MuscleStatus } from "@/lib/
 import { daysSince, getRhythm, pastBreaks, weeklyPace } from "@/lib/rhythm";
 import { COOKIES } from "@/lib/session";
 import { Dashboard } from "./dashboard";
-import { Mascot } from "./mascot";
-import { ThemeToggle } from "./theme";
+import { Header, Landing, NoWorkouts, type ErrorCode } from "./shell";
 
-const ERRORS: Record<string, string> = {
-  config: "The server is missing its Hevy settings. Check the .env file and restart.",
-  state: "That sign-in link expired. Try connecting again.",
-  denied: "Hevy wasn't connected. You can try again whenever you like.",
-  token: "Hevy didn't accept the connection. Try again in a moment.",
-  expired: "Your session ended. Connect Hevy again to continue.",
-};
+const ERRORS: ErrorCode[] = ["config", "state", "denied", "token", "expired"];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const jar = await cookies();
@@ -25,7 +18,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
   if (!access) {
     if (jar.has(COOKIES.refresh) && !error) redirect("/api/auth/hevy/refresh");
-    return <Landing message={error ? ERRORS[error] : undefined} />;
+    return <Landing error={ERRORS.find((e) => e === error)} />;
   }
 
   let workouts: HevyWorkout[];
@@ -33,9 +26,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     workouts = await getWorkouts(access);
   } catch (e) {
     const expired = e instanceof HevyError && e.status === 401;
-    if (expired) return <Landing message={ERRORS.expired} />;
+    if (expired) return <Landing error="expired" />;
     console.error("No se pudieron leer los entrenos:", (e as Error).message);
-    return <Landing message="Hevy isn't answering right now. Reload in a minute." />;
+    return <Landing error="down" />;
   }
 
   const now = Date.now();
@@ -75,13 +68,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     <main>
       <Header username={username} connected />
       {days === null ? (
-        <section className="scene">
-          <div className="says">
-            <h1>No workouts yet.</h1>
-            <p>Log your first one in Hevy, then reload this page.</p>
-          </div>
-          <Mascot />
-        </section>
+        <NoWorkouts />
       ) : (
         <Dashboard
           username={username ?? ""}
@@ -117,42 +104,4 @@ function slim(w: HevyWorkout): HevyWorkout {
       sets: e.sets.map(({ type, weight_kg, reps, distance_meters, duration_seconds }) => ({ type, weight_kg, reps, distance_meters, duration_seconds })),
     })),
   };
-}
-
-function Header({ username, connected = false }: { username?: string; connected?: boolean }) {
-  return (
-    <header className="top">
-      <div className="brand">
-        <img className="face" src="/face.png" alt="" width="48" height="48" />
-        <img className="wordmark" src="/wordmark.png" alt="Constant Lift" width="900" height="156" />
-      </div>
-      <ThemeToggle />
-      {connected && (
-        <form action="/api/auth/hevy/logout" method="post">
-          <button className="quiet">Disconnect{username && <span className="username"> {username}</span>}</button>
-        </form>
-      )}
-    </header>
-  );
-}
-
-function Landing({ message }: { message?: string }) {
-  return (
-    <div className="gym">
-      <img className="gym-photo" src="/gym.webp" alt="" width="1672" height="941" />
-      <main>
-        <Header />
-        {message && <p className="notice" role="alert">{message}</p>}
-        <section className="landing">
-          <div className="says">
-            <h1>Don't drop it.</h1>
-            <p>Constant Lift reads your Hevy history, shows if you're keeping up with your routines, and notices when you start missing sessions.</p>
-            <a className="button" href="/api/auth/hevy/login">Connect with Hevy</a>
-          </div>
-          <Mascot />
-        </section>
-        <p className="disclaimer">An independent companion for Hevy. Not affiliated with or endorsed by Hevy.</p>
-      </main>
-    </div>
-  );
 }

@@ -89,7 +89,7 @@ export function endPhase(phase: Phase, today: string): Phase | null {
   return phase.from >= today ? null : { ...phase, until: today };
 }
 
-export type StepUp = { title: string; now: string; next: string };
+export type StepUp = { title: string; now: number; next: number };
 
 /**
  * Ejercicios listos para subir: mismo peso máximo en las dos últimas sesiones
@@ -121,6 +121,6 @@ export function readyToGoUp(workouts: HevyWorkout[], assisted: string[], unit: U
     .map(([last]) => {
       const value = unit === "lb" ? Math.round(last.top / 0.45359237) : last.top;
       const step = unit === "lb" ? (value >= 40 ? 5 : 2) : value >= 20 ? 2.5 : 1;
-      return { title: last.title, now: `${value} ${unit}`, next: `${Number((value + step).toFixed(2))} ${unit}` };
+      return { title: last.title, now: value, next: Number((value + step).toFixed(2)) };
     });
 }

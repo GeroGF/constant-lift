@@ -27,6 +27,13 @@ You can tell how you're doing by looking at him.
 | **In rhythm** | **Away longer than usual** | **Injured** | **On holiday** |
 | Keep lifting. | He asks if it was rest, and has an easy session ready. | Heal first. The bar can wait. | Enjoy it. It doesn't count as a break. |
 
+The longer you're away, the worse he takes it. It depends on **your** rhythm, not on a fixed number of days:
+
+| <img src="public/mascot-sad.webp" alt="Sad cat sitting down" width="170"> | <img src="public/mascot-very-sad.webp" alt="Cat curled up and crying" width="170"> | <img src="public/mascot-broken.webp" alt="Cat lying in a puddle of tears" width="170"> |
+| :---: | :---: | :---: |
+| **Past your limit** | **Twice your limit** | **Four times your limit** |
+| For example, 5 days | 10 days | 20 days |
+
 Tap him. He likes it.
 
 ## How to read the calendar
@@ -38,10 +45,17 @@ Tap him. He likes it.
 | 🟢 **Green plate** | Leg day |
 | 🟡 **Yellow plate** | Mixed workout, or one you did but didn't log |
 | 🌙 **Moon** | Rest you planned |
+| ☀️ **Yellow band** | Holiday |
 | 🟠 **Dashed circle** | Your break got longer than your normal rest |
 | 🏋️ **The bar beside each week** | One plate per workout. `4/4` means you did your usual four |
 
 Tap any day to see the full workout, or go back through the months to your very first one.
+
+**Going on holiday?** Press **I'm going away** and choose how many days. They fill in on the calendar by themselves, and none of them count as a break.
+
+## In your language
+
+English, Spanish, French, German, Italian and Portuguese. It follows your browser, and the round button at the top changes it. Exercise and routine names come from Hevy, so they stay the way you see them there.
 
 ## Rest or slipping?
 
@@ -137,6 +151,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
 | `lib/phase.ts` | Your goal for now, and the lifts ready to go up |
 | `lib/comeback.ts` | Builds the easier session |
+| `lib/i18n/` | All the texts, one file per language |
 | `lib/hevy.ts` | Everything that talks to the Hevy API |
 
 **How the limit is set:** it takes your rests from the last 12 weeks, finds the length that 90% of them stay under, and adds half again as margin. It's never less than 4 days.
@@ -149,6 +164,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 - [x] Personal rhythm and longer breaks
 - [x] Easy session saved to Hevy
 - [x] Phases: lift more, keep going or slow down
+- [x] Six languages
 - [ ] Email check-ins, so you don't have to open the page
 - [ ] The same data on all your devices
 

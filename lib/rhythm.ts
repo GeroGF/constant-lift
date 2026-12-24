@@ -3,6 +3,14 @@ const WINDOW_DAYS = 84; // solo cuentan las 12 semanas anteriores
 const MIN_HISTORY_DAYS = 28; // sin 4 semanas de datos no se avisa
 const MIN_GAPS = 6;
 
+/**
+ * Cuánto se ha alargado un parón, según el límite de cada persona:
+ * 0 dentro de lo normal, 1 pasado el límite, 2 el doble y 3 cuatro veces.
+ */
+export function breakLevel(days: number, limit: number) {
+  return days >= limit * 4 ? 3 : days >= limit * 2 ? 2 : days >= limit ? 1 : 0;
+}
+
 export type Rhythm = {
   /** Descanso habitual, en días (mediana). */
   usualGap: number;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useLang } from "./lang";
 
 const EVENT = "theme-change";
 
@@ -20,6 +21,7 @@ const isDark = () => {
 };
 
 export function ThemeToggle() {
+  const { t } = useLang();
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
 
   function toggle() {
@@ -31,7 +33,7 @@ export function ThemeToggle() {
     window.dispatchEvent(new Event(EVENT));
   }
 
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  const label = dark ? t.header.light : t.header.dark;
   return (
     <button className="icon" onClick={toggle} aria-label={label} title={label} suppressHydrationWarning>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

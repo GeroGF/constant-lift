@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { assistedIds, CUTS, planComeback } from "@/lib/comeback";
 import { getConfig, getExerciseTemplates, getWorkout, HevyError, saveRoutine } from "@/lib/hevy";
+import { isLang, MESSAGES } from "@/lib/i18n";
 import { COOKIES, cookieOptions } from "@/lib/session";
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
@@ -14,7 +15,8 @@ export async function POST(request: NextRequest) {
   if (!token) return fail("expired", 401);
 
   const body = await request.json().catch(() => null);
-  const { workoutId, cut, unit } = body ?? {};
+  const { workoutId, cut, unit, lang } = body ?? {};
+  const text = MESSAGES[isLang(lang) ? lang : "en"].session;
   if (typeof workoutId !== "string" || !/^[\w-]{1,64}$/.test(workoutId) || !CUTS.includes(cut) || !["kg", "lb"].includes(unit)) {
     return fail("invalid", 400);
   }
@@ -26,8 +28,8 @@ export async function POST(request: NextRequest) {
     if (plan.length === 0) return fail("invalid", 400);
 
     const id = await saveRoutine(token, request.cookies.get(COOKIES.routine)?.value, {
-      title: `Easy return: ${workout.title}`.slice(0, 100),
-      notes: `Your last session with about half the sets${cut ? ` and ${cut}% less weight` : ""}. Stop if anything hurts.`,
+      title: text.routineTitle(workout.title).slice(0, 100),
+      notes: text.routineNotes(cut),
       exercises: plan.map((e) => ({
         exercise_template_id: e.exercise_template_id,
         superset_id: e.superset_id,

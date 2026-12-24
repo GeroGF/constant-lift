@@ -1,13 +1,15 @@
 "use client";
 
 import { useRef } from "react";
+import { useLang } from "./lang";
 
-export type Mood = "happy" | "sad" | "injured" | "away";
+export type Mood = "happy" | "sad" | "very-sad" | "broken" | "injured" | "away";
 
-const IMAGES: Record<Mood, string> = { happy: "/mascot.webp", sad: "/mascot-sad.webp", injured: "/mascot-injured.webp", away: "/mascot-away.webp" };
+const IMAGES: Record<Mood, string> = { happy: "/mascot.webp", sad: "/mascot-sad.webp", "very-sad": "/mascot-very-sad.webp", broken: "/mascot-broken.webp", injured: "/mascot-injured.webp", away: "/mascot-away.webp" };
 
 export function Mascot({ mood = "happy" }: { mood?: Mood }) {
-  const sad = mood === "sad" || mood === "injured";
+  const { t } = useLang();
+  const sad = mood !== "happy" && mood !== "away";
   const button = useRef<HTMLButtonElement>(null);
 
   function react() {
@@ -26,7 +28,7 @@ export function Mascot({ mood = "happy" }: { mood?: Mood }) {
 
   // Todas las imágenes se cargan a la vez para que el cambio sea instantáneo.
   return (
-    <button ref={button} className="mascot" onClick={react} aria-label={sad ? "Comfort the cat" : "Make the cat do a rep"}>
+    <button ref={button} className="mascot" onClick={react} aria-label={sad ? t.mascot.comfort : t.mascot.rep}>
       {(Object.keys(IMAGES) as Mood[]).map((m) => (
         <img key={m} src={IMAGES[m]} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
       ))}

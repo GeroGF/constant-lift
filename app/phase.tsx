@@ -5,15 +5,15 @@ import { addDays, dayKey } from "@/lib/calendar";
 import type { Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
 import { endPhase, isActive, readyToGoUp, type Phase, type PhaseKind } from "@/lib/phase";
+import { useLang } from "./lang";
 import { UnitToggle } from "./unit";
 
 type Choice = PhaseKind | "keep";
-const CHOICES: { id: Choice; title: string; text: string; kind: string }[] = [
-  { id: "build", title: "I want to lift more", text: "More days, and a nudge when a lift is ready to go up.", kind: "push" },
-  { id: "keep", title: "Keep my rhythm", text: "I follow what you usually do.", kind: "legs" },
-  { id: "busy", title: "I'm busy for a while", text: "Exams, work, life. Fewer days and no guilt.", kind: "pull" },
+const CHOICES: { id: Choice; kind: string }[] = [
+  { id: "build", kind: "push" },
+  { id: "keep", kind: "legs" },
+  { id: "busy", kind: "pull" },
 ];
-const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long" });
 
 type Props = {
   now: number;
@@ -27,6 +27,8 @@ type Props = {
 };
 
 export function PhasePicker({ now, phase, onPhase, learned, workouts, assisted, unit, onUnit }: Props) {
+  const { t, f } = useLang();
+  const ph = t.phase;
   const today = dayKey(new Date(now));
   const current = isActive(phase, today) ? phase : null;
   // Si se cambia una fase en marcha, "antes" sigue siendo lo de antes de empezarla.
@@ -58,30 +60,30 @@ export function PhasePicker({ now, phase, onPhase, learned, workouts, assisted, 
   return (
     <div className="phase">
       <section className="card pad">
-        <h2>What are you in for right now?</h2>
-        <div className="choices" role="group" aria-label="Training phase">
+        <h2>{ph.question}</h2>
+        <div className="choices" role="group" aria-label={ph.label}>
           {CHOICES.map((c) => (
             <button key={c.id} data-kind={c.kind} aria-pressed={choice === c.id} onClick={() => setChoice(c.id)}>
-              <strong>{c.title}</strong>
-              <span>{c.text}</span>
+              <strong>{ph[c.id].title}</strong>
+              <span>{ph[c.id].text}</span>
             </button>
           ))}
         </div>
 
-        {choice !== "keep" && options.length === 0 && <p>You already train every day. There's nothing to add, so rest well.</p>}
+        {choice !== "keep" && options.length === 0 && <p>{ph.full}</p>}
         {choice !== "keep" && options.length > 0 && (
           <div className="setup">
             <div>
-              <p id="days-label">Days a week <span className="muted">(you usually do {before.usual})</span></p>
+              <p id="days-label">{ph.days} <span className="muted">{ph.usually(before.usual)}</span></p>
               <div className="numbers" role="group" aria-labelledby="days-label">
                 {options.map((d) => (
-                  <button key={d} aria-pressed={picked === d} onClick={() => setDays({ ...days, [choice]: d })}>{d === 0 ? "None" : d}</button>
+                  <button key={d} aria-pressed={picked === d} onClick={() => setDays({ ...days, [choice]: d })}>{d === 0 ? ph.none : d}</button>
                 ))}
               </div>
             </div>
             {choice === "busy" && (
               <label>
-                Back to normal on
+                {ph.until}
                 <input type="date" min={dayKey(addDays(new Date(now), 1))} value={until} onChange={(e) => e.target.value > today && setUntil(e.target.value)} />
               </label>
             )}
@@ -90,14 +92,14 @@ export function PhasePicker({ now, phase, onPhase, learned, workouts, assisted, 
 
         <p className="muted explain">
           {choice === "build"
-            ? "Your bar asks for the new number from next Monday, and I'll check on you a little sooner."
+            ? ph.explainBuild
             : choice === "busy"
-              ? `Your bar asks for less and I wait longer before worrying. On ${dateFormat.format(new Date(`${until}T12:00`))} everything goes back to how you trained before.`
-              : `That's about ${before.usual} a week, learned from your workouts.`}
+              ? ph.explainBusy(f.shortDay(new Date(`${until}T12:00`)))
+              : ph.explainKeep(before.usual)}
         </p>
         {(choice === "keep" || options.length > 0) && (
           <button className="button" onClick={save} disabled={unchanged}>
-            {unchanged ? "This is your phase now" : choice === "keep" ? "Go back to my rhythm" : current?.kind === choice ? "Update" : "Start this phase"}
+            {unchanged ? ph.current : choice === "keep" ? ph.back : current?.kind === choice ? ph.update : ph.start}
           </button>
         )}
       </section>
@@ -105,19 +107,19 @@ export function PhasePicker({ now, phase, onPhase, learned, workouts, assisted, 
       {current?.kind === "build" && (
         <section className="card pad">
           <div className="row">
-            <h2>Ready to go up</h2>
+            <h2>{ph.ready}</h2>
             <UnitToggle unit={unit} onUnit={onUnit} />
           </div>
           {steps.length === 0 ? (
-            <p className="muted">Nothing yet. A lift shows up here once you repeat the same weight twice without losing reps.</p>
+            <p className="muted">{ph.nothing}</p>
           ) : (
             <>
               <ul className="steps">
                 {steps.map((s) => (
-                  <li key={s.title}><span>{s.title}</span><span><span className="muted">{s.now} to </span><strong>{s.next}</strong></span></li>
+                  <li key={s.title}><span>{s.title}</span><span><span className="muted">{f.number(s.now)} {unit} {ph.to} </span><strong>{f.number(s.next)} {unit}</strong></span></li>
                 ))}
               </ul>
-              <p className="muted small">You held these weights for two sessions without losing reps. Go up only if they felt under control.</p>
+              <p className="muted small">{ph.held}</p>
             </>
           )}
         </section>
