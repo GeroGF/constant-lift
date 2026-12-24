@@ -1,11 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { routineStatus, type RoutineStatus } from "@/lib/adherence";
 import { getExerciseTemplates, getRoutines, getWorkouts, HevyError, type HevyWorkout } from "@/lib/hevy";
-import { assistedIds, recentDistinct } from "@/lib/comeback";
-import { muscleStatus, workoutKinds, type Kind, type MuscleStatus } from "@/lib/muscles";
-import { daysSince, getRhythm, pastBreaks, weeklyPace } from "@/lib/rhythm";
 import { COOKIES } from "@/lib/session";
+import { buildView } from "@/lib/view";
 import { Dashboard } from "./dashboard";
 import { Header, Landing, NoWorkouts, type ErrorCode } from "./shell";
 
@@ -31,77 +28,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     return <Landing error="down" />;
   }
 
-  const now = Date.now();
-
-  // Si fallan los ejercicios, el resto de la página sigue funcionando.
-  let muscles: MuscleStatus[] | null = null;
-  let assisted: string[] = [];
-  let kinds: Record<string, Kind> = {};
-  try {
-    const templates = await getExerciseTemplates(access);
-    muscles = muscleStatus(workouts, templates, now);
-    assisted = [...assistedIds(templates)];
-    kinds = workoutKinds(workouts, templates);
-  } catch (e) {
-    console.error("No se pudieron leer los ejercicios:", (e as Error).message);
-  }
-
-  let routines: RoutineStatus[] | null = null;
-  try {
-    routines = routineStatus(workouts, await getRoutines(access), jar.get(COOKIES.routine)?.value, now);
-  } catch (e) {
-    console.error("No se pudieron leer las rutinas:", (e as Error).message);
-  }
-
+  // Si fallan los ejercicios o las rutinas, el resto de la página sigue funcionando.
+  const [templates, routines] = await Promise.all([
+    getExerciseTemplates(access).catch((e: Error) => (console.error("No se pudieron leer los ejercicios:", e.message), null)),
+    getRoutines(access).catch((e: Error) => (console.error("No se pudieron leer las rutinas:", e.message), null)),
+  ]);
   const username = jar.get(COOKIES.username)?.value;
-  const dates = workouts.map((w) => w.start_time);
-  const days = dates[0] ? daysSince(dates[0], now) : null;
-  const pace = weeklyPace(dates);
-  const rhythm = getRhythm(dates);
-  // Un parón en marcha se marca igual que los pasados, hasta hoy.
-  const gaps: { from: string; to: string; alertDay: number }[] = pastBreaks(dates);
-  if (rhythm && days !== null && days >= rhythm.limit) {
-    gaps.push({ from: dates[0], to: new Date(now).toISOString(), alertDay: rhythm.limit });
-  }
+  const view = buildView(workouts, templates, routines, jar.get(COOKIES.routine)?.value, Date.now());
 
   return (
     <main>
       <Header username={username} connected />
-      {days === null ? (
-        <NoWorkouts />
-      ) : (
-        <Dashboard
-          username={username ?? ""}
-          now={now}
-          days={days}
-          limit={rhythm?.limit ?? null}
-          pace={pace}
-          usual={pace === null ? null : Math.max(1, Math.round(pace))}
-          gaps={gaps}
-          workouts={workouts.map(slim)}
-          kinds={kinds}
-          routines={routines}
-          muscles={muscles}
-          comeback={muscles === null ? [] : recentDistinct(workouts).map(slim)}
-          assisted={assisted}
-        />
-      )}
+      {view ? <Dashboard username={username ?? ""} {...view} /> : <NoWorkouts />}
     </main>
   );
-}
-
-/** Solo lo que se enseña: el resto de datos de Hevy no sale del servidor. */
-function slim(w: HevyWorkout): HevyWorkout {
-  return {
-    id: w.id,
-    title: w.title,
-    start_time: w.start_time,
-    end_time: w.end_time,
-    exercises: w.exercises.map((e) => ({
-      title: e.title,
-      exercise_template_id: e.exercise_template_id,
-      superset_id: e.superset_id,
-      sets: e.sets.map(({ type, weight_kg, reps, distance_meters, duration_seconds }) => ({ type, weight_kg, reps, distance_meters, duration_seconds })),
-    })),
-  };
 }

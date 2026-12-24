@@ -22,6 +22,10 @@ export const fr: Messages = {
     connect: "Connecter Hevy",
     disclaimer: "Un compagnon indépendant pour Hevy. Sans affiliation ni approbation de Hevy.",
   },
+  demo: {
+    label: "Démo", open: "Essayer avec des données fictives", note: "Ces séances sont inventées. Choisis un moment et regarde comment le chat réagit.",
+    choose: "Choisis un moment", inRhythm: "Dans le rythme", saved: "C'est la démo, rien n'a été envoyé à Hevy. Avec ton compte, elle serait déjà dans tes routines.",
+  },
   empty: { title: "Pas encore de séance.", text: "Enregistre la première dans Hevy, puis recharge cette page." },
   sections: "Sections",
   tabs: { Calendar: "Calendrier", Phase: "Phase", Routines: "Routines", Muscles: "Muscles", "What if": "Et si…" },

@@ -261,6 +261,12 @@ button:disabled { cursor: default; }
 .landing .says p { margin: 1.1rem 0 1.8rem; max-width: 30rem; font-size: 1.1875rem; }
 .landing .button { background: #b3c9f7; color: #1b2947; border-color: #0d1630; box-shadow: 0 5px 0 #0d1630; }
 .landing .button:active { box-shadow: none; }
+.landing .try { display: inline-block; margin-left: 1.25rem; padding: 0.8rem 0; color: #fff; font-weight: 500; text-underline-offset: 0.25em; }
+
+/* Demo */
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1rem; padding: 0.8rem 1.1rem; border: 2.5px dashed var(--soft); border-radius: 1.35rem; }
+.demo-bar p { flex: 1 1 15rem; font-size: 0.9375rem; }
+.demo-bar a { color: var(--ink); font-weight: 500; text-underline-offset: 0.2em; }
 .landing .mascot { width: 100%; max-width: 34rem; justify-self: center; }
 .landing .mascot::before { background: rgb(22 24 48 / 0.42); }
 .disclaimer { align-self: center; color: #d5e0f8; font-size: 0.875rem; text-align: center; }
@@ -325,6 +331,9 @@ button:disabled { cursor: default; }
   .landing .says h1 { font-size: 3.1rem; }
   .landing .says p { margin: 0.8rem 0 1.2rem; font-size: 1rem; }
   .landing .mascot { width: min(88%, 21rem); }
+  .landing .try { display: block; margin: 0.6rem 0 0; padding: 0.5rem 0; }
+  .demo-bar { padding: 0.8rem 0.85rem; }
+  .demo-bar .chips button { padding: 0 0.75rem; font-size: 0.9375rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

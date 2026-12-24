@@ -15,9 +15,9 @@ const amount = (e: PlannedExercise, t: Messages) => {
   return t.session.sets(e.sets.length);
 };
 
-type Props = { day: number; workouts: HevyWorkout[]; assisted: string[]; unit: Unit; onUnit: (unit: Unit) => void; hurt: boolean; onHurt: (hurt: boolean) => void };
+type Props = { day: number; workouts: HevyWorkout[]; assisted: string[]; unit: Unit; onUnit: (unit: Unit) => void; hurt: boolean; onHurt: (hurt: boolean) => void; demo?: boolean };
 
-export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }: Props) {
+export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, demo }: Props) {
   const { t, f, lang } = useLang();
   const s = t.session;
   const errors: Record<string, string> = s.errors;
@@ -34,6 +34,11 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }:
   const saved = status.kind === "saved" && savedKey === key;
 
   async function save() {
+    if (demo) {
+      setSavedKey(key);
+      setStatus({ kind: "saved" });
+      return;
+    }
     setStatus({ kind: "saving" });
     try {
       const res = await fetch("/api/comeback", {
@@ -96,11 +101,11 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt }:
             ))}
           </ul>
           <button className="button" onClick={save} disabled={status.kind === "saving" || saved}>
-            {status.kind === "saving" ? s.saving : saved ? s.saved : s.save}
+            {status.kind === "saving" ? s.saving : saved && !demo ? s.saved : s.save}
           </button>
           <p className="muted small" role="status">
             {saved
-              ? s.savedAs(s.routineTitle(workout.title))
+              ? demo ? t.demo.saved : s.savedAs(s.routineTitle(workout.title))
               : status.kind === "error"
                 ? (errors[status.error ?? ""] ?? s.failed)
                 : s.explain}

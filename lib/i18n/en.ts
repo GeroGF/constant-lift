@@ -21,6 +21,10 @@ export const en = {
     connect: "Connect with Hevy",
     disclaimer: "An independent companion for Hevy. Not affiliated with or endorsed by Hevy.",
   },
+  demo: {
+    label: "Demo", open: "Try it with sample data", note: "These workouts are made up. Pick a moment and see how the cat takes it.",
+    choose: "Pick a moment", inRhythm: "In rhythm", saved: "This is the demo, so nothing was sent to Hevy. With your account, it would now be in your routines.",
+  },
   empty: { title: "No workouts yet.", text: "Log your first one in Hevy, then reload this page." },
   sections: "Sections",
   tabs: { Calendar: "Calendar", Phase: "Phase", Routines: "Routines", Muscles: "Muscles", "What if": "What if" },

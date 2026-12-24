@@ -22,6 +22,10 @@ export const pt: Messages = {
     connect: "Conectar com o Hevy",
     disclaimer: "Um complemento independente para o Hevy. Sem afiliação nem aprovação do Hevy.",
   },
+  demo: {
+    label: "Demo", open: "Testar com dados de exemplo", note: "Estes treinos são inventados. Escolha um momento e veja como o gato reage.",
+    choose: "Escolha um momento", inRhythm: "No ritmo", saved: "É a demo, então nada foi enviado ao Hevy. Com a sua conta, já estaria nas suas rotinas.",
+  },
   empty: { title: "Ainda não há treinos.", text: "Registre o primeiro no Hevy e recarregue esta página." },
   sections: "Seções",
   tabs: { Calendar: "Calendário", Phase: "Fase", Routines: "Rotinas", Muscles: "Músculos", "What if": "E se…" },

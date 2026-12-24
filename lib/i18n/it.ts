@@ -22,6 +22,10 @@ export const it: Messages = {
     connect: "Collega Hevy",
     disclaimer: "Un compagno indipendente per Hevy. Non affiliato a Hevy né approvato da Hevy.",
   },
+  demo: {
+    label: "Demo", open: "Prova con dati di esempio", note: "Questi allenamenti sono inventati. Scegli un momento e guarda come la prende il gatto.",
+    choose: "Scegli un momento", inRhythm: "A ritmo", saved: "È la demo, quindi non è stato inviato niente a Hevy. Con il tuo account, sarebbe già tra le tue routine.",
+  },
   empty: { title: "Ancora nessun allenamento.", text: "Registra il primo in Hevy e ricarica questa pagina." },
   sections: "Sezioni",
   tabs: { Calendar: "Calendario", Phase: "Fase", Routines: "Routine", Muscles: "Muscoli", "What if": "E se…" },

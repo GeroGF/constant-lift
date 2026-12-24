@@ -19,9 +19,10 @@ type Props = {
   injured: boolean;
   onInjured: (injured: boolean) => void;
   onDay: (day: number) => void;
+  demo?: boolean;
 };
 
-export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit, onUnit, injured, onInjured, onDay }: Props) {
+export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit, onUnit, injured, onInjured, onDay, demo }: Props) {
   const { t, f } = useLang();
   const w = t.whatIf;
   const start = Math.min(daysOff, MAX_DAYS);
@@ -83,7 +84,7 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit,
 
       </div>
 
-      {day >= limit && workouts.length > 0 && <Session day={day} workouts={workouts} assisted={assisted} unit={unit} onUnit={onUnit} hurt={injured} onHurt={onInjured} />}
+      {day >= limit && workouts.length > 0 && <Session day={day} workouts={workouts} assisted={assisted} unit={unit} onUnit={onUnit} hurt={injured} onHurt={onInjured} demo={demo} />}
     </section>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import type { View } from "@/lib/view";
 import type { RoutineStatus } from "@/lib/adherence";
 import type { Unit } from "@/lib/comeback";
-import type { HevyWorkout } from "@/lib/hevy";
 import type { Messages } from "@/lib/i18n";
 import { kindOf, type Kind, type MuscleStatus } from "@/lib/muscles";
 import { Calendar, KINDS, type Draft } from "./calendar";
@@ -16,20 +16,10 @@ import { PhasePicker } from "./phase";
 import { Mascot, type Mood } from "./mascot";
 import { WhatIf } from "./what-if";
 
-type Props = {
+type Props = View & {
   username: string;
-  now: number;
-  days: number;
-  limit: number | null;
-  pace: number | null;
-  usual: number | null;
-  gaps: { from: string; to: string; alertDay: number }[];
-  workouts: HevyWorkout[];
-  kinds: Record<string, Kind>;
-  routines: RoutineStatus[] | null;
-  muscles: MuscleStatus[] | null;
-  comeback: HevyWorkout[];
-  assisted: string[];
+  /** En la demo no se guarda nada en el navegador ni se escribe en Hevy. */
+  demo?: boolean;
 };
 
 const TABS = [
@@ -77,7 +67,7 @@ export function Dashboard(p: Props) {
   const [chosenUnit, setChosenUnit] = useState<Unit | null>(null);
   const [tab, setTab] = useState<(typeof TABS)[number]["name"]>("Calendar");
   const unit = chosenUnit ?? savedUnit;
-  const savedInjured = useSyncExternalStore(never, readInjured, () => false);
+  const savedInjured = useSyncExternalStore(never, () => !p.demo && readInjured(), () => false);
   const [chosenInjured, setChosenInjured] = useState<boolean | null>(null);
   const injured = chosenInjured ?? savedInjured;
   const [simulated, setSimulated] = useState<number | null>(p.limit);
@@ -91,6 +81,7 @@ export function Dashboard(p: Props) {
 
   function changeInjured(next: boolean) {
     setChosenInjured(next);
+    if (p.demo) return;
     try {
       localStorage.setItem("injured", next ? "yes" : "no");
     } catch {}
@@ -98,12 +89,13 @@ export function Dashboard(p: Props) {
 
   // Las marcas van por cuenta, por si alguien conecta otra en el mismo navegador.
   const marksKey = `days:${p.username}`;
-  const savedMarks = useSyncExternalStore(never, () => readRaw(marksKey), () => null);
+  const savedMarks = useSyncExternalStore(never, () => (p.demo ? null : readRaw(marksKey)), () => null);
   const [chosenMarks, setChosenMarks] = useState<Marks | null>(null);
   const marks = useMemo(() => chosenMarks ?? parseMarks(savedMarks), [chosenMarks, savedMarks]);
 
   function changeMarks(next: Marks) {
     setChosenMarks(next);
+    if (p.demo) return;
     try {
       localStorage.setItem(marksKey, JSON.stringify(next));
     } catch {}
@@ -111,14 +103,15 @@ export function Dashboard(p: Props) {
 
   const today = dayKey(new Date(p.now));
   const lastDay = dayKey(new Date(p.workouts[0].start_time));
-  
+
   const phaseKey = `phase:${p.username}`;
-  const savedPhase = useSyncExternalStore(never, () => readRaw(phaseKey), () => null);
+  const savedPhase = useSyncExternalStore(never, () => (p.demo ? null : readRaw(phaseKey)), () => null);
   const [chosenPhase, setChosenPhase] = useState<Phase | null | undefined>(undefined);
   const phase = useMemo(() => (chosenPhase === undefined ? parsePhase(savedPhase) : chosenPhase), [chosenPhase, savedPhase]);
 
   function changePhase(next: Phase | null) {
     setChosenPhase(next);
+    if (p.demo) return;
     try {
       if (next) localStorage.setItem(phaseKey, JSON.stringify(next));
       else localStorage.removeItem(phaseKey);
@@ -282,6 +275,7 @@ export function Dashboard(p: Props) {
           injured={injured}
           onInjured={changeInjured}
           onDay={setSimulated}
+          demo={p.demo}
         />
       )}
     </>

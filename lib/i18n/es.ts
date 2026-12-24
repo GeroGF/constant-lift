@@ -22,6 +22,10 @@ export const es: Messages = {
     connect: "Conectar con Hevy",
     disclaimer: "Un complemento independiente para Hevy. No está afiliado a Hevy ni cuenta con su respaldo.",
   },
+  demo: {
+    label: "Demo", open: "Probar con datos de ejemplo", note: "Estos entrenos son inventados. Elige un momento y mira cómo se lo toma el gato.",
+    choose: "Elige un momento", inRhythm: "A buen ritmo", saved: "Es la demo, así que no se ha enviado nada a Hevy. Con tu cuenta, ya estaría en tus rutinas.",
+  },
   empty: { title: "Aún no hay entrenos.", text: "Apunta el primero en Hevy y recarga esta página." },
   sections: "Secciones",
   tabs: { Calendar: "Calendario", Phase: "Fase", Routines: "Rutinas", Muscles: "Músculos", "What if": "¿Y si…?" },

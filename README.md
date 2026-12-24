@@ -10,6 +10,10 @@
 
 </div>
 
+## Try it without an account
+
+Open the page and press **Try it with sample data**. The workouts are made up, but the maths is the same one real accounts get. Jump from "in rhythm" to 24 days off and watch the cat.
+
 ## What is it?
 
 A companion for [Hevy](https://www.hevyapp.com). Connect your account and a very strong cat answers three questions:
@@ -152,6 +156,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/phase.ts` | Your goal for now, and the lifts ready to go up |
 | `lib/comeback.ts` | Builds the easier session |
 | `lib/i18n/` | All the texts, one file per language |
+| `lib/demo.ts` | The made-up lifter behind the demo |
 | `lib/hevy.ts` | Everything that talks to the Hevy API |
 
 **How the limit is set:** it takes your rests from the last 12 weeks, finds the length that 90% of them stay under, and adds half again as margin. It's never less than 4 days.

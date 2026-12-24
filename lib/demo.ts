@@ -1,0 +1,93 @@
+// Una persona inventada que entrena cuatro días por semana. Sirve para probar la
+// página sin cuenta de Hevy: los datos son falsos, pero los cálculos son los de verdad.
+import type { ExerciseTemplate, HevyRoutine, HevyWorkout } from "./hevy";
+import type { Lang } from "./i18n";
+import { buildView } from "./view";
+
+const DAY = 86_400_000;
+
+/** Días sin entrenar de cada situación: en ritmo y los tres niveles de tristeza. */
+export const SCENARIOS = [0, 6, 12, 24] as const;
+export type Scenario = (typeof SCENARIOS)[number];
+export const isScenario = (n: number): n is Scenario => (SCENARIOS as readonly number[]).includes(n);
+
+type Lift = { id: string; muscle: string; also: string[]; kg: number; step: number };
+const DAYS: { id: "push" | "pull" | "legs"; lifts: Lift[] }[] = [
+  { id: "push", lifts: [
+    { id: "bench", muscle: "chest", also: ["triceps", "shoulders"], kg: 80, step: 2.5 },
+    { id: "shoulder", muscle: "shoulders", also: ["triceps"], kg: 22, step: 2 },
+    { id: "pushdown", muscle: "triceps", also: [], kg: 30, step: 2.5 },
+  ] },
+  { id: "pull", lifts: [
+    { id: "pulldown", muscle: "lats", also: ["biceps"], kg: 65, step: 5 },
+    { id: "row", muscle: "upper_back", also: ["biceps"], kg: 60, step: 5 },
+    { id: "curl", muscle: "biceps", also: [], kg: 14, step: 1 },
+  ] },
+  { id: "legs", lifts: [
+    { id: "squat", muscle: "quadriceps", also: ["glutes"], kg: 95, step: 5 },
+    { id: "legcurl", muscle: "hamstrings", also: [], kg: 45, step: 5 },
+    { id: "calf", muscle: "calves", also: [], kg: 60, step: 5 },
+  ] },
+];
+
+const NAMES: Record<Lang, Record<string, string>> = {
+  en: { push: "Push day", pull: "Pull day", legs: "Leg day", bench: "Bench Press (Barbell)", shoulder: "Shoulder Press (Dumbbell)", pushdown: "Triceps Pushdown", pulldown: "Lat Pulldown (Cable)", row: "Seated Row (Cable)", curl: "Bicep Curl (Dumbbell)", squat: "Squat (Barbell)", legcurl: "Lying Leg Curl (Machine)", calf: "Standing Calf Raise" },
+  es: { push: "Día de empuje", pull: "Día de tirón", legs: "Pierna", bench: "Press de banca (barra)", shoulder: "Press de hombros (mancuerna)", pushdown: "Extensión de tríceps en polea", pulldown: "Jalón al pecho", row: "Remo sentado en polea", curl: "Curl de bíceps (mancuerna)", squat: "Sentadilla (barra)", legcurl: "Curl femoral tumbado", calf: "Elevación de gemelos de pie" },
+  fr: { push: "Jour poussée", pull: "Jour tirage", legs: "Jambes", bench: "Développé couché (barre)", shoulder: "Développé épaules (haltères)", pushdown: "Extension triceps à la poulie", pulldown: "Tirage vertical", row: "Tirage horizontal à la poulie", curl: "Curl biceps (haltères)", squat: "Squat (barre)", legcurl: "Leg curl allongé", calf: "Mollets debout" },
+  de: { push: "Push-Tag", pull: "Pull-Tag", legs: "Beintag", bench: "Bankdrücken (Langhantel)", shoulder: "Schulterdrücken (Kurzhantel)", pushdown: "Trizepsdrücken am Kabel", pulldown: "Latzug", row: "Rudern am Kabel", curl: "Bizepscurl (Kurzhantel)", squat: "Kniebeuge (Langhantel)", legcurl: "Beinbeuger liegend", calf: "Wadenheben stehend" },
+  it: { push: "Giorno di spinta", pull: "Giorno di tirata", legs: "Gambe", bench: "Panca piana (bilanciere)", shoulder: "Spinte spalle (manubri)", pushdown: "Push down tricipiti", pulldown: "Lat machine", row: "Pulley basso", curl: "Curl bicipiti (manubri)", squat: "Squat (bilanciere)", legcurl: "Leg curl sdraiato", calf: "Calf in piedi" },
+  pt: { push: "Dia de empurrar", pull: "Dia de puxar", legs: "Pernas", bench: "Supino reto (barra)", shoulder: "Desenvolvimento (halteres)", pushdown: "Tríceps na polia", pulldown: "Puxada alta", row: "Remada baixa", curl: "Rosca direta (halteres)", squat: "Agachamento (barra)", legcurl: "Mesa flexora", calf: "Panturrilha em pé" },
+};
+
+/** Descansos entre entrenos, de atrás hacia delante: cuatro por semana, con un parón antiguo. */
+const RESTS = [1, 2, 1, 3];
+const PAST_BREAK = { after: 27, days: 9 };
+const SESSIONS = 62;
+
+export function demoData(lang: Lang, daysOff: Scenario, now: number) {
+  const name = NAMES[lang];
+  const workouts: HevyWorkout[] = [];
+  for (let i = 0, ago = daysOff; i < SESSIONS; i++) {
+    const day = DAYS[(SESSIONS - i) % DAYS.length];
+    const start = now - ago * DAY - (3 * 60 + ((i * 17) % 40)) * 60_000;
+    // El peso sube un escalón cada seis semanas o así, y se repite entre medias.
+    const steps = Math.floor(i / 19);
+    // De vez en cuando se salta el último ejercicio, como cualquiera.
+    const lifts = i % 7 === 1 ? day.lifts.slice(0, -1) : day.lifts;
+    workouts.push({
+      id: `demo-${i}`,
+      title: name[day.id],
+      routine_id: day.id,
+      start_time: new Date(start).toISOString(),
+      end_time: new Date(start + (52 + ((i * 11) % 23)) * 60_000).toISOString(),
+      exercises: lifts.map((lift, k) => {
+        const kg = lift.kg - steps * lift.step;
+        const reps = [8, 8, (i + k) % 3 === 0 ? 7 : 8];
+        return {
+          title: name[lift.id],
+          exercise_template_id: lift.id,
+          superset_id: null,
+          sets: [
+            ...(k === 0 ? [{ type: "warmup", weight_kg: 20, reps: 10 }] : []),
+            ...reps.map((r) => ({ type: "normal", weight_kg: kg, reps: r })),
+          ],
+        };
+      }),
+    });
+    ago += i === PAST_BREAK.after ? PAST_BREAK.days : RESTS[i % RESTS.length];
+  }
+  const templates: ExerciseTemplate[] = DAYS.flatMap((d) =>
+    d.lifts.map((l) => ({ id: l.id, primary_muscle_group: l.muscle, secondary_muscle_groups: l.also })),
+  );
+  const routines: HevyRoutine[] = DAYS.map((d) => ({
+    id: d.id,
+    title: name[d.id],
+    exercises: d.lifts.map((l) => ({ title: name[l.id], exercise_template_id: l.id, sets: [1, 2, 3].map(() => ({ type: "normal" })) })),
+  }));
+  return { workouts, templates, routines };
+}
+
+export function demoView(lang: Lang, daysOff: Scenario, now: number) {
+  const { workouts, templates, routines } = demoData(lang, daysOff, now);
+  return buildView(workouts, templates, routines, undefined, now)!;
+}
