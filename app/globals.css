@@ -65,16 +65,15 @@ button:disabled { cursor: default; }
 
 /* El gato y su escena */
 .mascot { position: relative; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
-.mascot::before { content: ""; position: absolute; inset: auto 6% -2% 8%; height: 11%; border-radius: 50%; background: var(--ground); }
+.mascot::before { content: ""; position: absolute; inset: auto 8% -3% 10%; height: 13%; border-radius: 50%; background: var(--ground); }
 .mascot img { position: relative; display: block; width: 100%; height: auto; transform-origin: 50% 100%; }
 .mascot img + img { position: absolute; inset: 0; }
 .mascot img:not([data-shown]) { visibility: hidden; }
-.scene { display: grid; grid-template-columns: 1fr 17rem; align-items: center; gap: 2.5rem; margin-top: 3.25rem; padding: 0 3rem 1.25rem 2.5rem; background: var(--sky); border: var(--stroke); border-radius: 2.25rem; }
+.scene { display: grid; grid-template-columns: 1fr 20rem; align-items: center; gap: 2.5rem; margin-top: 3.25rem; padding: 0 3rem 1.25rem 2.5rem; background: var(--sky); border: var(--stroke); border-radius: 2.25rem; }
 .scene .mascot { margin-top: -2.5rem; }
-.bubble { position: relative; background: var(--card); border: var(--stroke); border-radius: 1.75rem; padding: 1.5rem 1.75rem; margin-top: 1.25rem; }
-.bubble::after { content: ""; position: absolute; right: -1.05rem; top: 45%; width: 1.7rem; height: 1.7rem; background: inherit; border: var(--stroke); border-width: 2.5px 2.5px 0 0; border-radius: 0 0.35rem 0 0; transform: rotate(45deg); }
-.bubble h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
-.bubble p { margin-top: 0.7rem; color: var(--soft); max-width: 36rem; }
+.says { padding: 1.75rem 0 0.5rem; }
+.says h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
+.says p { margin-top: 0.7rem; max-width: 36rem; font-weight: 500; }
 
 .replies { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
 .replies button { min-height: 2.5rem; padding: 0 1rem; border: 0; border-radius: 0.9rem; background: var(--well); font-weight: 500; }
@@ -169,6 +168,27 @@ button:disabled { cursor: default; }
 .muscle[data-overdue] .when { font-weight: 600; }
 .muscle .meter { grid-column: 1 / -1; }
 
+/* Fase de entreno */
+.phase { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.25rem; align-items: start; }
+@media (min-width: 900px) { .phase:has(> :nth-child(2)) { grid-template-columns: 1.8fr 1fr; } }
+.phase > :only-child { max-width: 52rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: 0.75rem; margin-top: 1.1rem; }
+.choices button { display: grid; align-content: start; gap: 0.35rem; padding: 1.1rem 1.2rem 1.2rem; border: 2.5px solid transparent; border-radius: 1.35rem; background: var(--well); text-align: left; transition: transform 160ms cubic-bezier(0.3, 1.8, 0.6, 1), box-shadow 160ms; }
+.choices strong { font: 400 1.3rem/1.15 var(--display); }
+.choices button[aria-pressed="true"] { background: var(--kind); color: var(--on-kind); border-color: var(--outline); transform: translateY(-3px); box-shadow: 0 5px 0 var(--outline); }
+.setup { display: flex; flex-wrap: wrap; gap: 1.25rem 2.5rem; margin-top: 1.6rem; font-weight: 500; }
+.setup .muted { font-weight: 400; }
+.numbers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.numbers button { min-width: 3.25rem; height: 3.25rem; padding: 0 0.9rem; border: 2.5px solid transparent; border-radius: 2rem; background: var(--well); font: 400 1.25rem/1 var(--display); }
+.numbers button[aria-pressed="true"] { background: var(--main); color: var(--on-main); border-color: var(--outline); }
+.setup label { display: grid; gap: 0.5rem; align-content: start; }
+.setup input { height: 3.25rem; padding: 0 1rem; border: var(--stroke); border-radius: 1rem; background: var(--card); }
+.explain { margin: 1.4rem 0 1.25rem; max-width: 38rem; }
+.phase .button { margin-bottom: 5px; }
+.steps { margin: 0.5rem 0 1rem; }
+.steps li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 2px solid var(--well); font-weight: 500; }
+.steps li > :last-child { flex: none; font-variant-numeric: tabular-nums; font-weight: 400; }
+
 /* Simulador y vuelta */
 .what-if { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 1.25rem; align-items: start; }
 .what-if .card > p { margin-top: 0.75rem; max-width: 36rem; }
@@ -196,12 +216,20 @@ button:disabled { cursor: default; }
 .plan li > :nth-child(3) { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .session .button { margin: 1.25rem 0 1.1rem; }
 
-/* Portada */
-.landing { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 2rem; margin-top: 1.5rem; padding: 2.5rem 3.5rem 3rem; min-height: min(42rem, 76vh); background: var(--sky); border: var(--stroke); border-radius: 2.5rem; }
-.landing h1 { font-size: clamp(3.75rem, 9vw, 7.5rem); line-height: 0.92; letter-spacing: -0.01em; }
-.landing p { margin: 1.5rem 0 2rem; max-width: 30rem; font-size: 1.1875rem; }
-.landing .mascot { width: min(100%, 30rem); justify-self: center; }
-.disclaimer { margin-top: 1.25rem; text-align: center; }
+/* Portada: el gimnasio ocupa la pantalla, oscurecido para que resalte el gato */
+.gym { position: relative; isolation: isolate; min-height: 100svh; display: flex; overflow: hidden; }
+.gym-photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.gym::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(18 27 58 / 0.66); }
+.gym main { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-bottom: 1rem; }
+.landing { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; align-items: end; gap: 3rem; padding: 1.5rem 0 1.75rem; }
+.landing .says { align-self: center; padding: 0; color: #fff; }
+.landing .says h1 { font-size: clamp(3.25rem, 7.2vw, 6rem); line-height: 0.95; }
+.landing .says p { margin: 1.1rem 0 1.8rem; max-width: 30rem; font-size: 1.1875rem; }
+.landing .button { background: #b3c9f7; color: #1b2947; border-color: #0d1630; box-shadow: 0 5px 0 #0d1630; }
+.landing .button:active { box-shadow: none; }
+.landing .mascot { width: 100%; max-width: 34rem; justify-self: center; }
+.landing .mascot::before { background: rgb(22 24 48 / 0.42); }
+.disclaimer { align-self: center; color: #d5e0f8; font-size: 0.875rem; text-align: center; }
 
 @media (max-width: 60rem) {
   .calendar-layout { grid-template-columns: minmax(0, 1fr); }
@@ -215,16 +243,15 @@ button:disabled { cursor: default; }
   .replies button { padding: 0 0.8rem; }
   .card { border-radius: 1.5rem; }
   .pad { padding: 1.1rem; }
-  .scene { grid-template-columns: 1fr 7.75rem; gap: 1rem; margin-top: 1.75rem; padding: 0 0.6rem 0.9rem 0.75rem; border-radius: 1.75rem; }
+  .scene { grid-template-columns: 1fr 8.25rem; gap: 0.9rem; margin-top: 1.75rem; padding: 0 0.6rem 0.9rem 0.75rem; border-radius: 1.75rem; }
   .scene .mascot { margin-top: -0.9rem; align-self: end; }
-  .bubble { padding: 0.9rem 1rem; margin-top: 0.75rem; border-radius: 1.35rem; font-size: 0.9375rem; line-height: 1.4; }
-  .bubble::after { width: 1.2rem; height: 1.2rem; right: -0.76rem; }
-  .bubble h1 { font-size: 1.5rem; }
-  .bubble p { margin-top: 0.45rem; }
+  .says { padding: 1rem 0 0.25rem 0.35rem; font-size: 0.9375rem; line-height: 1.4; }
+  .says h1 { font-size: 1.5rem; }
+  .says p { margin-top: 0.45rem; }
   /* En el móvil las pestañas van abajo, como en una app. */
   .tabs { position: fixed; z-index: 5; inset: auto 0.6rem max(0.6rem, env(safe-area-inset-bottom)); margin: 0; gap: 0.2rem; padding: 0.35rem; background: var(--card); border: var(--stroke); border-radius: 1.6rem; }
-  .tabs button { flex: 1; flex-direction: column; justify-content: center; gap: 0.1rem; min-height: 3.4rem; padding: 0; font-size: 0.8125rem; border-radius: 1.2rem; }
-  .calendar-layout, .what-if, .routines, .muscle-groups, .intro { margin-top: 1rem; }
+  .tabs button { flex: 1; flex-direction: column; justify-content: center; gap: 0.1rem; min-height: 3.4rem; padding: 0; font-size: 0.75rem; border-radius: 1.2rem; }
+  .calendar-layout, .what-if, .phase, .routines, .muscle-groups, .intro { margin-top: 1rem; }
   .intro { margin-bottom: 0; }
   .calendar { padding: 0.85rem 0.6rem 1.1rem; }
   .month-bar { padding-inline: 0.2rem; gap: 0.3rem; }
@@ -243,9 +270,13 @@ button:disabled { cursor: default; }
   .sleeve i:not([data-kind]) { height: 1.25rem; margin-left: 0; }
   .plates { font-size: 0.75rem; }
   .legend, .calendar .hint { padding-inline: 0.4rem; }
-  .landing { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.5rem; padding: 2rem 1.25rem 1.75rem; border-radius: 2rem; min-height: 0; }
-  .landing p { margin: 1rem 0 1.4rem; font-size: 1.0625rem; }
-  .landing .mascot { width: min(82%, 20rem); }
+  .gym main { padding-bottom: 0.9rem; }
+  .gym-photo { object-position: 24% 100%; }
+  .landing { grid-template-columns: 1fr; align-content: space-between; gap: 1.6rem; padding: 1rem 0 1.25rem; }
+  .landing .says { padding: 0.5rem 0 0; text-align: center; }
+  .landing .says h1 { font-size: 3.1rem; }
+  .landing .says p { margin: 0.8rem 0 1.2rem; font-size: 1rem; }
+  .landing .mascot { width: min(88%, 21rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }

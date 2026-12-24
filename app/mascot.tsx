@@ -2,12 +2,12 @@
 
 import { useRef } from "react";
 
-export type Mood = "happy" | "sad" | "injured";
+export type Mood = "happy" | "sad" | "injured" | "away";
 
-const IMAGES: Record<Mood, string> = { happy: "/mascot.webp", sad: "/mascot-sad.webp", injured: "/mascot-injured.webp" };
+const IMAGES: Record<Mood, string> = { happy: "/mascot.webp", sad: "/mascot-sad.webp", injured: "/mascot-injured.webp", away: "/mascot-away.webp" };
 
 export function Mascot({ mood = "happy" }: { mood?: Mood }) {
-  const sad = mood !== "happy";
+  const sad = mood === "sad" || mood === "injured";
   const button = useRef<HTMLButtonElement>(null);
 
   function react() {
@@ -28,7 +28,7 @@ export function Mascot({ mood = "happy" }: { mood?: Mood }) {
   return (
     <button ref={button} className="mascot" onClick={react} aria-label={sad ? "Comfort the cat" : "Make the cat do a rep"}>
       {(Object.keys(IMAGES) as Mood[]).map((m) => (
-        <img key={m} src={IMAGES[m]} alt="" width="900" height="995" data-shown={m === mood ? "" : undefined} />
+        <img key={m} src={IMAGES[m]} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
       ))}
     </button>
   );

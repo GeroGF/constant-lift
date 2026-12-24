@@ -76,7 +76,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       <Header username={username} connected />
       {days === null ? (
         <section className="scene">
-          <div className="bubble">
+          <div className="says">
             <h1>No workouts yet.</h1>
             <p>Log your first one in Hevy, then reload this page.</p>
           </div>
@@ -138,18 +138,21 @@ function Header({ username, connected = false }: { username?: string; connected?
 
 function Landing({ message }: { message?: string }) {
   return (
-    <main>
-      <Header />
-      {message && <p className="notice" role="alert">{message}</p>}
-      <section className="landing">
-        <div>
-          <h1>Don't drop it.</h1>
-          <p>Constant Lift reads your Hevy history, shows if you're keeping up with your routines, and notices when you start missing sessions.</p>
-          <a className="button" href="/api/auth/hevy/login">Connect with Hevy</a>
-        </div>
-        <Mascot />
-      </section>
-      <p className="hint disclaimer">An independent companion for Hevy. Not affiliated with or endorsed by Hevy.</p>
-    </main>
+    <div className="gym">
+      <img className="gym-photo" src="/gym.webp" alt="" width="1672" height="941" />
+      <main>
+        <Header />
+        {message && <p className="notice" role="alert">{message}</p>}
+        <section className="landing">
+          <div className="says">
+            <h1>Don't drop it.</h1>
+            <p>Constant Lift reads your Hevy history, shows if you're keeping up with your routines, and notices when you start missing sessions.</p>
+            <a className="button" href="/api/auth/hevy/login">Connect with Hevy</a>
+          </div>
+          <Mascot />
+        </section>
+        <p className="disclaimer">An independent companion for Hevy. Not affiliated with or endorsed by Hevy.</p>
+      </main>
+    </div>
   );
 }

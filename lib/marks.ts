@@ -65,7 +65,10 @@ export function unexplainedDays(daysOff: number, lastWorkout: string, today: str
   return Math.max(0, base - excused);
 }
 
-/** El objetivo de una semana baja si parte de ella tenía explicación. */
+/**
+ * El objetivo de una semana, según los días que quedaban libres para entrenar.
+ * Descansar 3 días es parte de entrenar 4: solo baja si ya no caben los entrenos.
+ */
 export function weekTarget(usual: number, excused: number) {
-  return Math.round((usual * (7 - excused)) / 7);
+  return Math.min(usual, 7 - excused);
 }

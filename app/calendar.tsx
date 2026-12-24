@@ -25,9 +25,11 @@ type Props = {
   onUnit: (unit: Unit) => void;
   marks: Marks;
   onMarks: (marks: Marks) => void;
+  /** Entrenos que se pedían en una semana concreta. */
+  targetOf: (monday: string, sunday: string) => number;
 };
 
-export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks, onMarks }: Props) {
+export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks, onMarks, targetOf }: Props) {
   const today = new Date(now);
   const todayKey = dayKey(today);
   const byDay = useMemo(() => {
@@ -84,7 +86,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
             const done = week.reduce((n, d) => n + (byDay.get(d.key)?.length ?? 0), 0);
             const explained = week.filter((d) => marks[d.key] && !byDay.has(d.key));
             const unlogged = explained.filter((d) => marks[d.key] === "trained").length;
-            const target = usual === null ? null : weekTarget(usual, explained.length - unlogged);
+            const target = usual === null ? null : weekTarget(targetOf(week[0].key, week[6].key), explained.length - unlogged);
             const over = week[6].key < todayKey;
             // La primera semana está a medias y no se puede juzgar.
             const judged = over && week[0].key > dayKey(firstDay);
@@ -131,7 +133,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
           {(Object.keys(KINDS) as Kind[]).filter((k) => workouts.some((w) => (kinds[w.id] ?? "mixed") === k)).map((k) => <li key={k}><i data-kind={k} />{KINDS[k]}</li>)}
           {missed.size > 0 && <li><i data-missed="" />Longer break</li>}
         </ul>
-        {usual !== null && <p className="hint">Every workout loads a plate on that week's bar. Your usual is {usual}.</p>}
+        {usual !== null && <p className="hint">Every workout loads a plate on that week's bar. {usual === 0 ? "No workouts asked right now." : `You're aiming for ${usual} a week.`}</p>}
       </section>
 
       <DayDetail

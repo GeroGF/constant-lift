@@ -34,6 +34,6 @@ test("marca, desmarca e ignora datos guardados estropeados", () => {
   assert.deepEqual(parseMarks("roto"), {});
 });
 
-test("el objetivo semanal baja con los días explicados", () => {
-  assert.deepEqual([0, 1, 4, 7].map((d) => weekTarget(4, d)), [4, 3, 2, 0]);
+test("los descansos normales no bajan el objetivo; una semana casi entera fuera, sí", () => {
+  assert.deepEqual([0, 3, 4, 5, 7].map((d) => weekTarget(4, d)), [4, 4, 3, 2, 0]);
 });
