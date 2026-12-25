@@ -2,13 +2,13 @@
 
 import type { Messages } from "@/lib/i18n";
 import { LangPicker, useLang } from "./lang";
-import { Flame } from "./band";
 import { Mascot } from "./mascot";
 import { ThemeToggle } from "./theme";
+import { TOUR_EVENT } from "./tour";
 
 export type ErrorCode = keyof Messages["errors"];
 
-export function Header({ username, connected = false }: { username?: string; connected?: boolean }) {
+export function Header({ username, connected = false, help = false }: { username?: string; connected?: boolean; help?: boolean }) {
   const { t } = useLang();
   return (
     <header className="top">
@@ -18,6 +18,7 @@ export function Header({ username, connected = false }: { username?: string; con
       </div>
       <LangPicker />
       <ThemeToggle />
+      {help && <button className="icon help" aria-label={t.tour.open} title={t.tour.open} onClick={() => dispatchEvent(new Event(TOUR_EVENT))}>?</button>}
       {connected && (
         <form action="/api/auth/hevy/logout" method="post">
           <button className="quiet" aria-label={t.header.disconnect} title={t.header.disconnect}>
@@ -78,15 +79,13 @@ export function Landing({ error }: { error?: ErrorCode }) {
         <section className="landing">
           <div className="says">
             <h1 lang="en">Don't drop it.</h1>
-            <p>{t.landing.text}</p>
             <a className="button" href="/api/auth/hevy/login">{t.landing.connect}</a>
             <a className="try" href="/demo">{t.demo.open}</a>
-            <div className="sign">
-              <Flame />
-              <p><strong>{t.landing.sign}</strong>{t.landing.signText}</p>
-            </div>
           </div>
-          <Mascot />
+          <div className="talk">
+            <div className="bubble"><p><strong>{t.landing.hello}</strong>{t.landing.text}</p></div>
+            <img src="/rupert.webp" alt="" width="900" height="939" />
+          </div>
         </section>
         <Footer />
       </main>

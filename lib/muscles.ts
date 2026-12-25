@@ -18,15 +18,18 @@ const GROUPS: Record<string, string> = {
   abdominals: "Abs",
 };
 
-export type Kind = "push" | "pull" | "legs" | "mixed";
+export type Part = "push" | "pull" | "legs";
+/** `upper` es empuje con tirón, `full` lleva también pierna y `mixed` es lo que no se puede clasificar. */
+export type Kind = Part | "upper" | "full" | "mixed";
+const PARTS: Part[] = ["push", "pull", "legs"];
 
-const KIND: Record<string, Kind> = {
+const KIND: Record<string, Part> = {
   Chest: "push", Shoulders: "push", Triceps: "push",
   Back: "pull", Biceps: "pull",
   Quads: "legs", Hamstrings: "legs", Glutes: "legs", Calves: "legs",
 };
 
-export const kindOf = (muscle: string): Kind => KIND[muscle] ?? "mixed";
+export const kindOf = (muscle: string): Part | "mixed" => KIND[muscle] ?? "mixed";
 
 export type MuscleStatus = {
   name: string;
@@ -68,19 +71,32 @@ export function muscleStatus(workouts: HevyWorkout[], templates: ExerciseTemplat
     .sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.days - a.days);
 }
 
-/** De qué va cada entreno, según el músculo principal de la mayoría de sus series. */
-export function workoutKinds(workouts: HevyWorkout[], templates: ExerciseTemplate[]): Record<string, Kind> {
+/** A qué parte cuenta cada músculo de Hevy. Los que no están (abdomen, cardio…) no deciden nada. */
+const PART_OF: Record<string, Part[]> = {
+  chest: ["push"], shoulders: ["push"], triceps: ["push"],
+  lats: ["pull"], upper_back: ["pull"], traps: ["pull"], lower_back: ["pull"], biceps: ["pull"], forearms: ["pull"],
+  quadriceps: ["legs"], hamstrings: ["legs"], glutes: ["legs"], calves: ["legs"], abductors: ["legs"], adductors: ["legs"],
+  full_body: ["push", "pull", "legs"],
+};
+
+/** Desde qué parte de las series un entreno es solo de eso, y desde cuál se considera que lo toca. */
+const MOSTLY = 0.75;
+const SOME = 0.2;
+
+/** De qué va cada entreno y qué partes toca, según el músculo principal de sus series. */
+export function sortWorkouts(workouts: HevyWorkout[], templates: ExerciseTemplate[]) {
   const byId = new Map(templates.map((t) => [t.id, t.primary_muscle_group]));
-  return Object.fromEntries(
-    workouts.map((w) => {
-      const sets = { push: 0, pull: 0, legs: 0, mixed: 0 };
-      for (const e of w.exercises) {
-        const kind = kindOf(GROUPS[byId.get(e.exercise_template_id) ?? ""] ?? "");
-        sets[kind] += e.sets.filter((s) => s.type !== "warmup").length;
-      }
-      const total = sets.push + sets.pull + sets.legs;
-      const main = (["push", "pull", "legs"] as const).find((k) => sets[k] > total * 0.6);
-      return [w.id, main ?? "mixed"];
-    }),
-  );
+  const kinds: Record<string, Kind> = {};
+  const parts: Record<string, Part[]> = {};
+  for (const w of workouts) {
+    const sets = { push: 0, pull: 0, legs: 0 };
+    for (const e of w.exercises) {
+      const to = PART_OF[byId.get(e.exercise_template_id) ?? ""] ?? [];
+      for (const part of to) sets[part] += e.sets.filter((s) => s.type !== "warmup").length / to.length;
+    }
+    const total = sets.push + sets.pull + sets.legs;
+    parts[w.id] = PARTS.filter((k) => total > 0 && sets[k] >= total * SOME);
+    kinds[w.id] = total === 0 ? "mixed" : (PARTS.find((k) => sets[k] >= total * MOSTLY) ?? (parts[w.id].includes("legs") ? "full" : "upper"));
+  }
+  return { kinds, parts };
 }

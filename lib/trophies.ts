@@ -3,7 +3,7 @@
 import type { Week } from "./band";
 import { dayKey } from "./calendar";
 import { shiftDay, type Marks } from "./marks";
-import type { Kind } from "./muscles";
+import type { Part } from "./muscles";
 import type { Note } from "./note";
 
 export const TROPHIES = [
@@ -11,15 +11,15 @@ export const TROPHIES = [
   "push", "pull", "first", "ten", "legs", "note", "rest", "week", "whole", "weekend", "early", "night", "short", "long",
 ] as const;
 export type Trophy = (typeof TROPHIES)[number];
-/** Los que pueden caer cada semana: solo se felicitan la primera vez, para no cansar. */
-export const OFTEN: ReadonlySet<Trophy> = new Set(["legs", "week", "whole", "weekend", "early", "night", "short", "long"]);
+/** Los que se han ganado, o vuelto a ganar, desde la última felicitación. */
+export const toCelebrate = (now: Earned, seen: Earned) => TROPHIES.filter((id) => (now[id]?.times ?? 0) > (seen[id]?.times ?? 0));
 /** El primer día que se ganó (vacío si es anterior a lo que se conoce), el último y cuántas veces. */
 export type Win = { first: string; last: string; times: number };
 export type Earned = Partial<Record<Trophy, Win>>;
 
 type Facts = {
   /** Del más antiguo al más nuevo. */
-  workouts: { start: string; end?: string; kind?: Kind; exercises?: string[] }[];
+  workouts: { start: string; end?: string; parts?: Part[]; exercises?: string[] }[];
   /** Hevy no ha dado todo el historial: los primeros entrenos son anteriores. */
   capped: boolean;
   history: Week[];
@@ -45,9 +45,9 @@ function runs(history: Week[], n: number, ok: (w: Week) => boolean) {
 export function findTrophies({ workouts, capped, history, marks, note, today }: Facts): Earned {
   const days = workouts.map((w) => dayKey(new Date(w.start)));
   const trained = [...new Set(days)];
-  const on = (kind: Kind) => days.filter((_, i) => workouts[i].kind === kind);
+  const on = (part: Part) => days.filter((_, i) => workouts[i].parts?.includes(part));
   const kinds = { push: on("push"), pull: on("pull"), legs: on("legs") };
-  const hadIn = (kind: keyof typeof kinds, w: Week) => kinds[kind].find((d) => d >= w.monday && d <= shiftDay(w.monday, 6));
+  const hadIn = (kind: Part, w: Week) => kinds[kind].find((d) => d >= w.monday && d <= shiftDay(w.monday, 6));
   const nth = (n: number) => days.slice(n - 1, n);
   const each = (list: string[], n: number) => list.filter((_, i) => (i + 1) % n === 0);
   const hour = (i: number) => new Date(workouts[i].start).getHours();

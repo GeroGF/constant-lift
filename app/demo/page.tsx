@@ -7,7 +7,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   const { days } = await searchParams;
   return (
     <main>
-      <Header />
+      <Header help />
       <Demo now={Date.now()} initial={readMoment(days) ?? 6} />
       <Footer />
     </main>

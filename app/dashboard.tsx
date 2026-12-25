@@ -16,8 +16,9 @@ import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
 import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
 import { NoteBack, NoteCard } from "./note";
-import { Trophies, TrophyStage } from "./trophies";
-import { findTrophies, keep, OFTEN, parseEarned, TROPHIES, type Trophy } from "@/lib/trophies";
+import { Tour, TOUR_EVENT, tourSeen } from "./tour";
+import { RecentTrophies, Trophies, TrophyStage } from "./trophies";
+import { findTrophies, keep, parseEarned, toCelebrate, type Earned } from "@/lib/trophies";
 import { parseNote, type Note } from "@/lib/note";
 import { PhasePicker } from "./phase";
 import { Mascot, type Mood } from "./mascot";
@@ -231,21 +232,35 @@ export function Dashboard(p: Props) {
   const trophyKey = `trophies:${p.username}`;
   const [had] = useState(() => (p.demo || typeof window === "undefined" ? null : parseEarned(readRaw(trophyKey))));
   const trophies = useMemo(() => {
-    const workouts = [...p.workouts].reverse().map((w) => ({ start: w.start_time, end: w.end_time, kind: p.kinds[w.id], exercises: w.exercises.map((e) => e.exercise_template_id) }));
+    const workouts = [...p.workouts].reverse().map((w) => ({ start: w.start_time, end: w.end_time, parts: p.parts[w.id], exercises: w.exercises.map((e) => e.exercise_template_id) }));
     return keep(findTrophies({ workouts, capped: p.workouts.length >= MAX_WORKOUTS, history: progress.history, marks, note, today }), had);
-  }, [p.workouts, p.kinds, progress, marks, note, today, had]);
-// Los que se acaban de ganar. En la demo, los que se ganan al volver.
-  const [fresh] = useState<Trophy[]>(() => {
-    if (p.demo) return p.celebrate ? (["back"] as Trophy[]).filter((id) => trophies[id]) : [];
-    return had ? TROPHIES.filter((id) => (trophies[id]?.times ?? 0) > (had[id]?.times ?? 0) && !(had[id] && OFTEN.has(id))).slice(0, 3) : [];
-  });
-  const [party, setParty] = useState(0);
+  }, [p.workouts, p.parts, progress, marks, note, today, had]);
+  // Lo que ya se ha felicitado. La primera vez, lo que se traía ganado entra sin fiesta.
+  const [seenTrophies, setSeenTrophies] = useState<Earned | null>(null);
+  if (ready && readNote && seenTrophies === null) {
+    const { back, ...rest } = trophies;
+    setSeenTrophies(had ?? (p.celebrate && back ? rest : trophies));
+  }
+  const fresh = seenTrophies ? toCelebrate(trophies, seenTrophies) : [];
   useEffect(() => {
-    if (p.demo) return;
+    if (p.demo || !seenTrophies) return;
     try {
-      localStorage.setItem(trophyKey, JSON.stringify(trophies));
+      localStorage.setItem(trophyKey, JSON.stringify(seenTrophies));
     } catch {}
-  }, [p.demo, trophyKey, trophies]);
+  }, [p.demo, trophyKey, seenTrophies]);
+
+  // El tutorial sale solo la primera vez, y luego con el botón "?" de arriba.
+  const [touring, setTouring] = useState(false);
+  const [askedTour, setAskedTour] = useState(false);
+  if (ready && !askedTour) {
+    setAskedTour(true);
+    if (!p.open && !tourSeen()) setTouring(true);
+  }
+  useEffect(() => {
+    const start = () => setTouring(true);
+    addEventListener(TOUR_EVENT, start);
+    return () => removeEventListener(TOUR_EVENT, start);
+  }, []);
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const upcoming = nextTrip(marks, today);
@@ -323,8 +338,32 @@ export function Dashboard(p: Props) {
 
   return (
     <>
-      {ready && fresh[party] && (
-        <TrophyStage key={fresh[party]} id={fresh[party]} earned={trophies} party again={had?.[fresh[party]] !== undefined} onClose={() => setParty((n) => n + 1)} onSee={party === fresh.length - 1 ? () => setTab("Trophies") : undefined} />
+      {seenTrophies && fresh[0] ? (
+        <TrophyStage
+          key={fresh[0]}
+          id={fresh[0]}
+          earned={trophies}
+          party
+          again={seenTrophies[fresh[0]] !== undefined}
+          left={fresh.length - 1}
+          onClose={() => setSeenTrophies({ ...seenTrophies, [fresh[0]]: trophies[fresh[0]] })}
+          onSee={() => setTab("Trophies")}
+          onSkip={() => setSeenTrophies(trophies)}
+        />
+      ) : touring && (
+        <Tour
+          skip={[...(note && !editingNote ? ["note" as const] : []), ...(p.demo || p.alerts ? [] : ["alerts" as const])]}
+          onTab={(to) => {
+            setTab(to);
+            setDraft(null);
+            setSimulated(simLimit);
+          }}
+          onClose={() => {
+            setTouring(false);
+            setTab("Calendar");
+            scrollTo({ top: 0, behavior: "instant" });
+          }}
+        />
       )}
       <section className="scene">
         <div className="says">
@@ -402,7 +441,7 @@ export function Dashboard(p: Props) {
       {!ready ? (
         <div className="card pad loading" role="status">{t.loading}</div>
       ) : tab === "Calendar" ? (
-        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} below={<StreakCard name={p.demo || !p.username ? "" : `@${p.username}`} look={look} streak={streak} best={best} more={streak.open && p.workouts.length >= MAX_WORKOUTS} />} />
+        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} under={<RecentTrophies earned={trophies} onAll={() => setTab("Trophies")} />} below={<StreakCard name={p.demo || !p.username ? "" : `@${p.username}`} look={look} streak={streak} best={best} more={streak.open && p.workouts.length >= MAX_WORKOUTS} />} />
       ) : tab === "Phase" ? (
         learned === null ? (
           <p className="card pad">{t.phase.needWeeks}</p>

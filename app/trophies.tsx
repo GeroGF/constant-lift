@@ -59,8 +59,41 @@ export function Trophies({ earned }: { earned: Earned }) {
   );
 }
 
+/** Los tres últimos que se han ganado, en una balda pequeña debajo del calendario. */
+export function RecentTrophies({ earned, onAll }: { earned: Earned; onAll: () => void }) {
+  const { t, f } = useLang();
+  const [open, setOpen] = useState<Trophy | null>(null);
+  const list = TROPHIES.filter((id) => earned[id]).sort((a, b) => earned[b]!.last.localeCompare(earned[a]!.last)).slice(0, 3);
+  if (list.length === 0) return null;
+  return (
+    <section className="recent" aria-labelledby="recent-title">
+      <div className="row">
+        <h2 id="recent-title">{t.trophies.recent}</h2>
+        <button className="text-button" onClick={onAll}>{t.trophies.all}</button>
+      </div>
+      <div className="case">
+        <ul className="shelves">
+          {list.map((id) => (
+            <li key={id} data-trophy={id} style={{ "--h": `${heightOf(id)}rem` } as React.CSSProperties}>
+              <button onClick={() => setOpen(id)}>
+                <span className="piece"><TrophyArt id={id} /></span>
+                <span className="tag">
+                  <strong>{t.trophies.list[id][0]}</strong>
+                  <time dateTime={earned[id]!.last}>{f.dayAndYear(new Date(`${earned[id]!.last}T12:00`))}</time>
+                  {earned[id]!.times > 1 && <em aria-label={t.trophies.times(earned[id]!.times)}>×{earned[id]!.times}</em>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {open && <TrophyStage key={open} id={open} earned={earned} onClose={() => setOpen(null)} />}
+    </section>
+  );
+}
+
 /** Un trofeo de cerca, sobre su balda y con la placa grabada. Recién ganado, cae con confeti. */
-export function TrophyStage({ id, earned, party = false, again = false, onClose, onSee }: { id: Trophy; earned: Earned; party?: boolean; again?: boolean; onClose: () => void; onSee?: () => void }) {
+export function TrophyStage({ id, earned, party = false, again = false, left = 0, onClose, onSee, onSkip }: { id: Trophy; earned: Earned; party?: boolean; again?: boolean; left?: number; onClose: () => void; onSee?: () => void; onSkip?: () => void }) {
   const { t, f } = useLang();
   const s = t.trophies;
   const ref = useRef<HTMLDialogElement>(null);
@@ -85,7 +118,8 @@ export function TrophyStage({ id, earned, party = false, again = false, onClose,
           </div>
         </div>
         <p className="why">{won ? s.list[id][1] : `${s.hint} ${s.list[id][1]}`}</p>
-        <button className="button" autoFocus onClick={() => { onSee?.(); ref.current!.close(); }}>{onSee ? s.see : party ? s.more : s.close}</button>
+        <button className="button" autoFocus onClick={() => { if (!left) onSee?.(); ref.current!.close(); }}>{left ? s.more : onSee ? s.see : s.close}</button>
+        {left > 0 && <button className="text-button" onClick={onSkip}>{t.tour.skip}</button>}
       </div>
     </dialog>
   );

@@ -17,6 +17,8 @@
   --push: light-dark(#a9c8fb, #8bb0f2);
   --pull: light-dark(#d2c4f8, #bba9f0);
   --legs: light-dark(#b0e5d6, #8fd3c2);
+  --upper: light-dark(#ffb9cd, #f49fba);
+  --full: light-dark(#ffb877, #f2a565);
   --mixed: light-dark(#ffe2a3, #f2cf82);
   --on-kind: #1f3058;
   --holiday: light-dark(#ffeab8, #5d5237);
@@ -31,6 +33,8 @@
 [data-kind="push"] { --kind: var(--push); }
 [data-kind="pull"] { --kind: var(--pull); }
 [data-kind="legs"] { --kind: var(--legs); }
+[data-kind="upper"] { --kind: var(--upper); }
+[data-kind="full"] { --kind: var(--full); }
 [data-kind="mixed"] { --kind: var(--mixed); }
 
 * { box-sizing: border-box; }
@@ -295,7 +299,7 @@ button:disabled { cursor: default; }
 .landing { flex: 1; display: grid; grid-template-columns: 1.15fr 1fr; align-items: end; gap: 3rem; padding: 1.5rem 0 1.75rem; }
 .landing .says { align-self: center; padding: 0; color: #fff; }
 .landing .says h1 { font-size: clamp(3.25rem, 7.2vw, 6rem); line-height: 0.95; }
-.landing .says p { margin: 1.1rem 0 1.8rem; max-width: 30rem; font-size: 1.1875rem; }
+.landing .says h1 { margin-bottom: 2.2rem; }
 .landing .button { background: #b3c9f7; color: #1b2947; border-color: #0d1630; box-shadow: 0 5px 0 #0d1630; }
 .landing .button:active { box-shadow: none; }
 .landing .try { display: inline-block; margin-left: 1.25rem; padding: 0.8rem 0; color: #fff; font-weight: 500; text-underline-offset: 0.25em; }
@@ -459,15 +463,58 @@ button:disabled { cursor: default; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1rem; padding: 0.8rem 1.1rem; border: 2.5px dashed var(--soft); border-radius: 1.35rem; }
 .demo-bar p { flex: 1 1 15rem; font-size: 0.9375rem; }
 .demo-bar a { color: var(--ink); font-weight: 500; text-underline-offset: 0.2em; }
-.landing .mascot { width: 100%; max-width: 34rem; justify-self: center; }
-.landing .mascot::before { background: rgb(22 24 48 / 0.42); }
 .disclaimer { margin: 2rem 0 0.5rem; color: var(--soft); font-size: 0.875rem; text-align: center; }
 .disclaimer a { display: inline-block; padding: 0.55rem 0.6rem; color: inherit; font-weight: 500; text-underline-offset: 0.2em; }
 .gym .disclaimer { align-self: center; margin: 0; color: #d5e0f8; }
-.sign { display: flex; align-items: center; gap: 1rem; width: fit-content; max-width: 27rem; margin-top: 2rem; padding: 1rem 1.3rem; border: 2.5px solid #0d1630; border-radius: 1.3rem; background: #fff; color: #1b2947; text-align: left; box-shadow: 0 5px 0 #0d1630; --flame: #ff8a1f; --ember: #ffd84a; --outline: #0d1630; }
-.sign .fire { flex: none; width: 2.9rem; height: auto; }
-.landing .says .sign p { margin: 0; font-size: 1rem; line-height: 1.4; }
-.sign strong { display: block; margin-bottom: 0.15rem; font: 400 1.25rem/1.2 var(--display); }
+/* Rupert hablando: la burbuja, con su pico hacia él. */
+.bubble { position: relative; border: 3px solid #0b0d18; border-radius: 1.6rem; background: #fff; color: #1b2947; }
+.bubble::before, .bubble::after { content: ""; position: absolute; border: solid transparent; }
+.talk { display: grid; justify-items: center; }
+.talk .bubble { padding: 1.1rem 1.4rem 1.2rem; max-width: 29rem; font-size: 1.0625rem; font-weight: 500; line-height: 1.45; }
+.talk .bubble strong { display: block; margin-bottom: 0.25rem; font: 400 1.5rem/1.2 var(--display); }
+.talk .bubble::before { top: 100%; left: 46%; border-width: 1.5rem 0.4rem 0 1.5rem; border-top-color: #0b0d18; }
+.talk .bubble::after { top: calc(100% - 4px); left: calc(46% + 4px); border-width: 1.25rem 0.3rem 0 1.2rem; border-top-color: #fff; }
+.talk img { display: block; width: min(78%, 25rem); height: auto; margin-top: 1.9rem; }
+
+/* El tutorial */
+.help { font: 400 1.35rem/1 var(--display); }
+.tour { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; }
+.tour::backdrop { background: none; }
+.hole { position: absolute; border: 4px solid #ffd34f; border-radius: 2rem; box-shadow: 0 0 0 200vmax rgb(10 13 32 / 0.72); }
+.hole[data-off] { inset: 50% auto auto 50%; width: 0; height: 0; border-width: 0; }
+.guide { position: absolute; bottom: 1rem; display: flex; align-items: flex-end; gap: 1.6rem; width: min(44rem, calc(100vw - 2rem)); }
+.guide[data-side="center"] { left: 50%; translate: -50% 0; }
+.guide[data-side="left"] { left: max(1rem, calc(50vw - 36rem)); width: min(38rem, 58vw); }
+.guide[data-side="right"] { right: max(1rem, calc(50vw - 36rem)); flex-direction: row-reverse; width: min(38rem, 58vw); }
+.guide[data-top] { top: 1rem; bottom: auto; }
+.guide > img { flex: none; width: 11.5rem; height: auto; filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.3)); }
+/* Señala con la pata hacia donde está la burbuja. */
+.guide:not([data-side="right"]) > img { scale: -1 1; }
+.guide .bubble { flex: 1; min-width: 0; margin-bottom: 1.5rem; padding: 1.1rem 1.35rem 1rem; }
+.guide .bubble h2 { font-size: 1.5rem; }
+.guide .bubble > p { margin-top: 0.3rem; font-weight: 500; }
+.guide .bubble::before { right: 100%; bottom: 2.9rem; border-width: 0.9rem 1.4rem 0.5rem 0; border-right-color: #0b0d18; }
+.guide .bubble::after { right: calc(100% - 4px); bottom: 3.15rem; border-width: 0.65rem 1.1rem 0.3rem 0; border-right-color: #fff; }
+.guide[data-side="right"] .bubble::before { right: auto; left: 100%; border-width: 0.9rem 0 0.5rem 1.4rem; border-color: transparent transparent transparent #0b0d18; }
+.guide[data-side="right"] .bubble::after { right: auto; left: calc(100% - 4px); border-width: 0.65rem 0 0.3rem 1.1rem; border-color: transparent transparent transparent #fff; }
+.guide-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.5rem; margin-top: 0.8rem; }
+.guide-buttons .button { padding: 0.6rem 1.2rem; font-size: 1.1rem; background: #38548f; color: #fff; border-color: #0b0d18; box-shadow: 0 4px 0 #0b0d18; }
+.guide-buttons :is(.text-button, .muted) { color: #43557f; }
+.guide-buttons .muted { margin-left: auto; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .hole { transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s; }
+  .guide .bubble { animation: say 0.28s cubic-bezier(0.3, 1.5, 0.6, 1); transform-origin: 0 80%; }
+  .guide[data-side="right"] .bubble { transform-origin: 100% 80%; }
+  @keyframes say { from { transform: scale(0.92); } }
+}
+
+/* Los últimos trofeos, en el hueco de debajo del calendario */
+.recent { margin-top: 1.75rem; }
+.recent .case { margin: 0.5rem 0 0; padding-bottom: 1rem; }
+.recent .case::before, .recent .case::after { display: none; }
+.recent .shelves { --t: 33.5%; --seam: transparent; grid-template-columns: repeat(3, 1fr); }
+.recent .shelves::after { --seam: transparent; }
+.stage-card .text-button { margin-top: 0.7rem; color: #dfe6ff; }
 /* Privacidad */
 .privacy { max-width: 46rem; margin: 2.5rem auto 0; }
 .privacy h1 { font-size: clamp(2rem, 4.2vw, 2.75rem); }
@@ -483,6 +530,7 @@ button:disabled { cursor: default; }
   .calendar-layout { grid-template-columns: minmax(0, 1fr); }
   /* En el móvil la racha va lo primero, en pequeño: así se ve sin bajar. */
   .side { display: contents; }
+  .recent { display: none; }
   .streak { order: -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.7rem 1rem; }
   .streak-top { gap: 0.6rem; }
   .streak-top svg { width: 2.4rem; height: auto; }
@@ -566,11 +614,19 @@ button:disabled { cursor: default; }
   .landing { grid-template-columns: 1fr; align-content: space-between; gap: 1.6rem; padding: 1rem 0 1.25rem; }
   .landing .says { padding: 0.5rem 0 0; text-align: center; }
   .landing .says h1 { font-size: 3.1rem; }
-  .landing .says p { margin: 0.8rem 0 1.2rem; font-size: 1rem; }
-  .landing .mascot { width: min(88%, 21rem); }
-  .sign { margin: 0.6rem auto 0; padding: 0.75rem 1rem; }
-  .sign .fire { width: 2.4rem; }
-  .landing .says .sign p { font-size: 0.9375rem; }
+  .landing .says h1 { margin-bottom: 1.2rem; }
+  .talk .bubble { padding: 0.9rem 1.1rem 1rem; font-size: 0.96875rem; }
+  .talk .bubble strong { font-size: 1.3rem; }
+  .talk img { width: min(58%, 13.5rem); margin-top: 1.6rem; }
+  .guide { bottom: 0.6rem; gap: 0.9rem; width: calc(100vw - 1.2rem); }
+  .guide[data-top] { top: 0.6rem; }
+  .guide > img { width: 5.4rem; }
+  .guide .bubble { margin-bottom: 0.4rem; padding: 0.8rem 0.95rem 0.75rem; }
+  .guide .bubble h2 { font-size: 1.25rem; }
+  .guide .bubble > p { font-size: 0.9375rem; line-height: 1.4; }
+  .guide .bubble::before { bottom: 1.9rem; }
+  .guide .bubble::after { bottom: 2.15rem; }
+  .hole { border-radius: 1.6rem; }
   .landing .try { display: block; margin: 0.6rem 0 0; padding: 0.5rem 0; }
   .demo-bar { padding: 0.8rem 0.85rem; }
   .alerts { grid-template-columns: minmax(0, 1fr); margin-top: 1.75rem; padding: 0 0.35rem; }

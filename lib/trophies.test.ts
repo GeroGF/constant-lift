@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getProgress, goalByWeek } from "./band";
 import type { Marks } from "./marks";
-import type { Kind } from "./muscles";
+import type { Part } from "./muscles";
 import { cleanNote, parseNote, type Note } from "./note";
-import { findTrophies, keep, parseEarned } from "./trophies";
+import { findTrophies, keep, parseEarned, toCelebrate } from "./trophies";
 
 const NOW = new Date(2026, 11, 25, 20).getTime();
 /** 4 entrenos por semana, del lunes al jueves, en estas semanas: 1 es la pasada. */
 const weeks = (from: number, to: number, hour = 18) =>
   Array.from({ length: to - from + 1 }, (_, k) => [0, 1, 2, 3].map((d) => new Date(2026, 11, 21 - (to - k) * 7 + d, hour).toISOString())).flat();
-const find = (dates: string[], { marks = {}, note = null, kind = "push", capped = false }: { marks?: Marks; note?: Note | null; kind?: Kind; capped?: boolean } = {}) =>
+const find = (dates: string[], { marks = {}, note = null, parts = ["push"], capped = false }: { marks?: Marks; note?: Note | null; parts?: Part[]; capped?: boolean } = {}) =>
   findTrophies({
-    workouts: dates.map((start) => ({ start, kind })), capped, marks, note, today: "2026-12-25",
+    workouts: dates.map((start) => ({ start, parts })), capped, marks, note, today: "2026-12-25",
     history: getProgress(dates, goalByWeek(dates, NOW), marks, null, false, NOW).history,
   });
 
@@ -50,13 +50,16 @@ test("la hora, la duración, el finde y Año Nuevo", () => {
 });
 
 test("músculos, ejercicios y mejor mes", () => {
-  assert.equal(find(weeks(1, 8), { kind: "legs" }).legs!.first, "2026-11-19");
+  assert.equal(find(weeks(1, 8), { parts: ["legs"] }).legs!.first, "2026-11-19");
   assert.equal(find(weeks(1, 8)).push!.first, "2026-12-07");
   const dates = weeks(1, 6);
   const history = getProgress(dates, goalByWeek(dates, NOW), {}, null, false, NOW).history;
-  const kinds: Kind[] = ["push", "pull", "legs", "push"];
-  const t = findTrophies({ workouts: dates.map((start, i) => ({ start, kind: i < 20 ? undefined : kinds[i - 20], exercises: i < 20 ? [] : Array.from({ length: 10 }, (_, k) => `${i}-${k}`) })), capped: false, marks: {}, note: null, today: "2026-12-25", history });
+  const kinds: Part[] = ["push", "pull", "legs", "push"];
+  const t = findTrophies({ workouts: dates.map((start, i) => ({ start, parts: i < 20 ? [] : [kinds[i - 20]], exercises: i < 20 ? [] : Array.from({ length: 10 }, (_, k) => `${i}-${k}`) })), capped: false, marks: {}, note: null, today: "2026-12-25", history });
   assert.equal(t.whole!.first, "2026-12-16");
+  const full = find(weeks(1, 8), { parts: ["push", "pull", "legs"] });
+  assert.equal(full.whole!.first, "2026-10-26", "un día de cuerpo entero ya lo toca todo");
+  assert.ok(full.push && full.pull && full.legs);
   assert.equal(t.explorer!.first, "2026-12-16");
   const month = (m: number, n: number) => Array.from({ length: n }, (_, i) => new Date(2026, m, 1 + i * 2, 18).toISOString());
   assert.equal(find([...month(5, 3), ...month(6, 5)]).record, undefined, "el segundo mes aún no tiene con qué compararse");
@@ -98,4 +101,11 @@ test("lo guardado se comprueba antes de usarlo", () => {
   assert.equal(cleanNote(`  a\n\n b ${"x".repeat(300)}`).length, 140);
   assert.deepEqual(parseNote('{"text":" hola\\nyo ","date":"2026-12-02","weeks":14}'), { text: "hola yo", date: "2026-12-02", weeks: 14 });
   for (const bad of ["null", '{"text":"","date":"2026-12-02","weeks":1}', '{"text":"a","date":"ayer","weeks":1}', '{"text":"a","date":"2026-12-02","weeks":-1}']) assert.equal(parseNote(bad), null);
+});
+
+test("se felicita lo nuevo y lo repetido, y nada más", () => {
+  const win = (times: number) => ({ first: "2026-12-01", last: "2026-12-20", times });
+  const seen = { first: win(1), weekend: win(2) };
+  assert.deepEqual(toCelebrate(seen, seen), []);
+  assert.deepEqual(toCelebrate({ ...seen, weekend: win(3), ten: win(1), month: win(1) }, seen), ["month", "ten", "weekend"]);
 });

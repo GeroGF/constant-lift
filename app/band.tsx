@@ -59,7 +59,9 @@ export function BandCard({ progress, isNew }: { progress: Progress; isNew: boole
   const { band, weeks, done, target } = progress;
   const next = nextBand(band);
   const from = WEEKS[band];
-  const percent = next ? ((weeks - from) / (WEEKS[next] - from)) * 100 : 100;
+  // Lo que se lleva de esta semana también llena un trozo: así cada entreno se nota.
+  const started = target > 0 && done < target ? done / target : 0;
+  const percent = next ? ((weeks - from + started) / (WEEKS[next] - from)) * 100 : 100;
   return (
     <section id="band" className="card pad band-card" data-new={isNew ? "" : undefined} aria-labelledby="band-title">
       <div>

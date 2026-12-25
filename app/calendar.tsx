@@ -11,7 +11,7 @@ import { useLang } from "./lang";
 import { TripCard, TripPlanner } from "./trip";
 import { UnitToggle } from "./unit";
 
-export const KINDS: Kind[] = ["push", "pull", "legs", "mixed"];
+export const KINDS: Kind[] = ["push", "pull", "legs", "upper", "full", "mixed"];
 const monthDate = (key: string) => new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1);
 
 export type Draft = { trip: Trip; previous: Trip | null };
@@ -33,9 +33,11 @@ type Props = {
   targetOf: (monday: string, sunday: string) => number;
   /** Lo que va debajo del entreno elegido. */
   below: ReactNode;
+  /** Lo que llena el hueco de debajo del calendario en pantallas anchas. */
+  under: ReactNode;
 };
 
-export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, below }: Props) {
+export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, below, under }: Props) {
   const { t, f } = useLang();
   const c = t.calendar;
   const today = new Date(now);
@@ -93,6 +95,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
 
   return (
     <div className="calendar-layout" data-planning={draft ? "" : undefined}>
+      <div className="calendar-side">
       <section className="card calendar" aria-label={c.label}>
         <div className="month-bar">
           <button className="icon" aria-label={c.previous} disabled={index >= months.length - 1} onClick={() => goTo(months[index + 1])}>
@@ -168,6 +171,8 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
         </ul>
         {draft ? <p className="hint">{c.tapLast}</p> : usual !== null && <p className="hint">{c.plates} {usual === 0 ? c.noGoal : t.says.aiming(usual)}</p>}
       </section>
+      {under}
+      </div>
 
       <div className="side">
       {draft ? (

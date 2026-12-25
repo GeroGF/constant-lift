@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
 
   return (
     <main>
-      <Header username={username} connected />
+      <Header username={username} connected help={view !== null} />
       {view ? <Dashboard username={username ?? ""} alerts={alerts} saved={saved} open={isOpen(open) ? open : undefined} {...view} /> : <NoWorkouts />}
       <Footer />
     </main>

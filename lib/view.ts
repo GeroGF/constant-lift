@@ -1,6 +1,6 @@
 import { assistedIds, recentDistinct } from "./comeback";
 import type { ExerciseTemplate, HevyWorkout } from "./hevy";
-import { muscleStatus, workoutKinds, type Kind, type MuscleStatus } from "./muscles";
+import { muscleStatus, sortWorkouts, type Kind, type MuscleStatus, type Part } from "./muscles";
 import { daysSince, getRhythm, goalFrom, pastBreaks, weeklyPace } from "./rhythm";
 
 /** Los entrenos que se piden a Hevy como mucho: un año entrenando a diario. */
@@ -15,6 +15,8 @@ export type View = {
   gaps: { from: string; to: string; alertDay: number }[];
   workouts: HevyWorkout[];
   kinds: Record<string, Kind>;
+  /** Lo que toca cada entreno: uno de cuerpo entero cuenta como empuje, tirón y pierna. */
+  parts: Record<string, Part[]>;
   muscles: MuscleStatus[] | null;
   comeback: HevyWorkout[];
   assisted: string[];
@@ -48,7 +50,7 @@ export function buildView(
     usual: pace === null ? null : goalFrom(pace),
     gaps,
     workouts: workouts.map(slim),
-    kinds: templates ? workoutKinds(workouts, templates) : {},
+    ...(templates ? sortWorkouts(workouts, templates) : { kinds: {}, parts: {} }),
     muscles: templates && muscleStatus(workouts, templates, now),
     comeback: templates ? recentDistinct(workouts).map(slim) : [],
     assisted: templates ? [...assistedIds(templates)] : [],

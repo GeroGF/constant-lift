@@ -4,79 +4,84 @@
 
 ### Don't drop it.
 
-**Hevy remembers the workouts you do. Constant Lift notices the ones you stop doing.**
+**Hevy remembers the workouts you do. Constant Lift notices the ones you stop doing, and helps you go back.**
 
-<img src="docs/calendar.png" alt="Constant Lift showing a month of workouts as coloured weight plates, a lit flame with a 17-week streak and the cat wearing a black headband" width="860">
+### [Try the demo](https://constant-lift-chi.vercel.app/demo) &nbsp;|&nbsp; [Connect your Hevy](https://constant-lift-chi.vercel.app)
 
-</div>
+No account needed for the demo. Works on your phone and your computer.
 
-## A nudge on your phone, and an easy way out
-
-Press **Notify me** and the cat checks once a day. He sends a notification when a break gets longer than **your** normal rest, once more if it doubles, and then he stops. He stays quiet while you're on holiday, injured, or busy with exams.
-
-- **One tap to stop.** Every notification has a **Stop notifying me** button. It works without opening anything, and deletes everything that was stored.
-- **It was planned.** One tap, and the cat goes back to sleep.
-- **Need a break from the breaks?** Pause notifications for a month.
-
-Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add the page to your Home Screen first; the notification opens the page, where the stop button is waiting.
-
-## Keep the flame, earn the headband
-
-Every week with at least one workout keeps your **streak** going, counted the same way Hevy does. The flame lights up with the week's first workout.
-
-<div align="center">
-
-<img src="docs/headbands.png" alt="The cat with each headband: white, yellow, orange, green, blue, brown, black, gold and sunrise" width="860">
+<img src="docs/break.png" alt="Rupert the cat crying after six days off, asking if it was rest or slipping, next to a calendar of coloured weight plates" width="860">
 
 </div>
 
-The **headband** works like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Gold takes 16 of those weeks, whether your goal is two workouts or six.
+## What is it?
 
-- Train less than usual and you stay where you are.
-- Miss a whole week and you drop one colour, never all the way to white.
-- **Come back after losing a streak and the cat wears the sunrise that week**, because coming back is the hard part.
-- **Holidays, sickness, injuries and exams never take anything away.**
+A companion for [Hevy](https://www.hevyapp.com). Connect your account and Rupert, a very strong cat, answers three questions:
 
-Proud of it? **Share my streak** makes a story-sized picture: your cat on his own trophy, surrounded by fire, with your weeks, your headband and your Hevy username. It's drawn on your device and isn't uploaded anywhere.
+1. **Am I showing up?**
+2. **Am I keeping up with my own goal?**
+3. **I've been away. How do I go back?**
 
-<div align="center">
+## Try it without an account
 
-<img src="docs/back.png" alt="You're back. That was the hard part. The cat lifts a dumbbell wearing the sunrise headband" width="860">
+Open the [demo](https://constant-lift-chi.vercel.app/demo). The workouts are made up, but the maths is the same one real accounts get. Jump from "in rhythm" to 24 days off and watch what Rupert does, and how the whole page changes colour with him. Press **Back again** to see him celebrate.
 
-</div>
+## Rest or slipping?
+
+Hevy stores the workouts you do, not the reasons you skip one. A planned rest and a missed day look the same. So Constant Lift doesn't guess. **It learns your rhythm, and asks when something looks off.**
+
+```mermaid
+flowchart LR
+    A[Days since your<br>last workout] --> B{Longer than<br>your normal rest?}
+    B -- No --> C[Keep lifting]
+    B -- Yes --> D{Rupert asks:<br>rest or slipping?}
+    D -- It was planned --> E[Noted.<br>It doesn't count]
+    D -- I'm injured --> F[Heal first]
+    D -- Slipping --> G[Easy session<br>to go back]
+```
+
+Your normal rest is personal. Someone who trains four times a week might get asked after 5 days, and someone who trains once a week after 11.
+
+## The way back
+
+Your last workout, made easier: **about half the sets and a bit less weight**. One tap saves it to Hevy as a routine.
+
+<img src="docs/way-back.png" alt="Six days off, with an easier version of the last workout ready to save to Hevy" width="860">
+
+| Time off | Suggested weight |
+| --- | --- |
+| Up to 9 days | 5% less |
+| Up to 3 weeks | 15% less |
+| Longer | 20% less |
+
+These are cautious starting points, not science, so you can change them. If something hurts, it won't suggest a session at all.
+
+**Just curious?** Open **What if** and drag the slider to see what would happen if you stopped today. Below it, a bar for each muscle shows how long it's been since you trained it.
 
 ## A message from you to you
 
-When you're doing well, the cat asks what you'd say to yourself on a day you don't feel like going. You write it, and it disappears so you can forget about it. **The day you start to slip, he gives it back**, on the page and in the notification:
+When you're doing well, Rupert asks what you'd say to yourself on a day you don't feel like going. You write it, and it disappears so you can forget about it. **The day you start to slip, he gives it back**, on the page and in the notification:
 
 > *You, on 2 December, 14 weeks in a row:*
 > Don't quit now. This summer you're doing that first weighted pull-up.
 
 No app knows why you started. You do.
 
-## Trophies for showing up
+## A nudge on your phone, and an easy way out
 
-A wooden showcase with twenty-five trophies on glass shelves and three framed medals, and none of them for lifting more. They're for showing up: your first workout, your hundredth, a full month, a session before the sun, or a short one that still counts. They come from your real Hevy history, so each one shows **the day you first won it** and **how many times** you've won it since, even if that was before you connected. The rest stay in the dark until you discover them. And yes, there's confetti.
+Press **Notify me** and Rupert checks once a day. He sends a notification when a break gets longer than **your** normal rest, once more if it doubles, and then he stops. He stays quiet while you're on holiday, injured, or busy with exams.
 
-<div align="center">
+- **One tap to stop.** Every notification has a **Stop notifying me** button. It works without opening anything, and deletes everything that was stored.
+- **It was planned.** One tap, and Rupert goes back to sleep.
+- **Need a break from the breaks?** Pause notifications for a month.
 
-<img src="docs/trophies.png" alt="A wooden showcase with trophies on glass shelves and framed medals, some won and some still in the dark" width="860">
+Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add the page to your Home Screen first; the notification opens the page, where the stop button is waiting.
 
-</div>
+## Meet Rupert
 
-## Try it without an account
+<img src="public/rupert.webp" alt="Rupert, a grey and white cat with a white headband, talking" width="200" align="right">
 
-Open the page and press **Try it with sample data**. The workouts are made up, but the maths is the same one real accounts get. Jump from "in rhythm" to 24 days off and watch the cat.
-
-## What is it?
-
-A companion for [Hevy](https://www.hevyapp.com). Connect your account and a very strong cat answers three questions:
-
-1. **Am I showing up?**
-2. **Am I keeping up with my own goal?**
-3. **I've been away. How do I go back?**
-
-## Meet the cat
+Rupert is the cat. The first time you open the page he shows you around, step by step, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
 
 You can tell how you're doing by looking at him, and by the colour of the whole page: sunny when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
 
@@ -96,46 +101,63 @@ Tap him. He likes it.
 
 ## How to read the calendar
 
+<img src="docs/calendar.png" alt="A month of workouts as coloured weight plates, with a lit flame for a 17-week streak" width="860">
+
 | You see | It means |
 | --- | --- |
 | 🔵 **Blue plate** | Push day: chest, shoulders, triceps |
-| 🟣 **Purple plate** | Pull day: back, biceps |
-| 🟢 **Green plate** | Leg day |
-| 🟡 **Yellow plate** | Mixed workout, or one you did but didn't log |
+| 🟣 **Purple plate** | Pull day: back, biceps, forearms |
+| 🟢 **Green plate** | Leg day: quads, hamstrings, glutes, calves, inner and outer thighs |
+| 🩷 **Pink plate** | Upper body: push and pull together, such as an arm day |
+| 🟠 **Orange plate** | Full body: legs with anything else |
+| 🟡 **Yellow plate** | Only abs or cardio, or a workout you did but didn't log |
 | 🌙 **Moon** | Rest you planned |
 | ☀️ **Yellow band** | Holiday |
-| 🟠 **Dashed circle** | Your break got longer than your normal rest |
+| ⭕ **Dashed circle** | Your break got longer than your normal rest |
 | 🏋️ **The bar beside each week** | One plate per workout. `4/4` means you did your usual four |
 
-Tap any day to see the full workout, or go back through the months to your very first one.
+A workout gets a single colour when at least three quarters of its sets go there. Tap any day to see the full workout, or go back through the months to your very first one.
 
 **Going on holiday?** Press **I'm going away** and choose how many days. They fill in on the calendar by themselves, and none of them count as a break.
 
-## In your language
+## Keep the flame, earn the headband
 
-English, Spanish, French, German, Italian and Portuguese. It follows your browser, and the round button at the top changes it. Exercise and routine names come from Hevy, so they stay the way you see them there.
+Every week with at least one workout keeps your **streak** going, counted the same way Hevy does. The flame lights up with the week's first workout.
 
-## Rest or slipping?
+<div align="center">
 
-Hevy stores the workouts you do, not the reasons you skip one. A planned rest and a missed day look the same. So Constant Lift doesn't guess. **It learns your rhythm, and asks when something looks off.**
+<img src="docs/headbands.png" alt="The cat with each headband: white, yellow, orange, green, blue, brown, black, gold and sunrise" width="860">
 
-```mermaid
-flowchart LR
-    A[Days since your<br>last workout] --> B{Longer than<br>your normal rest?}
-    B -- No --> C[Keep lifting]
-    B -- Yes --> D{The cat asks:<br>rest or slipping?}
-    D -- It was planned --> E[Noted.<br>It doesn't count]
-    D -- I'm injured --> F[Heal first]
-    D -- Slipping --> G[Easy session<br>to go back]
-```
+</div>
 
-<img src="docs/break.png" alt="The sad cat asking whether six days off were rest or slipping, with the longer break marked on the calendar" width="860">
+The **headband** works like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Gold takes 16 of those weeks, whether your goal is two workouts or six.
 
-Your normal rest is personal. Someone who trains four times a week might get asked after 5 days, and someone who trains once a week after 11.
+- Train less than usual and you stay where you are.
+- Miss a whole week and you drop one colour, never all the way to white.
+- **Come back after losing a streak and Rupert wears the sunrise that week**, because coming back is the hard part.
+- **Holidays, sickness, injuries and exams never take anything away.**
+
+Proud of it? **Share my streak** makes a story-sized picture: Rupert on his own trophy, surrounded by fire, with your weeks, your headband and your Hevy username. It's drawn on your device and isn't uploaded anywhere.
+
+<div align="center">
+
+<img src="docs/back.png" alt="You're back. That was the hard part. The cat lifts a dumbbell wearing the sunrise headband" width="860">
+
+</div>
+
+## Trophies for showing up
+
+A wooden showcase with twenty-five trophies on glass shelves and three framed medals, and none of them for lifting more. They're for showing up: your first workout, your hundredth, a full month, a session before the sun, or a short one that still counts. They come from your real Hevy history, so each one shows **the day you first won it** and **how many times** you've won it since, even if that was before you connected. The rest stay in the dark until you discover them. Win one, or win it again, and it drops onto its stand with confetti the next time you open the page.
+
+<div align="center">
+
+<img src="docs/trophies.png" alt="A wooden showcase with trophies on glass shelves and framed medals, some won and some still in the dark" width="860">
+
+</div>
 
 ## Pick your phase
 
-Life changes, and your goal should too. Open **Phase** and tell the cat what you're in for:
+Life changes, and your goal should too. Open **Phase** and tell Rupert what you're in for:
 
 | Phase | What changes |
 | --- | --- |
@@ -143,21 +165,9 @@ Life changes, and your goal should too. Open **Phase** and tell the cat what you
 | **Keep my rhythm** | It follows what you usually do |
 | **I'm busy for a while** | You choose fewer days, or none, and a date to go back to normal. Exams don't count against you |
 
-## The way back
+## In your language
 
-Your last workout, made easier: **about half the sets and a bit less weight**. One tap saves it to Hevy as a routine.
-
-<img src="docs/way-back.png" alt="Six days off, with an easier version of the last workout ready to save to Hevy" width="860">
-
-| Time off | Suggested weight |
-| --- | --- |
-| Up to 9 days | 5% less |
-| Up to 3 weeks | 15% less |
-| Longer | 20% less |
-
-These are cautious starting points, not science, so you can change them. If something hurts, it won't suggest a session at all.
-
-**Just curious?** Open **What if** and drag the slider to see what would happen if you stopped today. Below it, a bar for each muscle shows how long it's been since you trained it.
+English, Spanish, French, German, Italian and Portuguese. It follows your browser, and the round button at the top changes it. Exercise and routine names come from Hevy, so they stay the way you see them there.
 
 ## Good to know
 
@@ -214,6 +224,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | File | What's inside |
 | --- | --- |
 | `lib/rhythm.ts` | Learns your normal rest and finds longer breaks |
+| `lib/muscles.ts` | Decides what each workout was: push, pull, legs, upper or full body |
 | `lib/trophies.ts` | Finds the trophies in your history, with the day you earned each one |
 | `lib/note.ts` | The message you write to yourself |
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
@@ -221,6 +232,8 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/band.ts` | The weekly streak, and the headband you earn by meeting your goal |
 | `lib/comeback.ts` | Builds the easier session |
 | `lib/alerts/` | Who gets a notification, when, and what it says |
+| `app/tour.tsx` | Rupert's guided tour |
+| `app/share.ts` | Draws the picture of your streak, on your device |
 | `public/sw.js` | Shows the notifications and answers their buttons |
 | `lib/i18n/` | All the texts, one file per language |
 | `lib/demo.ts` | The made-up lifter behind the demo |
@@ -232,16 +245,9 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 
 ## What's next
 
-- [x] Calendar and muscles
-- [x] Personal rhythm and longer breaks
-- [x] Easy session saved to Hevy
-- [x] Phases: lift more, keep going or slow down
-- [x] Six languages
-- [x] Weekly streak, headbands and trophies
-- [x] A message from you to you
-- [x] A page that changes colour with how you're doing
-- [x] Phone notifications, so you don't have to open the page
-- [ ] Holidays, injuries and phases synced between your devices
+Sync between devices. Your workouts, streak and headband come from Hevy, so they're the same everywhere, but the holidays, injuries, phase and message you add stay in the browser where you wrote them.
+
+Found something odd, or have an idea? [Open an issue](https://github.com/GeroGF/constant-lift/issues).
 
 ---
 
