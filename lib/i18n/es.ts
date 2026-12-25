@@ -18,9 +18,39 @@ export const es: Messages = {
   },
   header: { disconnect: "Desconectar", dark: "Cambiar a modo noche", light: "Cambiar a modo día", language: "Idioma" },
   landing: {
+    sign: "Mantén viva la racha", signText: "Si faltas, el gato te avisa. Si vuelves, lo celebra.",
     text: "Constant Lift lee tu historial de Hevy, te enseña si cumples tus rutinas y se da cuenta cuando empiezas a faltar.",
     connect: "Conectar con Hevy",
     disclaimer: "Un complemento independiente para Hevy. No está afiliado a Hevy ni cuenta con su respaldo.",
+  },
+  privacy: {
+    link: "Privacidad", feedback: "Enviar comentarios", title: "Tus datos", back: "Volver a Constant Lift",
+    short: "En resumen: solo uso tus entrenos para enseñarte esta página y, si quieres, avisarte. Sin anuncios, sin rastreo y sin vender nada.",
+    parts: [
+      { title: "Lo que leo de Hevy", items: [
+        "Tus entrenos, ejercicios y rutinas, cuando abres la página. No se guardan en mi servidor.",
+        "Solo escribo una cosa: la rutina fácil, cuando pulsas Guardar en Hevy.",
+      ] },
+      { title: "Lo que se queda en tu navegador", items: [
+        "Los días que explicas, tu fase, si tienes una lesión, tu mejor racha y ajustes como el idioma y las unidades.",
+        "Las cookies que mantienen tu sesión de Hevy. No hay cookies de publicidad ni de análisis.",
+      ] },
+      { title: "Lo que guardo si activas los avisos", items: [
+        "Tu conexión con Hevy, cifrada, y tu nombre de usuario, para mirar una vez al día si has entrenado.",
+        "La dirección que me da tu navegador para llegar a este dispositivo, tu idioma y tu zona horaria.",
+        "Tu fase, los días que explicas y si tienes una lesión, para no molestarte cuando descansas.",
+        "Si prefieres el correo, tu dirección.",
+      ] },
+      { title: "Quién ayuda a que funcione", items: [
+        "La web está en Vercel y la base de datos en Neon. Como en cualquier web, pueden registrar datos técnicos, como tu dirección IP.",
+        "Los avisos viajan cifrados por el servicio que usa tu navegador: Apple, Google, Mozilla o Microsoft.",
+      ] },
+      { title: "Cómo borrarlo todo", items: [
+        "Pulsa No me avises más o Desconectar: lo que guardé se borra al momento. Bloquear los avisos en los ajustes del móvil no lo borra.",
+        "Lo de tu navegador se va al borrar los datos de este sitio.",
+      ] },
+    ],
+    ask: "¿Dudas o algún problema? Escríbeme en GitHub.",
   },
   demo: {
     label: "Demo", open: "Probar con datos de ejemplo", note: "Estos entrenos son inventados. Elige un momento y mira cómo se lo toma el gato.",

@@ -19,6 +19,7 @@ test("en la demo, volver después de 24 días enciende el amanecer", () => {
   const v = demoView("en", "back", now);
   const s = getStreak(v.workouts.map((w) => w.start_time), {}, null, false, now);
   assert.equal(v.days, 0);
+  assert.equal(v.usual, 4, "el objetivo no baja por haber parado");
   assert.equal(lookFor(s.weeks, s.best), "sunrise");
 });
 

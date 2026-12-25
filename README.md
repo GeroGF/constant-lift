@@ -6,7 +6,7 @@
 
 **Hevy remembers the workouts you do. Constant Lift notices the ones you stop doing.**
 
-<img src="docs/calendar.png" alt="Constant Lift showing a month of workouts as coloured weight plates, next to the details of one workout" width="860">
+<img src="docs/calendar.png" alt="Constant Lift showing a month of workouts as coloured weight plates, a lit flame with a 17-week streak and the cat wearing a blue headband" width="860">
 
 </div>
 
@@ -24,7 +24,19 @@ Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add
 
 Every week with at least one workout keeps your **streak** going, counted the same way Hevy does. The flame lights up with the week's first workout.
 
+<div align="center">
+
+<img src="docs/headbands.png" alt="The cat with each headband: white, yellow, orange, green, blue, brown, black, gold and sunrise" width="860">
+
+</div>
+
 The longer the streak, the better the cat's headband, like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. Skip a whole week and you start again from white. **Come back after losing a streak and the cat puts on the sunrise headband**, because coming back is the hard part. **Holidays, sick days and injuries freeze it**, because those aren't slipping.
+
+<div align="center">
+
+<img src="docs/back.png" alt="You're back. That was the hard part. The cat lifts a dumbbell wearing the sunrise headband" width="860">
+
+</div>
 
 ## Try it without an account
 
@@ -125,7 +137,7 @@ These are cautious starting points, not science, so you can change them. If some
 
 - **It never claims to measure your muscle.** It talks about general risk, based on research about [stopping](https://pubmed.ncbi.nlm.nih.gov/23529287/) and [maintaining](https://pubmed.ncbi.nlm.nih.gov/33629972/) training. It isn't medical advice.
 - **It asks for three permissions:** read your workouts, read your exercises, and manage routines. It only ever changes the one routine it made.
-- **It stores as little as it can.** Without notifications, nothing is saved on the server: the days you explain and your phase stay in your browser. With them on, it keeps the address of your browser's notification service, your Hevy connection (encrypted), your phase, your holidays and the date of your last workout. Turn them off or disconnect, and it's all deleted.
+- **It stores as little as it can.** Without notifications, nothing is saved on the server: the days you explain and your phase stay in your browser. With them on, it keeps the address of your browser's notification service, your Hevy connection (encrypted), your phase, your holidays and the date of your last workout. Turn them off or disconnect, and it's all deleted. The [privacy page](https://constant-lift-chi.vercel.app/privacy) lists everything.
 - **It needs about four weeks of workouts** before it can tell a rest from a break.
 
 ## Run it yourself

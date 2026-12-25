@@ -18,9 +18,39 @@ export const fr: Messages = {
   },
   header: { disconnect: "Déconnecter", dark: "Passer en mode sombre", light: "Passer en mode clair", language: "Langue" },
   landing: {
+    sign: "Garde la flamme", signText: "Si tu décroches, le chat te prévient. Si tu reviens, il fête ça.",
     text: "Constant Lift lit ton historique Hevy, montre si tu suis tes routines et remarque quand tu commences à sauter des séances.",
     connect: "Connecter Hevy",
     disclaimer: "Un compagnon indépendant pour Hevy. Sans affiliation ni approbation de Hevy.",
+  },
+  privacy: {
+    link: "Confidentialité", feedback: "Donner ton avis", title: "Tes données", back: "Retour à Constant Lift",
+    short: "En bref : j'utilise tes séances uniquement pour t'afficher cette page et, si tu veux, te prévenir. Pas de pub, pas de pistage, rien n'est vendu.",
+    parts: [
+      { title: "Ce que je lis dans Hevy", items: [
+        "Tes séances, exercices et routines, quand tu ouvres la page. Ils ne sont pas enregistrés sur mon serveur.",
+        "Je n'écris qu'une chose : la routine facile, quand tu l'enregistres dans Hevy.",
+      ] },
+      { title: "Ce qui reste dans ton navigateur", items: [
+        "Les jours que tu expliques, ta phase, ta blessure, ta meilleure série et des réglages comme la langue et les unités.",
+        "Les cookies qui gardent ta session Hevy. Il n'y a aucun cookie publicitaire ou d'analyse.",
+      ] },
+      { title: "Ce que je garde si tu actives les notifications", items: [
+        "Ta connexion Hevy, chiffrée, et ton nom d'utilisateur, pour vérifier une fois par jour si tu t'es entraîné.",
+        "L'adresse que ton navigateur me donne pour joindre cet appareil, ta langue et ton fuseau horaire.",
+        "Ta phase, les jours que tu expliques et ta blessure éventuelle, pour ne pas te déranger quand tu te reposes.",
+        "Si tu préfères l'e-mail, ton adresse.",
+      ] },
+      { title: "Qui aide à faire tourner le site", items: [
+        "Le site est chez Vercel et la base de données chez Neon. Comme pour tout site, ils peuvent enregistrer des données techniques comme ton adresse IP.",
+        "Les notifications passent, chiffrées, par le service de ton navigateur : Apple, Google, Mozilla ou Microsoft.",
+      ] },
+      { title: "Comment tout supprimer", items: [
+        "Touche Ne plus me prévenir ou déconnecte-toi : ce que je gardais est supprimé aussitôt. Bloquer les notifications dans les réglages du téléphone ne le supprime pas.",
+        "Ce qui est dans ton navigateur disparaît quand tu effaces les données de ce site.",
+      ] },
+    ],
+    ask: "Une question ou un problème ? Écris-moi sur GitHub.",
   },
   demo: {
     label: "Démo", open: "Essayer avec des données fictives", note: "Ces séances sont inventées. Choisis un moment et regarde comment le chat réagit.",

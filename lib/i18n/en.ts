@@ -17,9 +17,39 @@ export const en = {
   },
   header: { disconnect: "Disconnect", dark: "Switch to dark mode", light: "Switch to light mode", language: "Language" },
   landing: {
+    sign: "Keep the flame alive", signText: "If you slip, the cat lets you know. If you come back, he celebrates.",
     text: "Constant Lift reads your Hevy history, shows if you're keeping up with your routines, and notices when you start missing sessions.",
     connect: "Connect with Hevy",
     disclaimer: "An independent companion for Hevy. Not affiliated with or endorsed by Hevy.",
+  },
+  privacy: {
+    link: "Privacy", feedback: "Send feedback", title: "Your data", back: "Back to Constant Lift",
+    short: "In short: I only use your workouts to show you this page and, if you want, to nudge you. No ads, no tracking, nothing sold.",
+    parts: [
+      { title: "What I read from Hevy", items: [
+        "Your workouts, exercises and routines, when you open the page. They aren't saved on my server.",
+        "I only write one thing: the easy routine, when you press Save to Hevy.",
+      ] },
+      { title: "What stays in your browser", items: [
+        "The days you explain, your phase, your injury, your best streak, and settings such as language and units.",
+        "The cookies that keep you signed in to Hevy. There are no advertising or analytics cookies.",
+      ] },
+      { title: "What I store if you turn on notifications", items: [
+        "Your Hevy connection, encrypted, and your username, to check once a day if you've trained.",
+        "The address your browser gives me to reach this device, your language and your time zone.",
+        "Your phase, the days you explain and whether you're injured, so I don't bother you when you're resting.",
+        "If you choose email instead, your address.",
+      ] },
+      { title: "Who helps run it", items: [
+        "The site runs on Vercel and the database on Neon. Like any website, they may log technical data such as your IP address.",
+        "Notifications travel, encrypted, through the service your browser uses: Apple, Google, Mozilla or Microsoft.",
+      ] },
+      { title: "How to delete everything", items: [
+        "Press Stop notifying me or Disconnect: what I stored is deleted right away. Blocking notifications in your phone's settings doesn't delete it.",
+        "What's in your browser goes when you clear this site's data.",
+      ] },
+    ],
+    ask: "Questions or a problem? Write to me on GitHub.",
   },
   demo: {
     label: "Demo", open: "Try it with sample data", note: "These workouts are made up. Pick a moment and see how the cat takes it.",

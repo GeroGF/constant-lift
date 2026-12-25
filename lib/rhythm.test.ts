@@ -81,3 +81,20 @@ test("el parón se agrava según el ritmo de cada persona", () => {
   assert.deepEqual([10, 11, 22, 44].map((d) => breakLevel(d, 11)), [0, 1, 2, 3]);
   assert.equal(breakLevel(200, Infinity), 0);
 });
+
+test("un parón no baja el objetivo al volver", () => {
+  const day = 86_400_000;
+  const end = Date.UTC(2026, 11, 25, 18);
+  /** 12 semanas de 4 entrenos que acabaron hace `ago` días. */
+  const before = (ago: number) => Array.from({ length: 48 }, (_, i) => new Date(end - (ago + Math.floor(i / 4) * 7 + [0, 1, 3, 4][i % 4]) * day).toISOString());
+  assert.equal(Math.round(weeklyPace(before(0))!), 4);
+  for (const ago of [10, 24, 40]) assert.equal(Math.round(weeklyPace([new Date(end).toISOString(), ...before(ago)])!), 4, `${ago} días`);
+});
+
+test("entrenar menos de verdad sí baja el objetivo", () => {
+  const day = 86_400_000;
+  const end = Date.UTC(2026, 11, 25, 18);
+  const four = Array.from({ length: 24 }, (_, i) => new Date(end - (56 + Math.floor(i / 4) * 7 + [0, 1, 3, 4][i % 4]) * day).toISOString());
+  const two = Array.from({ length: 16 }, (_, i) => new Date(end - (Math.floor(i / 2) * 7 + (i % 2) * 3) * day).toISOString());
+  assert.equal(Math.round(weeklyPace([...two, ...four])!), 2);
+});

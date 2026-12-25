@@ -18,9 +18,39 @@ export const pt: Messages = {
   },
   header: { disconnect: "Desconectar", dark: "Mudar para o modo escuro", light: "Mudar para o modo claro", language: "Idioma" },
   landing: {
+    sign: "Mantenha a chama acesa", signText: "Se você faltar, o gato avisa. Se voltar, ele comemora.",
     text: "O Constant Lift lê seu histórico do Hevy, mostra se você está cumprindo suas rotinas e percebe quando você começa a faltar.",
     connect: "Conectar com o Hevy",
     disclaimer: "Um complemento independente para o Hevy. Sem afiliação nem aprovação do Hevy.",
+  },
+  privacy: {
+    link: "Privacidade", feedback: "Enviar comentários", title: "Seus dados", back: "Voltar ao Constant Lift",
+    short: "Em resumo: uso seus treinos só para mostrar esta página e, se você quiser, avisar. Sem anúncios, sem rastreamento e sem vender nada.",
+    parts: [
+      { title: "O que leio do Hevy", items: [
+        "Seus treinos, exercícios e rotinas, quando você abre a página. Eles não ficam salvos no meu servidor.",
+        "Só escrevo uma coisa: a rotina leve, quando você a salva no Hevy.",
+      ] },
+      { title: "O que fica no seu navegador", items: [
+        "Os dias que você explica, sua fase, uma lesão, sua melhor sequência e ajustes como idioma e unidades.",
+        "Os cookies que mantêm sua sessão do Hevy. Não há cookies de publicidade nem de análise.",
+      ] },
+      { title: "O que guardo se você ativar as notificações", items: [
+        "Sua conexão com o Hevy, criptografada, e seu nome de usuário, para ver uma vez por dia se você treinou.",
+        "O endereço que o navegador me dá para chegar a este aparelho, seu idioma e seu fuso horário.",
+        "Sua fase, os dias que você explica e se está lesionado, para não incomodar quando você descansa.",
+        "Se preferir e-mail, seu endereço.",
+      ] },
+      { title: "Quem ajuda a manter tudo funcionando", items: [
+        "O site fica na Vercel e o banco de dados na Neon. Como em qualquer site, eles podem registrar dados técnicos, como seu endereço IP.",
+        "As notificações passam, criptografadas, pelo serviço do seu navegador: Apple, Google, Mozilla ou Microsoft.",
+      ] },
+      { title: "Como apagar tudo", items: [
+        "Toque em Não me avise mais ou desconecte: o que guardei é apagado na hora. Bloquear as notificações nos ajustes do celular não apaga.",
+        "O que está no navegador some quando você limpa os dados deste site.",
+      ] },
+    ],
+    ask: "Dúvidas ou algum problema? Escreva para mim no GitHub.",
   },
   demo: {
     label: "Demo", open: "Testar com dados de exemplo", note: "Estes treinos são inventados. Escolha um momento e veja como o gato reage.",

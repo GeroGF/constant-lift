@@ -1,5 +1,5 @@
 import { readMoment } from "@/lib/demo";
-import { Header } from "../shell";
+import { Footer, Header } from "../shell";
 import { Demo } from "./demo";
 
 /** Se puede abrir directamente en un momento concreto, por ejemplo `/demo?days=24`. */
@@ -9,6 +9,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
     <main>
       <Header />
       <Demo now={Date.now()} initial={readMoment(days) ?? 6} />
+      <Footer />
     </main>
   );
 }

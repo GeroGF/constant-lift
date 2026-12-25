@@ -55,9 +55,21 @@ export function getRhythm(dates: string[], minLimit = 4) {
   return rhythmFrom(sessions(dates), minLimit);
 }
 
-/** Entrenos por semana en las 8 semanas anteriores al último entreno. */
+/**
+ * Entrenos por semana en las 8 semanas anteriores al último entreno. Un parón no cuenta
+ * como tiempo entrenando: quien iba 4 días y para un mes, al volver sigue yendo 4.
+ */
 export function weeklyPace(dates: string[]) {
-  const times = sessions(dates);
+  const real = sessions(dates);
+  const rhythm = rhythmFrom(real, 4);
+  // Cada parón se queda en un descanso normal, y lo de antes se acerca.
+  let skipped = 0;
+  const times = real.map((t) => t);
+  for (let i = real.length - 2; i >= 0; i--) {
+    const gap = (real[i + 1] - real[i]) / DAY;
+    if (rhythm && gap >= rhythm.limit) skipped += (gap - rhythm.usualGap) * DAY;
+    times[i] = real[i] + skipped;
+  }
   if (times.length < 2) return null;
   const last = times[times.length - 1];
   const weeks = Math.min(8, (last - times[0]) / (7 * DAY));

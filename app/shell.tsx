@@ -2,6 +2,7 @@
 
 import type { Messages } from "@/lib/i18n";
 import { LangPicker, useLang } from "./lang";
+import { Flame } from "./band";
 import { Mascot } from "./mascot";
 import { ThemeToggle } from "./theme";
 
@@ -31,6 +32,41 @@ export function Header({ username, connected = false }: { username?: string; con
   );
 }
 
+const FEEDBACK = "https://github.com/GeroGF/constant-lift/issues";
+
+export function Footer() {
+  const { t } = useLang();
+  return (
+    <footer className="disclaimer">
+      <p>{t.landing.disclaimer}</p>
+      <p><a href="/privacy">{t.privacy.link}</a> <a href={FEEDBACK}>{t.privacy.feedback}</a></p>
+    </footer>
+  );
+}
+
+/** Qué se guarda, dónde y cómo se borra. Si cambia lo que se guarda, cambia esto. */
+export function Privacy() {
+  const { t } = useLang();
+  const p = t.privacy;
+  return (
+    <>
+      <article className="card pad privacy">
+        <h1>{p.title}</h1>
+        <p>{p.short}</p>
+        {p.parts.map(({ title, items }) => (
+          <section key={title}>
+            <h2>{title}</h2>
+            <ul>{items.map((i) => <li key={i}>{i}</li>)}</ul>
+          </section>
+        ))}
+        <p><a href={FEEDBACK}>{p.ask}</a></p>
+        <a className="button" href="/">{p.back}</a>
+      </article>
+      <Footer />
+    </>
+  );
+}
+
 export function Landing({ error }: { error?: ErrorCode }) {
   const { t } = useLang();
   return (
@@ -45,10 +81,14 @@ export function Landing({ error }: { error?: ErrorCode }) {
             <p>{t.landing.text}</p>
             <a className="button" href="/api/auth/hevy/login">{t.landing.connect}</a>
             <a className="try" href="/demo">{t.demo.open}</a>
+            <div className="sign">
+              <Flame />
+              <p><strong>{t.landing.sign}</strong>{t.landing.signText}</p>
+            </div>
           </div>
           <Mascot />
         </section>
-        <p className="disclaimer">{t.landing.disclaimer}</p>
+        <Footer />
       </main>
     </div>
   );

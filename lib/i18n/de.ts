@@ -20,9 +20,39 @@ export const de: Messages = {
   },
   header: { disconnect: "Trennen", dark: "Dunkles Design", light: "Helles Design", language: "Sprache" },
   landing: {
+    sign: "Halte die Flamme am Leben", signText: "Wenn du aussetzt, meldet sich die Katze. Wenn du zurückkommst, feiert sie.",
     text: "Constant Lift liest deinen Hevy-Verlauf, zeigt dir, ob du deine Routinen einhältst, und merkt, wenn du anfängst, Einheiten auszulassen.",
     connect: "Mit Hevy verbinden",
     disclaimer: "Ein unabhängiger Begleiter für Hevy. Nicht mit Hevy verbunden und nicht von Hevy unterstützt.",
+  },
+  privacy: {
+    link: "Datenschutz", feedback: "Feedback geben", title: "Deine Daten", back: "Zurück zu Constant Lift",
+    short: "Kurz gesagt: Ich nutze deine Trainings nur, um dir diese Seite zu zeigen und mich auf Wunsch zu melden. Keine Werbung, kein Tracking, kein Verkauf.",
+    parts: [
+      { title: "Was ich aus Hevy lese", items: [
+        "Deine Trainings, Übungen und Routinen, wenn du die Seite öffnest. Sie werden nicht auf meinem Server gespeichert.",
+        "Ich schreibe nur eines: die leichte Routine, wenn du sie in Hevy speicherst.",
+      ] },
+      { title: "Was in deinem Browser bleibt", items: [
+        "Die Tage, die du erklärst, deine Phase, eine Verletzung, deine beste Serie und Einstellungen wie Sprache und Einheiten.",
+        "Die Cookies, die dich bei Hevy angemeldet halten. Es gibt keine Werbe- oder Analyse-Cookies.",
+      ] },
+      { title: "Was ich speichere, wenn du Mitteilungen einschaltest", items: [
+        "Deine Hevy-Verbindung, verschlüsselt, und deinen Benutzernamen, um einmal am Tag zu prüfen, ob du trainiert hast.",
+        "Die Adresse, über die dein Browser dieses Gerät erreichbar macht, deine Sprache und deine Zeitzone.",
+        "Deine Phase, die Tage, die du erklärst, und ob du verletzt bist, damit ich dich beim Ausruhen nicht störe.",
+        "Falls du lieber E-Mails möchtest, deine Adresse.",
+      ] },
+      { title: "Wer beim Betrieb hilft", items: [
+        "Die Seite läuft bei Vercel, die Datenbank bei Neon. Wie bei jeder Website können sie technische Daten wie deine IP-Adresse protokollieren.",
+        "Mitteilungen laufen verschlüsselt über den Dienst deines Browsers: Apple, Google, Mozilla oder Microsoft.",
+      ] },
+      { title: "So löschst du alles", items: [
+        "Tippe auf Nicht mehr melden oder trenne die Verbindung: Was ich gespeichert habe, wird sofort gelöscht. Mitteilungen nur in den Handy-Einstellungen zu blockieren, löscht es nicht.",
+        "Was in deinem Browser liegt, verschwindet, wenn du die Daten dieser Website löschst.",
+      ] },
+    ],
+    ask: "Fragen oder ein Problem? Schreib mir auf GitHub.",
   },
   demo: {
     label: "Demo", open: "Mit Beispieldaten testen", note: "Diese Trainings sind erfunden. Wähl einen Moment und sieh, wie die Katze reagiert.",

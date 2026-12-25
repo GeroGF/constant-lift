@@ -18,9 +18,39 @@ export const it: Messages = {
   },
   header: { disconnect: "Scollega", dark: "Passa al tema scuro", light: "Passa al tema chiaro", language: "Lingua" },
   landing: {
+    sign: "Tieni viva la fiamma", signText: "Se inizi a mancare, il gatto ti avvisa. Se torni, festeggia.",
     text: "Constant Lift legge la tua cronologia di Hevy, mostra se stai rispettando le tue routine e si accorge quando inizi a saltare gli allenamenti.",
     connect: "Collega Hevy",
     disclaimer: "Un compagno indipendente per Hevy. Non affiliato a Hevy né approvato da Hevy.",
+  },
+  privacy: {
+    link: "Privacy", feedback: "Invia un commento", title: "I tuoi dati", back: "Torna a Constant Lift",
+    short: "In breve: uso i tuoi allenamenti solo per mostrarti questa pagina e, se vuoi, avvisarti. Niente pubblicità, niente tracciamento, niente vendite.",
+    parts: [
+      { title: "Cosa leggo da Hevy", items: [
+        "I tuoi allenamenti, esercizi e routine, quando apri la pagina. Non vengono salvati sul mio server.",
+        "Scrivo una cosa sola: la routine facile, quando la salvi in Hevy.",
+      ] },
+      { title: "Cosa resta nel tuo browser", items: [
+        "I giorni che spieghi, la tua fase, un eventuale infortunio, la tua serie migliore e impostazioni come lingua e unità.",
+        "I cookie che tengono aperta la sessione di Hevy. Non ci sono cookie pubblicitari o di analisi.",
+      ] },
+      { title: "Cosa conservo se attivi le notifiche", items: [
+        "Il collegamento a Hevy, cifrato, e il tuo nome utente, per controllare una volta al giorno se ti sei allenato.",
+        "L'indirizzo che il browser mi dà per raggiungere questo dispositivo, la tua lingua e il tuo fuso orario.",
+        "La tua fase, i giorni che spieghi e se sei infortunato, per non disturbarti quando riposi.",
+        "Se preferisci l'email, il tuo indirizzo.",
+      ] },
+      { title: "Chi aiuta a farlo funzionare", items: [
+        "Il sito è su Vercel e il database su Neon. Come per ogni sito, possono registrare dati tecnici come il tuo indirizzo IP.",
+        "Le notifiche viaggiano cifrate attraverso il servizio del tuo browser: Apple, Google, Mozilla o Microsoft.",
+      ] },
+      { title: "Come cancellare tutto", items: [
+        "Tocca Non avvisarmi più o scollegati: quello che conservavo viene cancellato subito. Bloccare le notifiche nelle impostazioni del telefono non lo cancella.",
+        "Quello che è nel browser sparisce quando cancelli i dati di questo sito.",
+      ] },
+    ],
+    ask: "Domande o problemi? Scrivimi su GitHub.",
   },
   demo: {
     label: "Demo", open: "Prova con dati di esempio", note: "Questi allenamenti sono inventati. Scegli un momento e guarda come la prende il gatto.",

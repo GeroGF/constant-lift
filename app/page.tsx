@@ -8,7 +8,7 @@ import { COOKIES } from "@/lib/session";
 import { buildView } from "@/lib/view";
 import type { AlertsState } from "./alerts";
 import { Dashboard, type Saved } from "./dashboard";
-import { Header, Landing, NoWorkouts, type ErrorCode } from "./shell";
+import { Footer, Header, Landing, NoWorkouts, type ErrorCode } from "./shell";
 
 const ERRORS: ErrorCode[] = ["config", "state", "denied", "token", "expired"];
 
@@ -60,6 +60,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     <main>
       <Header username={username} connected />
       {view ? <Dashboard username={username ?? ""} alerts={alerts} saved={saved} open={isOpen(open) ? open : undefined} {...view} /> : <NoWorkouts />}
+      <Footer />
     </main>
   );
 }

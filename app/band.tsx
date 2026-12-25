@@ -3,6 +3,15 @@
 import { BANDS, nextBand, WEEKS, type Band, type Look, type Streak } from "@/lib/band";
 import { useLang } from "./lang";
 
+export function Flame() {
+  return (
+    <svg className="fire" viewBox="0 0 48 56" width="60" height="70" aria-hidden="true">
+      <path className="flame" d="M25 3c2 8 15 14 15 30a16 16 0 0 1-32 1c0-7 4-11 6-16 1 4 3 6 5 7 1-8 0-15 6-22Z" />
+      <path className="ember" d="M24.5 28c1 5 7 7 7 14a7.5 7.5 0 0 1-15 0c0-6 6-8 8-14Z" />
+    </svg>
+  );
+}
+
 /** Las semanas seguidas y los días de esta. El fuego se enciende con el primer entreno de la semana. */
 export function StreakCard({ streak, best, more }: { streak: Streak; best: number; more: boolean }) {
   const { t, f } = useLang();
@@ -12,10 +21,7 @@ export function StreakCard({ streak, best, more }: { streak: Streak; best: numbe
   return (
     <section className="card pad streak" aria-label={s.label} data-lit={lit ? "" : undefined}>
       <div className="streak-top">
-        <svg viewBox="0 0 48 56" width="60" height="70" aria-hidden="true">
-          <path className="flame" d="M25 3c2 8 15 14 15 30a16 16 0 0 1-32 1c0-7 4-11 6-16 1 4 3 6 5 7 1-8 0-15 6-22Z" />
-          <path className="ember" d="M24.5 28c1 5 7 7 7 14a7.5 7.5 0 0 1-15 0c0-6 6-8 8-14Z" />
-        </svg>
+        <Flame />
         <p><strong>{streak.weeks}{more && "+"}</strong>{s.weeks(streak.weeks)}</p>
       </div>
       <ol>

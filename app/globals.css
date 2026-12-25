@@ -342,10 +342,35 @@ button:disabled { cursor: default; }
 .demo-bar a { color: var(--ink); font-weight: 500; text-underline-offset: 0.2em; }
 .landing .mascot { width: 100%; max-width: 34rem; justify-self: center; }
 .landing .mascot::before { background: rgb(22 24 48 / 0.42); }
-.disclaimer { align-self: center; color: #d5e0f8; font-size: 0.875rem; text-align: center; }
+.disclaimer { margin: 2rem 0 0.5rem; color: var(--soft); font-size: 0.875rem; text-align: center; }
+.disclaimer a { display: inline-block; padding: 0.55rem 0.6rem; color: inherit; font-weight: 500; text-underline-offset: 0.2em; }
+.gym .disclaimer { align-self: center; margin: 0; color: #d5e0f8; }
+.sign { display: flex; align-items: center; gap: 1rem; width: fit-content; max-width: 27rem; margin-top: 2rem; padding: 1rem 1.3rem; border: 2.5px solid #0d1630; border-radius: 1.3rem; background: #fff; color: #1b2947; text-align: left; box-shadow: 0 5px 0 #0d1630; --flame: #ff8a1f; --ember: #ffd84a; --outline: #0d1630; }
+.sign .fire { flex: none; width: 2.9rem; height: auto; }
+.landing .says .sign p { margin: 0; font-size: 1rem; line-height: 1.4; }
+.sign strong { display: block; margin-bottom: 0.15rem; font: 400 1.25rem/1.2 var(--display); }
+/* Privacidad */
+.privacy { max-width: 46rem; margin: 2.5rem auto 0; }
+.privacy h1 { font-size: clamp(2rem, 4.2vw, 2.75rem); }
+.privacy h1 + p { margin-top: 0.6rem; font-weight: 500; }
+.privacy section { margin-top: 1.5rem; }
+.privacy h2 { font-size: 1.35rem; }
+.privacy ul { margin: 0.5rem 0 0; padding-left: 1.2rem; list-style: disc; }
+.privacy li + li { margin-top: 0.35rem; }
+.privacy section + p { margin: 1.5rem 0; }
+.privacy p a { color: inherit; font-weight: 500; text-underline-offset: 0.2em; }
 
 @media (max-width: 60rem) {
   .calendar-layout { grid-template-columns: minmax(0, 1fr); }
+  /* En el móvil la racha va lo primero, en pequeño: así se ve sin bajar. */
+  .side { display: contents; }
+  .streak { order: -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.7rem 1rem; }
+  .streak-top { gap: 0.6rem; }
+  .streak-top svg { width: 2.4rem; height: auto; }
+  .streak-top strong { font-size: 2.1rem; }
+  .streak-top p { max-width: 5.5rem; font-size: 0.8125rem; line-height: 1.2; }
+  .streak ol { grid-row: 2; grid-column: 1 / -1; margin: 0; }
+  .streak > p { font-size: 0.875rem; line-height: 1.4; }
 }
 @media (max-width: 44rem) {
   main { padding: 0.75rem 0.9rem 7.5rem; }
@@ -408,6 +433,9 @@ button:disabled { cursor: default; }
   .landing .says h1 { font-size: 3.1rem; }
   .landing .says p { margin: 0.8rem 0 1.2rem; font-size: 1rem; }
   .landing .mascot { width: min(88%, 21rem); }
+  .sign { margin: 0.6rem auto 0; padding: 0.75rem 1rem; }
+  .sign .fire { width: 2.4rem; }
+  .landing .says .sign p { font-size: 0.9375rem; }
   .landing .try { display: block; margin: 0.6rem 0 0; padding: 0.5rem 0; }
   .demo-bar { padding: 0.8rem 0.85rem; }
   .alerts { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; padding: 1.2rem 1.1rem 0.8rem; border-radius: 1.5rem; }
