@@ -26,7 +26,23 @@ export const de: Messages = {
   },
   demo: {
     label: "Demo", open: "Mit Beispieldaten testen", note: "Diese Trainings sind erfunden. Wähl einen Moment und sieh, wie die Katze reagiert.",
-    choose: "Wähl einen Moment", inRhythm: "Im Rhythmus", saved: "Das ist die Demo, also wurde nichts an Hevy gesendet. Mit deinem Konto wäre sie jetzt in deinen Routinen.",
+    choose: "Wähl einen Moment", back: "Wieder da", inRhythm: "Im Rhythmus", saved: "Das ist die Demo, also wurde nichts an Hevy gesendet. Mit deinem Konto wäre sie jetzt in deinen Routinen.",
+  },
+  streak: {
+    label: "Wochenserie", weeks: (n) => (n === 1 ? "Woche in Folge" : "Wochen in Folge"),
+    done: "Du hast diese Woche trainiert. Deine Serie ist sicher.",
+    risk: "Trainiere bis Sonntagabend, um sie zu behalten.",
+    start: "Trainiere heute und starte eine neue.",
+    frozen: "Eingefroren, solange du weg bist oder dich erholst.",
+    best: (n) => `Dein Rekord: ${n}.`,
+  },
+  band: {
+    names: { sunrise: "Sonnenaufgangs-Stirnband", white: "Weißes Stirnband", yellow: "Gelbes Stirnband", orange: "Oranges Stirnband", green: "Grünes Stirnband", blue: "Blaues Stirnband", brown: "Braunes Stirnband", black: "Schwarzes Stirnband", gold: "Goldenes Stirnband" },
+    fresh: (n) => `Neu: ${n}!`,
+    next: (n, b) => (n === 1 ? `Noch 1 bis zum nächsten: ${b}.` : `Noch ${n} bis zum nächsten: ${b}.`),
+    top: "Darüber gibt es nichts mehr.", start: "Anfang",
+    secret: "Eine Überraschung",
+    rule: "Eine Woche zählt mit einer Einheit, genau wie in Hevy. Trainierst du eine ganze Woche nicht, beginnst du wieder bei Weiß. Urlaub, Krankheit und Verletzungen frieren deine Serie ein.",
   },
   alerts: {
     title: "Soll ich mich melden, wenn du aussetzt?",
@@ -106,6 +122,7 @@ export const de: Messages = {
     aiming: (n) => `Dein Ziel sind ${n} pro Woche.`,
     usually: (pace) => `Normalerweise gehst du etwa ${pace}-mal pro Woche.`,
     explained: { title: "Alles klar. Bis bald.", text: "Die Tage, die du erklärt hast, zählen nicht als Auszeit." },
+    back: { title: "Du bist wieder da. Das war das Schwerste.", text: "Neuer Tag, neue Serie. Noch eine Woche und das gelbe Stirnband gehört dir." },
     rhythm: { title: "Du bist im Rhythmus. Weiter so.", text: (n) => `Nach ${daysDative(n)} ist es keine Erholung mehr.` },
   },
   replies: {

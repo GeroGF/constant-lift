@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { dayKey, gapDays, monthGrid, monthKey, monthsBetween } from "@/lib/calendar";
 import type { Unit } from "@/lib/comeback";
 import type { Format, Messages } from "@/lib/i18n";
@@ -31,9 +31,11 @@ type Props = {
   onDraft: (draft: Draft | null) => void;
   /** Entrenos que se pedían en una semana concreta. */
   targetOf: (monday: string, sunday: string) => number;
+  /** Lo que va debajo del entreno elegido. */
+  below: ReactNode;
 };
 
-export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf }: Props) {
+export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, below }: Props) {
   const { t, f } = useLang();
   const c = t.calendar;
   const today = new Date(now);
@@ -167,6 +169,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
         {draft ? <p className="hint">{c.tapLast}</p> : usual !== null && <p className="hint">{c.plates} {usual === 0 ? c.noGoal : t.says.aiming(usual)}</p>}
       </section>
 
+      <div className="side">
       {draft ? (
         <TripPlanner
           trip={draft.trip}
@@ -200,6 +203,8 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
         onUnit={onUnit}
         onHoliday={(days) => onDraft({ trip: { from: selected, days }, previous: null })}
       />}
+      {!draft && below}
+      </div>
     </div>
   );
 }

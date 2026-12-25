@@ -23,7 +23,23 @@ export const en = {
   },
   demo: {
     label: "Demo", open: "Try it with sample data", note: "These workouts are made up. Pick a moment and see how the cat takes it.",
-    choose: "Pick a moment", inRhythm: "In rhythm", saved: "This is the demo, so nothing was sent to Hevy. With your account, it would now be in your routines.",
+    choose: "Pick a moment", back: "Back again", inRhythm: "In rhythm", saved: "This is the demo, so nothing was sent to Hevy. With your account, it would now be in your routines.",
+  },
+  streak: {
+    label: "Weekly streak", weeks: (n: number): string => (n === 1 ? "week in a row" : "weeks in a row"),
+    done: "You've trained this week. Your streak is safe.",
+    risk: "Train before Sunday ends to keep it.",
+    start: "Train today and light a new one.",
+    frozen: "Frozen while you're away or recovering.",
+    best: (n: number) => `Your best: ${n}.`,
+  },
+  band: {
+    names: { sunrise: "Sunrise headband", white: "White headband", yellow: "Yellow headband", orange: "Orange headband", green: "Green headband", blue: "Blue headband", brown: "Brown headband", black: "Black headband", gold: "Gold headband" },
+    fresh: (n: string) => `New: ${n}!`,
+    next: (n: number, b: string) => (n === 1 ? `1 more for the next one: ${b}.` : `${n} more for the next one: ${b}.`),
+    top: "There's nothing above it.", start: "Start",
+    secret: "A surprise",
+    rule: "A week counts with one workout, just like in Hevy. Go a whole week without training and you're back to white. Holidays, sick days and injuries freeze your streak.",
   },
   alerts: {
     title: "Want a nudge if you slip?",
@@ -103,6 +119,7 @@ export const en = {
     aiming: (n: number) => `You're aiming for ${n} a week.`,
     usually: (pace: string) => `You usually go about ${pace} times a week.`,
     explained: { title: "Got it. See you soon.", text: "The days you've explained don't count as a break." },
+    back: { title: "You're back. That was the hard part.", text: "New day, new streak. One more week and the yellow headband is yours." },
     rhythm: { title: "You're in rhythm. Keep lifting.", text: (n: number) => `After ${days(n)} off, it stops being rest.` },
   },
   replies: {

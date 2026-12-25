@@ -4,6 +4,9 @@ import type { ExerciseTemplate, HevyRoutine, HevyWorkout } from "./hevy";
 import { muscleStatus, workoutKinds, type Kind, type MuscleStatus } from "./muscles";
 import { daysSince, getRhythm, pastBreaks, weeklyPace } from "./rhythm";
 
+/** Los entrenos que se piden a Hevy como mucho: un año entrenando a diario. */
+export const MAX_WORKOUTS = 360;
+
 export type View = {
   now: number;
   days: number;

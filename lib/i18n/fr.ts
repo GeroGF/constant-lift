@@ -24,7 +24,23 @@ export const fr: Messages = {
   },
   demo: {
     label: "Démo", open: "Essayer avec des données fictives", note: "Ces séances sont inventées. Choisis un moment et regarde comment le chat réagit.",
-    choose: "Choisis un moment", inRhythm: "Dans le rythme", saved: "C'est la démo, rien n'a été envoyé à Hevy. Avec ton compte, elle serait déjà dans tes routines.",
+    choose: "Choisis un moment", back: "De retour", inRhythm: "Dans le rythme", saved: "C'est la démo, rien n'a été envoyé à Hevy. Avec ton compte, elle serait déjà dans tes routines.",
+  },
+  streak: {
+    label: "Série hebdomadaire", weeks: (n) => (n === 1 ? "semaine d'affilée" : "semaines d'affilée"),
+    done: "Tu t'es entraîné cette semaine. Ta série est à l'abri.",
+    risk: "Entraîne-toi avant dimanche soir pour la garder.",
+    start: "Entraîne-toi aujourd'hui et lances-en une nouvelle.",
+    frozen: "Gelée pendant ton absence ou ta récupération.",
+    best: (n) => `Ton record : ${n}.`,
+  },
+  band: {
+    names: { sunrise: "Bandeau de l'aube", white: "Bandeau blanc", yellow: "Bandeau jaune", orange: "Bandeau orange", green: "Bandeau vert", blue: "Bandeau bleu", brown: "Bandeau marron", black: "Bandeau noir", gold: "Bandeau doré" },
+    fresh: (n) => `Nouveau ! ${n}`,
+    next: (n, b) => (n === 1 ? `Encore 1 pour le suivant : ${b}.` : `Encore ${n} pour le suivant : ${b}.`),
+    top: "Il n'y a rien au-dessus.", start: "Début",
+    secret: "Une surprise",
+    rule: "Une semaine compte avec une séance, comme dans Hevy. Si tu passes une semaine entière sans t'entraîner, tu reviens au blanc. Les vacances, la maladie et les blessures gèlent ta série.",
   },
   alerts: {
     title: "Je te préviens si tu décroches ?",
@@ -104,6 +120,7 @@ export const fr: Messages = {
     aiming: (n) => `Tu vises ${n} par semaine.`,
     usually: (pace) => `Tu y vas en général ${pace} fois par semaine.`,
     explained: { title: "C'est noté. À bientôt.", text: "Les jours que tu as expliqués ne comptent pas comme un arrêt." },
+    back: { title: "Tu es de retour. C'était le plus dur.", text: "Nouveau jour, nouvelle série. Encore une semaine et le bandeau jaune est à toi." },
     rhythm: { title: "Tu tiens le rythme. Continue.", text: (n) => `Après ${days(n)} sans séance, ce n'est plus du repos.` },
   },
   replies: {

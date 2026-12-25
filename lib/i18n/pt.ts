@@ -24,7 +24,23 @@ export const pt: Messages = {
   },
   demo: {
     label: "Demo", open: "Testar com dados de exemplo", note: "Estes treinos são inventados. Escolha um momento e veja como o gato reage.",
-    choose: "Escolha um momento", inRhythm: "No ritmo", saved: "É a demo, então nada foi enviado ao Hevy. Com a sua conta, já estaria nas suas rotinas.",
+    choose: "Escolha um momento", back: "De volta", inRhythm: "No ritmo", saved: "É a demo, então nada foi enviado ao Hevy. Com a sua conta, já estaria nas suas rotinas.",
+  },
+  streak: {
+    label: "Sequência semanal", weeks: (n) => (n === 1 ? "semana seguida" : "semanas seguidas"),
+    done: "Você já treinou esta semana. Sua sequência está a salvo.",
+    risk: "Treine até o fim de domingo para não perdê-la.",
+    start: "Treine hoje e acenda uma nova.",
+    frozen: "Congelada enquanto você está fora ou se recuperando.",
+    best: (n) => `Seu recorde: ${n}.`,
+  },
+  band: {
+    names: { sunrise: "Faixa do amanhecer", white: "Faixa branca", yellow: "Faixa amarela", orange: "Faixa laranja", green: "Faixa verde", blue: "Faixa azul", brown: "Faixa marrom", black: "Faixa preta", gold: "Faixa dourada" },
+    fresh: (n) => `Nova! ${n}`,
+    next: (n, b) => (n === 1 ? `Falta 1 para a próxima: ${b}.` : `Faltam ${n} para a próxima: ${b}.`),
+    top: "Não há nada acima dela.", start: "Início",
+    secret: "Uma surpresa",
+    rule: "Uma semana conta com um treino, igual ao Hevy. Se passar uma semana inteira sem treinar, você volta para a branca. Férias, doença e lesões congelam a sequência.",
   },
   alerts: {
     title: "Aviso se você começar a faltar?",
@@ -104,6 +120,7 @@ export const pt: Messages = {
     aiming: (n) => `Sua meta é ${n} por semana.`,
     usually: (pace) => `Você costuma ir umas ${pace} vezes por semana.`,
     explained: { title: "Entendi. Até logo.", text: "Os dias que você explicou não contam como parada." },
+    back: { title: "Você voltou. Essa era a parte difícil.", text: "Novo dia, nova sequência. Mais uma semana e a faixa amarela é sua." },
     rhythm: { title: "Você está no ritmo. Continue assim.", text: (n) => `Depois de ${days(n)} sem treinar, deixa de ser descanso.` },
   },
   replies: {

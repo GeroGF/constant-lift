@@ -115,9 +115,9 @@ async function getAll<T>(token: string, path: string, pageSize: number, maxPages
   return pages;
 }
 
-/** Los 300 entrenos más recientes, del más nuevo al más antiguo. */
+/** Los 360 entrenos más recientes, del más nuevo al más antiguo. */
 export async function getWorkouts(token: string): Promise<HevyWorkout[]> {
-  const pages = await getAll<{ workouts: HevyWorkout[] }>(token, "/v1/workouts", 10, 30);
+  const pages = await getAll<{ workouts: HevyWorkout[] }>(token, "/v1/workouts", 10, 36);
   return pages
     .flatMap((p) => p.workouts)
     .sort((a, b) => Date.parse(b.start_time) - Date.parse(a.start_time));

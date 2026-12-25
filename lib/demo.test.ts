@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { getStreak, lookFor } from "./band";
 import { demoView, SCENARIOS } from "./demo";
 import { LANGUAGES, type Lang } from "./i18n";
 import { readyToGoUp } from "./phase";
@@ -12,6 +13,13 @@ test("la demo recorre los cuatro estados del gato con los cálculos de verdad", 
   assert.deepEqual(views.map((v) => v.days), [...SCENARIOS]);
   assert.deepEqual(views.map((v) => [v.limit, v.usual]), views.map(() => [5, 4]));
   assert.deepEqual(views.map((v) => breakLevel(v.days, v.limit!)), [0, 1, 2, 3]);
+});
+
+test("en la demo, volver después de 24 días enciende el amanecer", () => {
+  const v = demoView("en", "back", now);
+  const s = getStreak(v.workouts.map((w) => w.start_time), {}, null, false, now);
+  assert.equal(v.days, 0);
+  assert.equal(lookFor(s.weeks, s.best), "sunrise");
 });
 
 test("la demo enseña algo en todas las pestañas", () => {

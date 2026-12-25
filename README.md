@@ -20,6 +20,12 @@ Press **Notify me** and the cat checks once a day. He sends a notification when 
 
 Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add the page to your Home Screen first; the notification opens the page, where the stop button is waiting.
 
+## Keep the flame, earn the headband
+
+Every week with at least one workout keeps your **streak** going, counted the same way Hevy does. The flame lights up with the week's first workout.
+
+The longer the streak, the better the cat's headband, like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. Skip a whole week and you start again from white. **Come back after losing a streak and the cat puts on the sunrise headband**, because coming back is the hard part. **Holidays, sick days and injuries freeze it**, because those aren't slipping.
+
 ## Try it without an account
 
 Open the page and press **Try it with sample data**. The workouts are made up, but the maths is the same one real accounts get. Jump from "in rhythm" to 24 days off and watch the cat.
@@ -173,6 +179,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/adherence.ts` | Compares each workout with its routine |
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
 | `lib/phase.ts` | Your goal for now, and the lifts ready to go up |
+| `lib/band.ts` | The weekly streak and the headband that goes with it |
 | `lib/comeback.ts` | Builds the easier session |
 | `lib/alerts/` | Who gets a notification, when, and what it says |
 | `public/sw.js` | Shows the notifications and answers their buttons |
@@ -191,6 +198,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 - [x] Easy session saved to Hevy
 - [x] Phases: lift more, keep going or slow down
 - [x] Six languages
+- [x] Weekly streak and headbands
 - [x] Phone notifications, so you don't have to open the page
 - [ ] The same data on all your devices
 

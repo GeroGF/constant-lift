@@ -1,13 +1,16 @@
 "use client";
 
 import { useRef } from "react";
+import type { Look } from "@/lib/band";
 import { useLang } from "./lang";
 
 export type Mood = "happy" | "sad" | "very-sad" | "broken" | "injured" | "away";
 
-const IMAGES: Record<Mood, string> = { happy: "/mascot.webp", sad: "/mascot-sad.webp", "very-sad": "/mascot-very-sad.webp", broken: "/mascot-broken.webp", injured: "/mascot-injured.webp", away: "/mascot-away.webp" };
+const MOODS: Mood[] = ["happy", "sad", "very-sad", "broken", "injured", "away"];
+// Cada cinta tiene su dibujo de cada estado; la blanca es el gato original.
+const image = (mood: Mood, band: Look) => `${band === "white" ? "/mascot" : `/bands/${band}`}${mood === "happy" ? "" : `-${mood}`}.webp`;
 
-export function Mascot({ mood = "happy" }: { mood?: Mood }) {
+export function Mascot({ mood = "happy", band = "white", waiting }: { mood?: Mood; band?: Look; waiting?: boolean }) {
   const { t } = useLang();
   const sad = mood !== "happy" && mood !== "away";
   const button = useRef<HTMLButtonElement>(null);
@@ -26,11 +29,11 @@ export function Mascot({ mood = "happy" }: { mood?: Mood }) {
     button.current?.querySelector("[data-shown]")?.animate(frames, { duration: sad ? 900 : 620, easing: "ease-out" });
   }
 
-  // Todas las imágenes se cargan a la vez para que el cambio sea instantáneo.
+  // Todas las imágenes de la cinta puesta se cargan a la vez para que el cambio sea instantáneo.
   return (
-    <button ref={button} className="mascot" onClick={react} aria-label={sad ? t.mascot.comfort : t.mascot.rep}>
-      {(Object.keys(IMAGES) as Mood[]).map((m) => (
-        <img key={m} src={IMAGES[m]} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
+    <button ref={button} className="mascot" data-waiting={waiting ? "" : undefined} onClick={react} aria-label={sad ? t.mascot.comfort : t.mascot.rep}>
+      {MOODS.map((m) => (
+        <img key={m} src={image(m, band)} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
       ))}
     </button>
   );

@@ -24,7 +24,23 @@ export const it: Messages = {
   },
   demo: {
     label: "Demo", open: "Prova con dati di esempio", note: "Questi allenamenti sono inventati. Scegli un momento e guarda come la prende il gatto.",
-    choose: "Scegli un momento", inRhythm: "A ritmo", saved: "È la demo, quindi non è stato inviato niente a Hevy. Con il tuo account, sarebbe già tra le tue routine.",
+    choose: "Scegli un momento", back: "Di ritorno", inRhythm: "A ritmo", saved: "È la demo, quindi non è stato inviato niente a Hevy. Con il tuo account, sarebbe già tra le tue routine.",
+  },
+  streak: {
+    label: "Serie settimanale", weeks: (n) => (n === 1 ? "settimana di fila" : "settimane di fila"),
+    done: "Questa settimana ti sei allenato. La tua serie è al sicuro.",
+    risk: "Allenati entro domenica sera per non perderla.",
+    start: "Allenati oggi e accendine una nuova.",
+    frozen: "Congelata mentre sei via o ti riprendi.",
+    best: (n) => `Il tuo record: ${n}.`,
+  },
+  band: {
+    names: { sunrise: "Fascia dell'alba", white: "Fascia bianca", yellow: "Fascia gialla", orange: "Fascia arancione", green: "Fascia verde", blue: "Fascia blu", brown: "Fascia marrone", black: "Fascia nera", gold: "Fascia dorata" },
+    fresh: (n) => `Nuova! ${n}`,
+    next: (n, b) => (n === 1 ? `Ne manca 1 per la prossima: ${b}.` : `Ne mancano ${n} per la prossima: ${b}.`),
+    top: "Non c'è niente sopra.", start: "Inizio",
+    secret: "Una sorpresa",
+    rule: "Una settimana conta con un allenamento, come in Hevy. Se passi una settimana intera senza allenarti, torni alla bianca. Vacanze, malattia e infortuni congelano la serie.",
   },
   alerts: {
     title: "Ti avviso se inizi a mancare?",
@@ -104,6 +120,7 @@ export const it: Messages = {
     aiming: (n) => `Il tuo obiettivo è ${n} a settimana.`,
     usually: (pace) => `Di solito vai circa ${pace} volte a settimana.`,
     explained: { title: "Ricevuto. A presto.", text: "I giorni che hai spiegato non contano come stop." },
+    back: { title: "Sei tornato. Era la parte difficile.", text: "Nuovo giorno, nuova serie. Ancora una settimana e la fascia gialla è tua." },
     rhythm: { title: "Sei a ritmo. Continua così.", text: (n) => `Dopo ${days(n)} di stop, non è più riposo.` },
   },
   replies: {

@@ -8,8 +8,10 @@ const DAY = 86_400_000;
 
 /** Días sin entrenar de cada situación: en ritmo y los tres niveles de tristeza. */
 export const SCENARIOS = [0, 6, 12, 24] as const;
-export type Scenario = (typeof SCENARIOS)[number];
-export const isScenario = (n: number): n is Scenario => (SCENARIOS as readonly number[]).includes(n);
+/** Además de los parones, el día en que se vuelve de uno largo. */
+export const MOMENTS = [...SCENARIOS, "back"] as const;
+export type Moment = (typeof MOMENTS)[number];
+export const readMoment = (raw: string | undefined): Moment | undefined => MOMENTS.find((m) => String(m) === raw);
 
 type Lift = { id: string; muscle: string; also: string[]; kg: number; step: number };
 const DAYS: { id: "push" | "pull" | "legs"; lifts: Lift[] }[] = [
@@ -41,13 +43,13 @@ const NAMES: Record<Lang, Record<string, string>> = {
 
 /** Descansos entre entrenos, de atrás hacia delante: cuatro por semana, con un parón antiguo. */
 const RESTS = [1, 2, 1, 3];
-const PAST_BREAK = { after: 27, days: 9 };
+const PAST_BREAK = { after: 27, days: 7 };
 const SESSIONS = 62;
 
-export function demoData(lang: Lang, daysOff: Scenario, now: number) {
+export function demoData(lang: Lang, moment: Moment, now: number) {
   const name = NAMES[lang];
   const workouts: HevyWorkout[] = [];
-  for (let i = 0, ago = daysOff; i < SESSIONS; i++) {
+  for (let i = 0, ago = moment === "back" ? 0 : moment; i < SESSIONS; i++) {
     const day = DAYS[(SESSIONS - i) % DAYS.length];
     const start = now - ago * DAY - (3 * 60 + ((i * 17) % 40)) * 60_000;
     // El peso sube un escalón cada seis semanas o así, y se repite entre medias.
@@ -74,7 +76,8 @@ export function demoData(lang: Lang, daysOff: Scenario, now: number) {
         };
       }),
     });
-    ago += i === PAST_BREAK.after ? PAST_BREAK.days : RESTS[i % RESTS.length];
+    if (i === 0 && moment === "back") ago += 24;
+    else ago += i === PAST_BREAK.after ? PAST_BREAK.days : RESTS[i % RESTS.length];
   }
   const templates: ExerciseTemplate[] = DAYS.flatMap((d) =>
     d.lifts.map((l) => ({ id: l.id, primary_muscle_group: l.muscle, secondary_muscle_groups: l.also })),
@@ -87,7 +90,7 @@ export function demoData(lang: Lang, daysOff: Scenario, now: number) {
   return { workouts, templates, routines };
 }
 
-export function demoView(lang: Lang, daysOff: Scenario, now: number) {
-  const { workouts, templates, routines } = demoData(lang, daysOff, now);
+export function demoView(lang: Lang, moment: Moment, now: number) {
+  const { workouts, templates, routines } = demoData(lang, moment, now);
   return buildView(workouts, templates, routines, undefined, now)!;
 }

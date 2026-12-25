@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import type { View } from "@/lib/view";
+import { MAX_WORKOUTS, type View } from "@/lib/view";
 import type { RoutineStatus } from "@/lib/adherence";
 import type { Unit } from "@/lib/comeback";
 import type { Messages } from "@/lib/i18n";
@@ -11,12 +11,14 @@ import { addDays, dayKey } from "@/lib/calendar";
 import { daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, unexplainedDays, type Marks, type Trip } from "@/lib/marks";
 import { countedDays, isActive, parsePhase, plan, targetForWeek, type Phase } from "@/lib/phase";
 import { useLang } from "./lang";
+import { bandFor, BANDS, getStreak, lookFor, parseSeen } from "@/lib/band";
 import { breakLevel } from "@/lib/rhythm";
 import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
 import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
 import { PhasePicker } from "./phase";
 import { Mascot, type Mood } from "./mascot";
+import { BandCard, StreakCard } from "./band";
 import { WhatIf } from "./what-if";
 
 type Props = View & {
@@ -80,6 +82,14 @@ export function Dashboard(p: Props) {
   const [chosenInjured, setChosenInjured] = useState<boolean | null>(p.saved?.injured ?? null);
   const injured = chosenInjured ?? savedInjured;
   const [simulated, setSimulated] = useState<number | null>(p.limit);
+
+  /** Al curarse, los días de la lesión quedan explicados: ni cuentan como parón ni rompen la racha. */
+  function recovered() {
+    const trained = new Set(p.workouts.map((w) => dayKey(new Date(w.start_time))));
+    const days = emptyRun(today, trained, lastDay, today).filter((k) => k < today && !marks[k]);
+    changeMarks(setMarks(marks, days, "sick"));
+    changeInjured(false);
+  }
 
   function changeUnit(next: Unit) {
     setChosenUnit(next);
@@ -160,6 +170,21 @@ export function Dashboard(p: Props) {
     p.workouts.filter((w) => dayKey(new Date(w.start_time)) >= monday).length +
     Object.entries(marks).filter(([k, v]) => v === "trained" && k >= monday && k <= today).length;
 
+  // La racha se calcula aquí porque las semanas dependen de la hora local.
+  const bandKey = `streak:${p.username}`;
+  const [seen] = useState(() => (p.demo || typeof window === "undefined" ? null : parseSeen(readRaw(bandKey))));
+  const streak = useMemo(() => getStreak(p.workouts.map((w) => w.start_time), marks, phase, injured, p.now), [p.workouts, marks, phase, injured, p.now]);
+  const band = bandFor(streak.weeks);
+  const best = Math.max(streak.best, seen?.best ?? 0);
+  const look = lookFor(streak.weeks, best);
+  const newBand = seen !== null && BANDS.indexOf(band) > BANDS.indexOf(seen.band);
+  useEffect(() => {
+    if (p.demo) return;
+    try {
+      localStorage.setItem(bandKey, JSON.stringify({ best, band }));
+    } catch {}
+  }, [p.demo, bandKey, best, band]);
+
   const [draft, setDraft] = useState<Draft | null>(null);
   const upcoming = nextTrip(marks, today);
   const travelling = marks[today] === "holiday" ? upcoming : null;
@@ -215,6 +240,7 @@ export function Dashboard(p: Props) {
       const context = level === 1 ? aim : level === 2 ? say.off.long : say.off.longest;
       return { title: say.off.title[level - 1](counted), text: `${context} ${say.off.unlogged}` };
     }
+    if (ready && look === "sunrise") return { title: say.back.title, text: say.back.text };
     if (active?.kind === "busy") {
       return { title: say.busy.title(active.days), text: `${say.busy.week(thisWeek, active.days)} ${say.busy.back(until(active.until!))}` };
     }
@@ -252,13 +278,21 @@ export function Dashboard(p: Props) {
               <button onClick={async () => (await stopAlerts()) && setAlerts({ ...alerts, push: false, email: null, confirmed: false })}>{t.alerts.stop}</button>
             )}
             {(injured || mood !== "injured") && (
-              <button onClick={() => changeInjured(!injured)}>
+              <button onClick={() => (injured ? recovered() : changeInjured(true))}>
                 {injured ? t.replies.cleared : t.replies.injured}
               </button>
             )}
           </div>
         </div>
-        <Mascot mood={mood} />
+        <div className="cat">
+          <Mascot mood={mood} band={ready ? look : "white"} waiting={!ready} />
+          {ready && (
+            <button className="band-tag" data-band={look} onClick={() => {
+              setTab("Calendar");
+              requestAnimationFrame(() => document.getElementById("band")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+            }}><i aria-hidden="true" />{t.band.names[look]}</button>
+          )}
+        </div>
       </section>
 
       <nav className="tabs" aria-label={t.sections}>
@@ -279,7 +313,7 @@ export function Dashboard(p: Props) {
       {!ready ? (
         <div className="card pad loading" role="status">{t.loading}</div>
       ) : tab === "Calendar" ? (
-        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} />
+        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} below={<StreakCard streak={streak} best={best} more={streak.open && p.workouts.length >= MAX_WORKOUTS} />} />
       ) : tab === "Phase" ? (
         learned === null ? (
           <p className="card pad">{t.phase.needWeeks}</p>
@@ -318,6 +352,7 @@ export function Dashboard(p: Props) {
           demo={p.demo}
         />
       )}
+      {ready && tab === "Calendar" && <BandCard band={band} look={look} weeks={streak.weeks} isNew={newBand} />}
       {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured }} days={counted} demo={p.demo} />}
     </>
   );

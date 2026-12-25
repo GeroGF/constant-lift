@@ -24,7 +24,23 @@ export const es: Messages = {
   },
   demo: {
     label: "Demo", open: "Probar con datos de ejemplo", note: "Estos entrenos son inventados. Elige un momento y mira cómo se lo toma el gato.",
-    choose: "Elige un momento", inRhythm: "A buen ritmo", saved: "Es la demo, así que no se ha enviado nada a Hevy. Con tu cuenta, ya estaría en tus rutinas.",
+    choose: "Elige un momento", back: "De vuelta", inRhythm: "A buen ritmo", saved: "Es la demo, así que no se ha enviado nada a Hevy. Con tu cuenta, ya estaría en tus rutinas.",
+  },
+  streak: {
+    label: "Racha semanal", weeks: (n) => (n === 1 ? "semana seguida" : "semanas seguidas"),
+    done: "Ya has entrenado esta semana. Tu racha está a salvo.",
+    risk: "Entrena antes de que acabe el domingo para no perderla.",
+    start: "Entrena hoy y enciende una nueva.",
+    frozen: "Congelada mientras estás fuera o recuperándote.",
+    best: (n) => `Tu récord: ${n}.`,
+  },
+  band: {
+    names: { sunrise: "Cinta del amanecer", white: "Cinta blanca", yellow: "Cinta amarilla", orange: "Cinta naranja", green: "Cinta verde", blue: "Cinta azul", brown: "Cinta marrón", black: "Cinta negra", gold: "Cinta dorada" },
+    fresh: (n) => `¡Nueva! ${n}`,
+    next: (n, b) => (n === 1 ? `Falta 1 para la siguiente: ${b}.` : `Faltan ${n} para la siguiente: ${b}.`),
+    top: "No hay nada por encima.", start: "Inicio",
+    secret: "Sorpresa",
+    rule: "Una semana cuenta con un entreno, igual que en Hevy. Si pasas una entera sin entrenar, vuelves a la blanca. Las vacaciones, estar enfermo y las lesiones congelan la racha.",
   },
   alerts: {
     title: "¿Te aviso si faltas?",
@@ -104,6 +120,7 @@ export const es: Messages = {
     aiming: (n) => `Tu objetivo: ${n} ${n === 1 ? "entreno" : "entrenos"} por semana.`,
     usually: (pace) => `Sueles ir unas ${pace} veces por semana.`,
     explained: { title: "Entendido. Nos vemos pronto.", text: "Los días que has explicado no cuentan como parón." },
+    back: { title: "Has vuelto. Eso era lo difícil.", text: "Nuevo día, nueva racha. Una semana más y la cinta amarilla es tuya." },
     rhythm: { title: "Vas a buen ritmo. Sigue así.", text: (n) => `A partir de ${days(n)} sin ir, deja de ser descanso.` },
   },
   replies: {
