@@ -15,14 +15,14 @@ export function Flame() {
 }
 
 /** Las semanas seguidas y los días de esta. El fuego se enciende con el primer entreno de la semana. */
-export function StreakCard({ streak, best, more, look }: { streak: Streak; best: number; more: boolean; look: Look }) {
+export function StreakCard({ streak, best, more, look, name }: { name: string; streak: Streak; best: number; more: boolean; look: Look }) {
   const { t, f } = useLang();
   const s = t.streak;
   const [state, setState] = useState<"busy" | "saved" | "failed" | null>(null);
   const count = `${streak.weeks}${more ? "+" : ""}`;
   async function share() {
     setState("busy");
-    const result = await shareCard({ look, band: t.band.names[look], weeks: count, label: s.weeks(streak.weeks) }).catch(() => "failed" as const);
+    const result = await shareCard({ look, band: t.band.names[look], weeks: count, label: s.weeks(streak.weeks), name }).catch(() => "failed" as const);
     setState(result === "saved" || result === "failed" ? result : null);
   }
   const lit = streak.thisWeek.includes(true);

@@ -402,7 +402,7 @@ export function Dashboard(p: Props) {
       {!ready ? (
         <div className="card pad loading" role="status">{t.loading}</div>
       ) : tab === "Calendar" ? (
-        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} below={<StreakCard look={look} streak={streak} best={best} more={streak.open && p.workouts.length >= MAX_WORKOUTS} />} />
+        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} below={<StreakCard name={p.demo || !p.username ? "" : `@${p.username}`} look={look} streak={streak} best={best} more={streak.open && p.workouts.length >= MAX_WORKOUTS} />} />
       ) : tab === "Phase" ? (
         learned === null ? (
           <p className="card pad">{t.phase.needWeeks}</p>

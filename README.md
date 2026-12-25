@@ -37,7 +37,7 @@ The **headband** works like karate belts: white, yellow, orange, green, blue, br
 - **Come back after losing a streak and the cat wears the sunrise that week**, because coming back is the hard part.
 - **Holidays, sickness, injuries and exams never take anything away.**
 
-Proud of it? **Share my streak** makes a picture with your cat, your headband and your weeks. It's drawn on your device and isn't uploaded anywhere.
+Proud of it? **Share my streak** makes a story-sized picture: your cat on his own trophy, surrounded by fire, with your weeks, your headband and your Hevy username. It's drawn on your device and isn't uploaded anywhere.
 
 <div align="center">
 
@@ -47,7 +47,7 @@ Proud of it? **Share my streak** makes a picture with your cat, your headband an
 
 ## A message from you to you
 
-When you're doing well, the cat asks what you'd say to yourself on a day you don't feel like going. You write it, and it's put away. **The day you start to slip, he gives it back**, on the page and in the notification:
+When you're doing well, the cat asks what you'd say to yourself on a day you don't feel like going. You write it, and it disappears so you can forget about it. **The day you start to slip, he gives it back**, on the page and in the notification:
 
 > *You, on 2 December, 14 weeks in a row:*
 > Don't quit now. This summer you're doing that first weighted pull-up.
@@ -78,7 +78,7 @@ A companion for [Hevy](https://www.hevyapp.com). Connect your account and a very
 
 ## Meet the cat
 
-You can tell how you're doing by looking at him.
+You can tell how you're doing by looking at him, and by the colour of the whole page: sunny when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
 
 | <img src="public/mascot.webp" alt="Cat lifting a dumbbell" width="170"> | <img src="public/mascot-sad.webp" alt="Sad cat sitting down" width="170"> | <img src="public/mascot-injured.webp" alt="Cat with his arm in a sling" width="170"> | <img src="public/mascot-away.webp" alt="Cat in sunglasses on a deck chair" width="170"> |
 | :---: | :---: | :---: | :---: |
@@ -157,13 +157,13 @@ Your last workout, made easier: **about half the sets and a bit less weight**. O
 
 These are cautious starting points, not science, so you can change them. If something hurts, it won't suggest a session at all.
 
-**Just curious?** Open **What if** and drag the slider to see what would happen if you stopped today.
+**Just curious?** Open **What if** and drag the slider to see what would happen if you stopped today. Below it, a bar for each muscle shows how long it's been since you trained it.
 
 ## Good to know
 
 - **It never claims to measure your muscle.** It talks about general risk, based on research about [stopping](https://pubmed.ncbi.nlm.nih.gov/23529287/) and [maintaining](https://pubmed.ncbi.nlm.nih.gov/33629972/) training. It isn't medical advice.
 - **It asks for three permissions:** read your workouts, read your exercises, and manage routines. It only ever changes the one routine it made.
-- **It stores as little as it can.** Without notifications, nothing is saved on the server: the days you explain and your phase stay in your browser. With them on, it keeps the address of your browser's notification service, your Hevy connection (encrypted), your phase, your holidays and the date of your last workout. Turn them off or disconnect, and it's all deleted. The [privacy page](https://constant-lift-chi.vercel.app/privacy) lists everything.
+- **It stores as little as it can.** Without notifications, nothing is saved on the server: the days you explain, your phase, your message and your trophies stay in your browser. With them on, it keeps the address of your browser's notification service, your Hevy connection (encrypted), your phase, the days you explained, your message to yourself and the date of your last workout. Turn them off or disconnect, and it's all deleted. The [privacy page](https://constant-lift-chi.vercel.app/privacy) lists everything.
 - **It needs about four weeks of workouts** before it can tell a rest from a break.
 
 ## Run it yourself
@@ -239,7 +239,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 - [x] Six languages
 - [x] Weekly streak, headbands and trophies
 - [x] A message from you to you
-- [x] A sky that changes with how you're doing
+- [x] A page that changes colour with how you're doing
 - [x] Phone notifications, so you don't have to open the page
 - [ ] Holidays, injuries and phases synced between your devices
 
