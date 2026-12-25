@@ -31,6 +31,7 @@ export function Alerts({ alerts, onAlerts, saved, days, demo }: {
   const a = t.alerts;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [detail, setDetail] = useState("");
   const [showSteps, setShowSteps] = useState(false);
   const [byMail, setByMail] = useState(false);
   const [email, setEmail] = useState("");
@@ -57,13 +58,18 @@ export function Alerts({ alerts, onAlerts, saved, days, demo }: {
       setByMail(false);
     } else {
       setProblem(data.error in a.errors ? data.error : "failed");
+      setDetail(String(data.detail ?? data.error ?? res.status));
     }
   }
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
     setProblem(null);
-    await action().catch(() => setProblem("failed"));
+    setDetail("");
+    await action().catch((error) => {
+      setProblem("failed");
+      setDetail(`browser ${error?.name ?? ""}`);
+    });
     setBusy(false);
   }
 
@@ -119,7 +125,7 @@ export function Alerts({ alerts, onAlerts, saved, days, demo }: {
             <button className="button" disabled={busy}>{a.send}</button>
           </form>
         )}
-        {problem && <p className="problem" role="alert">{a.errors[problem]}</p>}
+        {problem && <p className="problem" role="alert">{a.errors[problem]}{problem === "failed" && detail && ` (${detail})`}</p>}
         {showSteps && (
           <div className="ios" role="status">
             <h3>{a.ios.title}</h3>

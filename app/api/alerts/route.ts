@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isTimeZone } from "@/lib/alerts/decide";
-import { readTarget, sendPush } from "@/lib/alerts/push";
+import { GoneError, PushError, readTarget, sendPush } from "@/lib/alerts/push";
 import { LimitError, sendMail } from "@/lib/alerts/send";
 import { alertsEnabled, changeEmail, create, findByCookie, mailEnabled, pause, readState, remove, saveState, setPush } from "@/lib/alerts/store";
 import { getWorkoutDates, HevyError } from "@/lib/hevy";
@@ -22,6 +22,15 @@ const details = (body: Record<string, unknown>) => ({
   lang: isLang(body.lang) ? body.lang : ("en" as const),
   tz: isTimeZone(body.tz) ? body.tz : "UTC",
 });
+
+/** Un código corto para saber qué falló, sin enseñar nada privado. */
+function errorCode(error: unknown) {
+  if (error instanceof PushError) return error.message;
+  if (error instanceof GoneError) return "push 410";
+  if (error instanceof HevyError) return `hevy ${error.status}`;
+  const code = (error as { code?: unknown }).code;
+  return `server ${typeof code === "string" && /^\w{1,40}$/.test(code) ? code : (error as Error).name}`;
+}
 
 /** Activar los avisos en este dispositivo o, si se prefiere, por correo. */
 export async function POST(request: NextRequest) {
@@ -76,7 +85,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof LimitError) return fail("limit", 429);
     if (error instanceof HevyError && error.status === 401) return fail("expired", 401);
     console.error("No se pudieron activar los avisos:", (error as Error).message);
-    return fail("failed", 502);
+    return NextResponse.json({ error: "failed", detail: errorCode(error) }, { status: 502 });
   }
 }
 

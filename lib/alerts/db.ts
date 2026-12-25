@@ -5,8 +5,8 @@ const store = globalThis as unknown as { sql?: Sql; ready?: Promise<unknown> };
 
 function connect() {
   const url = new URL(process.env.DATABASE_URL!);
-  // Neon lo añade a su dirección, pero este cliente lo enviaría como un ajuste desconocido.
-  url.searchParams.delete("channel_binding");
+  // Neon añade ajustes que este cliente enviaría como desconocidos y la conexión fallaría.
+  for (const name of [...url.searchParams.keys()]) if (name !== "sslmode") url.searchParams.delete(name);
   return postgres(url.toString(), { max: 3, idle_timeout: 20, connect_timeout: 10, prepare: false, onnotice: () => {} });
 }
 

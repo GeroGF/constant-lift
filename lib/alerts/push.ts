@@ -9,6 +9,8 @@ export type PushKind = { kind: "welcome" } | { kind: "break"; level: 1 | 2; days
 
 /** El navegador ya no quiere avisos: se quitaron desde los ajustes o caducaron. */
 export class GoneError extends Error {}
+/** El servicio de avisos no lo aceptó. El mensaje es un código corto que se puede enseñar. */
+export class PushError extends Error {}
 
 /** Las llaves que piden los navegadores salen del Client Secret: no hay nada más que configurar. */
 let keys: { publicKey: string; privateKey: string } | undefined;
@@ -63,12 +65,13 @@ export async function sendPush(to: { id: string; lang: Lang; push: PushTarget },
       vapidDetails: { subject: site.startsWith("https:") ? site : "mailto:dev@example.com", ...pushKeys() },
       TTL: 60 * 60 * 24, // si el móvil está apagado más de un día, el aviso ya no tiene sentido
       urgency: "normal",
-      topic: "constant-lift", // uno nuevo sustituye al que no se haya entregado
       timeout: 10_000,
     });
   } catch (error) {
-    const status = (error as { statusCode?: number }).statusCode;
+    const { statusCode: status, body } = error as { statusCode?: number; body?: string };
     if (status === 404 || status === 410) throw new GoneError("suscripción caducada");
-    throw new Error(`El servicio de avisos respondió ${status ?? (error as Error).message}`);
+    // Apple y Google explican el motivo en una palabra: { "reason": "BadJwtToken" }.
+    const reason = /"reason"\s*:\s*"(\w{1,40})"/.exec(body ?? "")?.[1];
+    throw new PushError(["push", status ?? (error as { code?: string }).code ?? "red", reason].filter(Boolean).join(" "));
   }
 }
