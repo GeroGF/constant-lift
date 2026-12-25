@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { linkToken, readLink, seal, unseal } from "./alerts/crypto";
+import { breakNow, dayIn, isTimeZone, markPlanned, nextStep, type State } from "./alerts/decide";
+import { buildMail } from "./alerts/mail";
+import { setTrip } from "./marks";
+import { LANGUAGES, type Lang } from "./i18n";
+
+process.env.HEVY_CLIENT_SECRET = "secreto-de-prueba";
+const DAY = 86_400_000;
+const now = Date.UTC(2027, 0, 20, 17);
+/** Alguien que entrena cuatro días por semana y lleva `off` sin ir: su límite es 5. */
+const dates = (off: number) => {
+  const list: string[] = [];
+  for (let i = 0, ago = off; i < 40; ago += [1, 2, 1, 3][i % 4], i++) list.push(new Date(now - ago * DAY - 3_600_000).toISOString());
+  return list;
+};
+const state: State = { marks: {}, phase: null, injured: false, tz: "Europe/Madrid" };
+const level = (off: number, s: Partial<State> = {}) => breakNow(dates(off), { ...state, ...s }, now)!.level;
+
+test("avisa al pasar el límite, otra vez al doblarlo y nunca más", () => {
+  assert.deepEqual([0, 4, 5, 9, 10, 25, 60].map((d) => level(d)), [0, 0, 1, 1, 2, 2, 2]);
+  let sent = { sentFor: null as string | null, sentLevel: 0 };
+  const mails: number[] = [];
+  for (let day = 0; day <= 40; day++) {
+    const step = nextStep({ last: "x", level: day >= 10 ? 2 : day >= 5 ? 1 : 0 }, sent);
+    if (step.send) mails.push(day);
+    sent = step;
+  }
+  assert.deepEqual(mails, [5, 10]);
+  assert.equal(nextStep({ last: "otro", level: 1 }, sent).send, true, "un parón nuevo sí avisa");
+});
+
+test("no escribe con vacaciones, lesión, enfermedad o exámenes", () => {
+  const today = dayIn("Europe/Madrid", now);
+  assert.equal(level(12, { injured: true }), 0);
+  assert.equal(level(12, { marks: { [today]: "sick" } }), 0);
+  assert.equal(level(12, { marks: setTrip({}, { from: today, days: 3 }) }), 0);
+  assert.equal(level(12, { phase: { kind: "busy", days: 0, from: today, until: "2027-03-01", before: { usual: 4, limit: 5 } } }), 0);
+});
+
+test("responder que estaba planeado deja el contador a cero", () => {
+  const found = breakNow(dates(7), state, now)!;
+  assert.equal(found.level, 1);
+  const marks = markPlanned({}, found.last, "Europe/Madrid", now);
+  assert.equal(level(7, { marks }), 0);
+  assert.equal(Object.keys(marks).length, 7);
+});
+
+test("sin historial suficiente no escribe", () => {
+  assert.equal(breakNow(dates(9).slice(0, 5), state, now), null);
+  assert.equal(breakNow([], state, now), null);
+});
+
+test("el día depende de la zona horaria de la persona", () => {
+  const night = Date.UTC(2027, 0, 20, 23, 30);
+  assert.equal(dayIn("Europe/Madrid", night), "2027-01-21");
+  assert.equal(dayIn("America/Argentina/Buenos_Aires", night), "2027-01-20");
+  assert.equal(isTimeZone("Marte/Base"), false);
+});
+
+test("los permisos se cifran y los enlaces no se pueden inventar", () => {
+  const sealed = seal("token-de-hevy");
+  assert.equal(unseal(sealed), "token-de-hevy");
+  assert.ok(!sealed.includes("token"));
+  assert.throws(() => unseal(`${sealed.slice(0, -4)}AAAA`));
+  const id = "0b5e6f3a-1111-4222-8333-444455556666";
+  assert.equal(readLink(linkToken(id)), id);
+  assert.equal(readLink(`${id}.falso`), null);
+  assert.equal(readLink(linkToken(id).replace("0b5e", "1b5e")), null);
+  assert.equal(readLink(undefined), null);
+});
+
+test("todos los correos salen completos en cada idioma", () => {
+  for (const lang of Object.keys(LANGUAGES) as Lang[]) {
+    for (const what of [{ kind: "confirm" }, { kind: "lost" }, { kind: "break", level: 1, days: 6 }, { kind: "break", level: 2, days: 12 }] as const) {
+      const mail = buildMail(what, lang, "https://ejemplo.app", "tok");
+      assert.ok(mail.subject && mail.text.includes("https://ejemplo.app/"));
+      assert.doesNotMatch(mail.html + mail.text, /undefined|null|\[object/);
+      assert.equal(mail.html.includes("do=stop"), what.kind !== "confirm", `${lang} ${what.kind}`);
+    }
+  }
+});

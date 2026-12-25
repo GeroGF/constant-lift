@@ -7,6 +7,7 @@ export const COOKIES = {
   username: "cb_username",
   state: "cb_state",
   routine: "cb_routine",
+  alerts: "cb_alerts",
 } as const;
 
 // httpOnly: el JavaScript de la página no puede leer los tokens.
@@ -18,9 +19,13 @@ export const cookieOptions = (maxAge: number) => ({
   maxAge,
 });
 
+/** Caduca un minuto antes que el acceso real, para renovarlo a tiempo. */
+export function accessCookie(res: NextResponse, token: string, seconds: number) {
+  res.cookies.set(COOKIES.access, token, cookieOptions(Math.max(seconds - 60, 60)));
+}
+
 export function saveSession(res: NextResponse, tokens: HevyTokens) {
-  // Caduca un minuto antes que el token real, para renovarlo a tiempo.
-  res.cookies.set(COOKIES.access, tokens.access_token, cookieOptions(Math.max(tokens.expires_in - 60, 60)));
+  accessCookie(res, tokens.access_token, tokens.expires_in);
   res.cookies.set(COOKIES.refresh, tokens.refresh_token, cookieOptions(60 * 60 * 24 * 30));
   if (tokens.username) {
     res.cookies.set(COOKIES.username, tokens.username, cookieOptions(60 * 60 * 24 * 30));

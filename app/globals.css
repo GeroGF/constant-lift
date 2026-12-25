@@ -1,16 +1,16 @@
 /* Todo se dibuja como el gato: contorno de tinta, formas redondas y color plano. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#e9f1fe, #1b2947);
-  --card: light-dark(#ffffff, #293d69);
-  --sky: light-dark(#9ec8fa, #40609f);
+  --bg: light-dark(#e9f1fe, #263c6d);
+  --card: light-dark(#ffffff, #324b82);
+  --sky: light-dark(#9ec8fa, #4a6eb5);
   --ground: light-dark(#6f9fe0, #31497c);
   --ink: light-dark(#1f3058, #f4f7ff);
-  --soft: light-dark(#4f628c, #bccaeb);
+  --soft: light-dark(#4f628c, #d3dff8);
   --outline: light-dark(#1f3058, #0d1630);
   --main: light-dark(#38548f, #b3c9f7);
   --on-main: light-dark(#ffffff, #1b2947);
-  --well: light-dark(#dfe9fb, #1f2f54);
+  --well: light-dark(#dfe9fb, #263a69);
   --push: light-dark(#a9c8fb, #8bb0f2);
   --pull: light-dark(#d2c4f8, #bba9f0);
   --legs: light-dark(#b0e5d6, #8fd3c2);
@@ -32,6 +32,12 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 "Rubik Variable", system-ui, sans-serif; }
+/* Cielo de fondo. El velo de encima lo suaviza, y de noche lo oscurece. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  --veil: light-dark(rgb(233 241 254 / 0.3), rgb(36 56 104 / 0.8));
+  background: linear-gradient(var(--veil), var(--veil)), url("/clouds.svg") center / cover no-repeat, linear-gradient(light-dark(#b9d9f8, #23407c), light-dark(#dcebfc, #4a70b8));
+}
 main { max-width: 72rem; margin: 0 auto; padding: 1rem 1.5rem 5rem; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -263,6 +269,22 @@ button:disabled { cursor: default; }
 .landing .button:active { box-shadow: none; }
 .landing .try { display: inline-block; margin-left: 1.25rem; padding: 0.8rem 0; color: #fff; font-weight: 500; text-underline-offset: 0.25em; }
 
+/* Avisos por correo */
+.alerts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 1rem 2rem; margin-top: 1.75rem; padding: 1.5rem 1.75rem 1.1rem; border: var(--stroke); border-radius: 2rem; background: var(--card); }
+.alerts h2 + p { margin-top: 0.4rem; color: var(--soft); overflow-wrap: anywhere; }
+.alerts .problem { margin-top: 0.6rem; color: var(--on-miss); font-weight: 500; }
+.alerts form { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.alerts input { flex: 1 1 13rem; min-width: 0; min-height: 3.25rem; padding: 0 1rem; border: var(--stroke); border-radius: 1.1rem; background: var(--card); }
+.alerts .button { font-size: 1.15rem; margin-bottom: 5px; }
+.alerts .button:disabled { background: var(--main); color: var(--on-main); opacity: 0.6; }
+.alerts small { flex: 1 1 100%; color: var(--soft); font-size: 0.8125rem; line-height: 1.45; }
+.alerts-links { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-left: -0.6rem; }
+.alerts dialog { width: min(34rem, calc(100vw - 1.5rem)); height: min(47rem, calc(100dvh - 2rem)); max-width: none; max-height: none; margin: auto; padding: 0; border: var(--stroke); border-radius: 1.75rem; overflow: hidden; background: #e9f1fe; }
+.alerts dialog::backdrop { background: rgb(18 27 58 / 0.66); }
+.alerts dialog .icon { position: absolute; top: 0.7rem; right: 0.7rem; z-index: 1; }
+.alerts iframe { display: block; width: 100%; height: 100%; border: 0; }
+.replies a { display: grid; place-items: center; min-height: 2.5rem; padding: 0 1rem; border-radius: 0.9rem; background: var(--well); color: var(--ink); font-weight: 500; text-decoration: none; }
+
 /* Demo */
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1rem; padding: 0.8rem 1.1rem; border: 2.5px dashed var(--soft); border-radius: 1.35rem; }
 .demo-bar p { flex: 1 1 15rem; font-size: 0.9375rem; }
@@ -333,6 +355,8 @@ button:disabled { cursor: default; }
   .landing .mascot { width: min(88%, 21rem); }
   .landing .try { display: block; margin: 0.6rem 0 0; padding: 0.5rem 0; }
   .demo-bar { padding: 0.8rem 0.85rem; }
+  .alerts { grid-template-columns: minmax(0, 1fr); margin-top: 1rem; padding: 1.2rem 1.1rem 0.8rem; border-radius: 1.5rem; }
+  .alerts .button { flex: 1 1 auto; }
   .demo-bar .chips button { padding: 0 0.75rem; font-size: 0.9375rem; }
 }
 @media (prefers-reduced-motion: reduce) {

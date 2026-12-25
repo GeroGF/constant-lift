@@ -10,6 +10,12 @@
 
 </div>
 
+## Emails, so you don't have to remember
+
+Turn on **Write to me** and the cat checks once a day. He writes when a break gets longer than **your** normal rest, once more if it doubles, and then he stops. He stays quiet while you're on holiday, injured, or busy with exams.
+
+Each email has buttons: get an easy session, say it was planned, or stop the emails.
+
 ## Try it without an account
 
 Open the page and press **Try it with sample data**. The workouts are made up, but the maths is the same one real accounts get. Jump from "in rhythm" to 24 days off and watch the cat.
@@ -109,7 +115,7 @@ These are cautious starting points, not science, so you can change them. If some
 
 - **It never claims to measure your muscle.** It talks about general risk, based on research about [stopping](https://pubmed.ncbi.nlm.nih.gov/23529287/) and [maintaining](https://pubmed.ncbi.nlm.nih.gov/33629972/) training. It isn't medical advice.
 - **It asks for three permissions:** read your workouts, read your exercises, and manage routines. It only ever changes the one routine it made.
-- **It has no database yet.** Your workouts are read from Hevy when you open the page. The days you explain and your phase are saved in your browser.
+- **It stores as little as it can.** Without emails, nothing is saved on the server: the days you explain and your phase stay in your browser. With emails on, it keeps your address, your Hevy connection (encrypted), your phase, your holidays and the date of your last workout. Turn them off or disconnect, and it's all deleted.
 - **It needs about four weeks of workouts** before it can tell a rest from a break.
 
 ## Run it yourself
@@ -141,6 +147,15 @@ npm run dev
 
 **4. Open** http://localhost:3000 and press **Connect with Hevy**.
 
+**Emails are optional.** Without these variables, everything else works the same:
+
+| Variable | What it is |
+| --- | --- |
+| `DATABASE_URL` | A Postgres database, such as [Neon](https://neon.com). The tables are created by themselves |
+| `BREVO_API_KEY` | An API key from [Brevo](https://www.brevo.com) |
+| `EMAIL_FROM` | The sender address you verified in Brevo |
+| `CRON_SECRET` | Any long random text. Vercel uses it to run the daily check in `vercel.json` |
+
 <details>
 <summary><b>For developers</b></summary>
 
@@ -155,6 +170,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
 | `lib/phase.ts` | Your goal for now, and the lifts ready to go up |
 | `lib/comeback.ts` | Builds the easier session |
+| `lib/alerts/` | Who gets an email, when, and what it says |
 | `lib/i18n/` | All the texts, one file per language |
 | `lib/demo.ts` | The made-up lifter behind the demo |
 | `lib/hevy.ts` | Everything that talks to the Hevy API |
@@ -170,7 +186,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 - [x] Easy session saved to Hevy
 - [x] Phases: lift more, keep going or slow down
 - [x] Six languages
-- [ ] Email check-ins, so you don't have to open the page
+- [x] Email check-ins, so you don't have to open the page
 - [ ] The same data on all your devices
 
 ---

@@ -123,6 +123,12 @@ export async function getWorkouts(token: string): Promise<HevyWorkout[]> {
     .sort((a, b) => Date.parse(b.start_time) - Date.parse(a.start_time));
 }
 
+/** Solo las fechas de los últimos entrenos, que es lo único que necesita el aviso diario. */
+export async function getWorkoutDates(token: string, maxPages = 10): Promise<string[]> {
+  const pages = await getAll<{ workouts: HevyWorkout[] }>(token, "/v1/workouts", 10, maxPages);
+  return pages.flatMap((p) => p.workouts.map((w) => w.start_time));
+}
+
 /** Qué músculos trabaja cada ejercicio, incluidos los que haya creado el usuario. */
 export async function getExerciseTemplates(token: string): Promise<ExerciseTemplate[]> {
   const pages = await getAll<{ exercise_templates: ExerciseTemplate[] }>(token, "/v1/exercise_templates", 100, 20);

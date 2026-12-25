@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { View } from "@/lib/view";
 import type { RoutineStatus } from "@/lib/adherence";
 import type { Unit } from "@/lib/comeback";
@@ -12,6 +12,8 @@ import { daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, 
 import { countedDays, isActive, parsePhase, plan, targetForWeek, type Phase } from "@/lib/phase";
 import { useLang } from "./lang";
 import { breakLevel } from "@/lib/rhythm";
+import type { Open } from "@/lib/open";
+import { Alerts, timeZone, type AlertsState } from "./alerts";
 import { PhasePicker } from "./phase";
 import { Mascot, type Mood } from "./mascot";
 import { WhatIf } from "./what-if";
@@ -20,7 +22,13 @@ type Props = View & {
   username: string;
   /** En la demo no se guarda nada en el navegador ni se escribe en Hevy. */
   demo?: boolean;
+  /** Los avisos por correo; no hay si el servidor no los tiene configurados. */
+  alerts?: AlertsState;
+  /** Lo guardado en el servidor, que manda sobre lo de este navegador. */
+  saved?: Saved;
+  open?: Open;
 };
+export type Saved = { marks: Marks; phase: Phase | null; injured: boolean };
 
 const TABS = [
   { name: "Calendar", icon: "M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" },
@@ -60,15 +68,15 @@ function readInjured() {
 }
 
 export function Dashboard(p: Props) {
-  const { t, f } = useLang();
+  const { t, f, lang } = useLang();
   // El calendario usa la hora local, que el servidor no conoce: se pinta en el navegador.
   const ready = useSyncExternalStore(never, () => true, () => false);
   const savedUnit = useSyncExternalStore(never, readUnit, () => "kg" as Unit);
   const [chosenUnit, setChosenUnit] = useState<Unit | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]["name"]>("Calendar");
+  const [tab, setTab] = useState<(typeof TABS)[number]["name"]>(p.open === "session" ? "What if" : p.open === "phase" ? "Phase" : "Calendar");
   const unit = chosenUnit ?? savedUnit;
   const savedInjured = useSyncExternalStore(never, () => !p.demo && readInjured(), () => false);
-  const [chosenInjured, setChosenInjured] = useState<boolean | null>(null);
+  const [chosenInjured, setChosenInjured] = useState<boolean | null>(p.saved?.injured ?? null);
   const injured = chosenInjured ?? savedInjured;
   const [simulated, setSimulated] = useState<number | null>(p.limit);
 
@@ -90,7 +98,7 @@ export function Dashboard(p: Props) {
   // Las marcas van por cuenta, por si alguien conecta otra en el mismo navegador.
   const marksKey = `days:${p.username}`;
   const savedMarks = useSyncExternalStore(never, () => (p.demo ? null : readRaw(marksKey)), () => null);
-  const [chosenMarks, setChosenMarks] = useState<Marks | null>(null);
+  const [chosenMarks, setChosenMarks] = useState<Marks | null>(p.saved?.marks ?? null);
   const marks = useMemo(() => chosenMarks ?? parseMarks(savedMarks), [chosenMarks, savedMarks]);
 
   function changeMarks(next: Marks) {
@@ -106,7 +114,7 @@ export function Dashboard(p: Props) {
 
   const phaseKey = `phase:${p.username}`;
   const savedPhase = useSyncExternalStore(never, () => (p.demo ? null : readRaw(phaseKey)), () => null);
-  const [chosenPhase, setChosenPhase] = useState<Phase | null | undefined>(undefined);
+  const [chosenPhase, setChosenPhase] = useState<Phase | null | undefined>(p.saved?.phase);
   const phase = useMemo(() => (chosenPhase === undefined ? parsePhase(savedPhase) : chosenPhase), [chosenPhase, savedPhase]);
 
   function changePhase(next: Phase | null) {
@@ -117,6 +125,26 @@ export function Dashboard(p: Props) {
       else localStorage.removeItem(phaseKey);
     } catch {}
   }
+
+  // Con los avisos activados, los cambios se guardan también en el servidor.
+  const [alerts, setAlerts] = useState<AlertsState>(p.alerts ?? { state: "off" });
+  const synced = useRef(false);
+  const on = !p.demo && alerts.state !== "off";
+  useEffect(() => {
+    if (!on) return;
+    if (!synced.current) {
+      synced.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetch("/api/alerts", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ marks, phase, injured, lang, tz: timeZone() }),
+      }).catch(() => {});
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [on, marks, phase, injured, lang]);
 
   const learned = p.usual !== null && p.limit !== null ? { usual: p.usual, limit: p.limit } : null;
   const goal = learned ? plan(phase, today, learned) : null;
@@ -139,6 +167,13 @@ export function Dashboard(p: Props) {
     setTab("Calendar");
     const trainedToday = lastDay === today;
     setDraft(upcoming ? { trip: upcoming, previous: upcoming } : { trip: { from: trainedToday ? shiftDay(today, 1) : today, days: 7 }, previous: null });
+  }
+
+  // Desde el correo, "me voy de viaje" abre directamente el planificador.
+  const [opened, setOpened] = useState(false);
+  if (ready && !opened) {
+    setOpened(true);
+    if (p.open === "trip") planTrip();
   }
 
   /** Vuelta antes de tiempo: los días que ya pasaron siguen siendo vacaciones. */
@@ -278,6 +313,7 @@ export function Dashboard(p: Props) {
           demo={p.demo}
         />
       )}
+      {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured }} days={counted} demo={p.demo} />}
     </>
   );
 }

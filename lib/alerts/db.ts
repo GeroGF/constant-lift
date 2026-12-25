@@ -1,0 +1,48 @@
+import postgres from "postgres";
+
+type Sql = ReturnType<typeof postgres>;
+const store = globalThis as unknown as { sql?: Sql; ready?: Promise<unknown> };
+
+function connect() {
+  const url = new URL(process.env.DATABASE_URL!);
+  // Neon lo añade a su dirección, pero este cliente lo enviaría como un ajuste desconocido.
+  url.searchParams.delete("channel_binding");
+  return postgres(url.toString(), { max: 3, idle_timeout: 20, connect_timeout: 10, prepare: false, onnotice: () => {} });
+}
+
+/** La conexión, con las tablas creadas la primera vez. */
+export async function db() {
+  const sql = (store.sql ??= connect());
+  store.ready ??= sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(720001)`;
+    await tx`
+      create table if not exists alerts (
+        id uuid primary key default gen_random_uuid(),
+        secret_hash text not null,
+        username text,
+        email text not null,
+        lang text not null,
+        tz text not null,
+        confirmed boolean not null default false,
+        refresh_token text,
+        access_token text,
+        access_until timestamptz,
+        marks jsonb not null default '{}',
+        phase jsonb,
+        injured boolean not null default false,
+        sent_for text,
+        sent_level int not null default 0,
+        checked_at timestamptz,
+        created_at timestamptz not null default now()
+      )`;
+    await tx`create table if not exists mails (email_hash text not null, at timestamptz not null default now())`;
+    await tx`create index if not exists mails_at on mails (at)`;
+  });
+  try {
+    await store.ready;
+  } catch (error) {
+    store.ready = undefined;
+    throw error;
+  }
+  return sql;
+}

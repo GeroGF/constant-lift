@@ -1,15 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { assistedIds, CUTS, planComeback } from "@/lib/comeback";
-import { getConfig, getExerciseTemplates, getWorkout, HevyError, saveRoutine } from "@/lib/hevy";
+import { getExerciseTemplates, getWorkout, HevyError, saveRoutine } from "@/lib/hevy";
 import { isLang, MESSAGES } from "@/lib/i18n";
+import { sameOrigin } from "@/lib/origin";
 import { COOKIES, cookieOptions } from "@/lib/session";
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
   // Solo se aceptan peticiones hechas desde la propia web.
-  const config = getConfig();
-  if (!config || request.headers.get("origin") !== new URL(config.redirectUri).origin) return fail("origin", 403);
+  if (!sameOrigin(request)) return fail("origin", 403);
 
   const token = request.cookies.get(COOKIES.access)?.value;
   if (!token) return fail("expired", 401);
