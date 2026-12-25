@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { pushKeys } from "@/lib/alerts/push";
 import { alertsEnabled, findByCookie, mailEnabled } from "@/lib/alerts/store";
-import { getExerciseTemplates, getRoutines, getWorkouts, HevyError, type HevyWorkout } from "@/lib/hevy";
+import { getExerciseTemplates, getWorkouts, HevyError, type HevyWorkout } from "@/lib/hevy";
 import { isOpen } from "@/lib/open";
 import { COOKIES } from "@/lib/session";
 import { buildView } from "@/lib/view";
@@ -34,13 +34,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     return <Landing error="down" />;
   }
 
-  // Si fallan los ejercicios o las rutinas, el resto de la página sigue funcionando.
-  const [templates, routines] = await Promise.all([
-    getExerciseTemplates(access).catch((e: Error) => (console.error("No se pudieron leer los ejercicios:", e.message), null)),
-    getRoutines(access).catch((e: Error) => (console.error("No se pudieron leer las rutinas:", e.message), null)),
-  ]);
+  // Si fallan los ejercicios, el resto de la página sigue funcionando.
+  const templates = await getExerciseTemplates(access).catch((e: Error) => (console.error("No se pudieron leer los ejercicios:", e.message), null));
   const username = jar.get(COOKIES.username)?.value;
-  const view = buildView(workouts, templates, routines, jar.get(COOKIES.routine)?.value, Date.now());
+  const view = buildView(workouts, templates, Date.now());
 
   // Si la base de datos falla, la página se ve igual pero sin los avisos.
   let alerts: AlertsState | undefined;
@@ -50,7 +47,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       const base = { push: false, publicKey: pushKeys().publicKey, mail: mailEnabled() };
       const sub = await findByCookie(jar.get(COOKIES.alerts)?.value);
       alerts = sub ? { ...base, push: sub.push !== null, email: sub.email, confirmed: sub.confirmed, pausedUntil: sub.pausedUntil?.toISOString() ?? null } : base;
-      if (sub) saved = { marks: sub.marks, phase: sub.phase, injured: sub.injured };
+      if (sub) saved = { marks: sub.marks, phase: sub.phase, injured: sub.injured, note: sub.note ?? null };
     } catch (e) {
       console.error("No se pudieron leer los avisos:", (e as Error).message);
     }

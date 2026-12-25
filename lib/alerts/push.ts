@@ -1,6 +1,7 @@
 import { createECDH, hkdfSync } from "node:crypto";
 import webpush from "web-push";
-import { MESSAGES, type Lang } from "../i18n";
+import { formatFor, MESSAGES, type Lang } from "../i18n";
+import type { Note } from "../note";
 import { linkToken } from "./crypto";
 import { siteUrl } from "./site";
 
@@ -42,26 +43,28 @@ export function readTarget(value: unknown): PushTarget | null {
 }
 
 /** Lo que recibe `public/sw.js`. Los textos van aquí para que salgan en su idioma. */
-export function buildPush(what: PushKind, lang: Lang, token: string) {
+export function buildPush(what: PushKind, lang: Lang, token: string, note?: Note | null) {
   const t = MESSAGES[lang];
   const stop = { action: "stop", title: t.alerts.stop };
   const base = { lang, token, stopped: { title: t.alerts.stoppedTitle, body: t.alerts.stopped }, planned: { title: t.link.planned.done, body: t.link.planned.after } };
   if (what.kind === "welcome") return { ...base, title: t.alerts.welcomeTitle, body: t.alerts.welcome, icon: "/push-happy.png", url: "/", actions: [stop] };
   if (what.kind === "lost") return { ...base, title: t.mail.lost.title, body: t.mail.lost.text, icon: "/push-sad.png", url: "/", actions: [stop] };
+  // El primer aviso lo escribió la propia persona, si dejó un mensaje.
+  const own = note && `${t.note.from(formatFor(lang).shortDay(new Date(`${note.date}T12:00Z`)), note.weeks)} ${note.text}`;
   return {
     ...base,
     title: t.says.off.title[what.level - 1](what.days),
-    body: what.level === 1 ? t.alerts.first : t.says.off.long,
+    body: what.level === 1 ? own || t.alerts.first : t.says.off.long,
     icon: what.level === 1 ? "/push-sad.png" : "/push-very-sad.png",
     url: "/?open=push",
     actions: [{ action: "planned", title: t.replies.planned }, stop],
   };
 }
 
-export async function sendPush(to: { id: string; lang: Lang; push: PushTarget }, what: PushKind) {
+export async function sendPush(to: { id: string; lang: Lang; push: PushTarget; note?: Note | null }, what: PushKind) {
   const site = siteUrl();
   try {
-    await webpush.sendNotification(to.push, JSON.stringify(buildPush(what, to.lang, linkToken(to.id))), {
+    await webpush.sendNotification(to.push, JSON.stringify(buildPush(what, to.lang, linkToken(to.id), to.note)), {
       vapidDetails: { subject: site.startsWith("https:") ? site : "mailto:dev@example.com", ...pushKeys() },
       TTL: 60 * 60 * 24, // si el móvil está apagado más de un día, el aviso ya no tiene sentido
       urgency: "normal",

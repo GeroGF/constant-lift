@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Note } from "@/lib/note";
 import type { Marks } from "@/lib/marks";
 import type { Phase } from "@/lib/phase";
 import { useLang } from "./lang";
@@ -18,14 +19,16 @@ export type AlertsState = {
 };
 export const alertsOn = (a: AlertsState) => a.push || Boolean(a.email);
 
-type Saved = { marks: Marks; phase: Phase | null; injured: boolean };
+type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null };
 type Problem = "invalid" | "limit" | "expired" | "failed" | "blocked" | "none";
 
 export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** "¿Te aviso si faltas?": activar, pausar y, sobre todo, apagar con un toque. */
-export function Alerts({ alerts, onAlerts, saved, days, demo }: {
-  alerts: AlertsState; onAlerts: (a: AlertsState) => void; saved: Saved; days: number; demo?: boolean;
+export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
+  alerts: AlertsState; onAlerts: (a: AlertsState) => void; saved: Saved; days: number;
+  /** El mensaje guardado no se enseña antes de tiempo. */
+  showNote: boolean; demo?: boolean;
 }) {
   const { t, f, lang } = useLang();
   const a = t.alerts;
@@ -137,7 +140,7 @@ export function Alerts({ alerts, onAlerts, saved, days, demo }: {
       <figure className="phone" aria-label={a.example}>
         <div>
           <img src="/push-sad.png" alt="" width="52" height="52" />
-          <p><strong>{t.says.off.title[0](Math.max(5, Math.min(days, 9)))}</strong>{a.first}</p>
+          <p><strong>{t.says.off.title[0](Math.max(5, Math.min(days, 9)))}</strong>{showNote && saved.note ? `${t.note.from(f.shortDay(new Date(`${saved.note.date}T12:00`)), saved.note.weeks)} ${saved.note.text}` : a.first}</p>
           <p className="phone-actions" aria-hidden="true"><span>{t.replies.planned}</span><span>{a.stop}</span></p>
         </div>
         <figcaption>{a.example}</figcaption>

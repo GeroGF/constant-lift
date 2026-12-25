@@ -77,6 +77,9 @@ export function weeklyPace(dates: string[]) {
   return times.filter((t) => t > last - weeks * 7 * DAY).length / weeks;
 }
 
+/** El objetivo semanal: lo que se cumple casi siempre. Ir 3 o 4 veces es ir 3, no fallar la mitad. */
+export const goalFrom = (pace: number) => Math.max(1, Math.floor(pace + 0.25));
+
 /**
  * Parones en los que Constant Lift habría avisado. Para cada uno se usa solo lo que
  * se sabía ese día, nunca datos posteriores: así la prueba es honesta.

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { ExerciseTemplate, HevyWorkout } from "./hevy";
 import { muscleStatus } from "./muscles";
 import { musclesPastRest, stageAt } from "./what-if";
-import { breakLevel, daysSince, getRhythm, pastBreaks, weeklyPace } from "./rhythm";
+import { breakLevel, daysSince, getRhythm, goalFrom, pastBreaks, weeklyPace } from "./rhythm";
 
 const START = Date.UTC(2026, 8, 1, 18);
 const at = (day: number) => new Date(START + day * 86_400_000).toISOString();
@@ -97,4 +97,8 @@ test("entrenar menos de verdad sí baja el objetivo", () => {
   const four = Array.from({ length: 24 }, (_, i) => new Date(end - (56 + Math.floor(i / 4) * 7 + [0, 1, 3, 4][i % 4]) * day).toISOString());
   const two = Array.from({ length: 16 }, (_, i) => new Date(end - (Math.floor(i / 2) * 7 + (i % 2) * 3) * day).toISOString());
   assert.equal(Math.round(weeklyPace([...two, ...four])!), 2);
+});
+
+test("el objetivo es lo que se cumple casi siempre", () => {
+  assert.deepEqual([0.4, 1.2, 3.5, 3.8, 4.3, 5.5].map(goalFrom), [1, 1, 3, 4, 4, 5]);
 });

@@ -19,12 +19,6 @@ export type HevyWorkout = {
   exercises: { title: string; exercise_template_id: string; superset_id?: number | null; sets: HevySet[] }[];
 };
 
-export type HevyRoutine = {
-  id: string;
-  title: string;
-  exercises: { title: string; exercise_template_id: string; sets: { type: string }[] }[];
-};
-
 export type ExerciseTemplate = {
   id: string;
   type?: string;
@@ -133,12 +127,6 @@ export async function getWorkoutDates(token: string, maxPages = 10): Promise<str
 export async function getExerciseTemplates(token: string): Promise<ExerciseTemplate[]> {
   const pages = await getAll<{ exercise_templates: ExerciseTemplate[] }>(token, "/v1/exercise_templates", 100, 20);
   return pages.flatMap((p) => p.exercise_templates);
-}
-
-/** Las rutinas guardadas en Hevy. */
-export async function getRoutines(token: string): Promise<HevyRoutine[]> {
-  const pages = await getAll<{ routines: HevyRoutine[] }>(token, "/v1/routines", 10, 20);
-  return pages.flatMap((p) => p.routines);
 }
 
 export async function getWorkout(token: string, id: string): Promise<HevyWorkout> {

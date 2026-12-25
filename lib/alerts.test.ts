@@ -104,3 +104,14 @@ test("solo se envían avisos a los servicios de los navegadores", () => {
   assert.equal(readTarget(null), null);
   assert.equal(readTarget({ endpoint: good[0] }), null);
 });
+
+test("el primer aviso devuelve el mensaje de la persona, con su fecha", () => {
+  const note = { text: "No lo dejes", date: "2026-12-02", weeks: 14 };
+  const push = buildPush({ kind: "break", level: 1, days: 6 }, "es", "tok", note);
+  assert.equal(push.body, "Tú, el 2 de diciembre, con 14 semanas seguidas: No lo dejes");
+  assert.doesNotMatch(buildPush({ kind: "break", level: 2, days: 12 }, "es", "tok", note).body, /No lo dejes/);
+  for (const lang of Object.keys(LANGUAGES) as Lang[]) {
+    const long = buildPush({ kind: "break", level: 1, days: 6 }, lang, "tok", { ...note, text: "ñ".repeat(140) });
+    assert.ok(Buffer.byteLength(JSON.stringify(long)) < 3500, lang);
+  }
+});

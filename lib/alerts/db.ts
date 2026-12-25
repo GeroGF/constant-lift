@@ -38,6 +38,7 @@ export async function db() {
     await tx`alter table alerts alter column email drop not null`;
     await tx`alter table alerts add column if not exists push jsonb`;
     await tx`alter table alerts add column if not exists paused_until timestamptz`;
+    await tx`alter table alerts add column if not exists note jsonb`;
     await tx`create table if not exists mails (email_hash text not null, at timestamptz not null default now())`;
     await tx`create index if not exists mails_at on mails (at)`;
   });

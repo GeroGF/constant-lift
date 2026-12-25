@@ -20,13 +20,11 @@ test("en la demo, volver después de 24 días enciende el amanecer", () => {
   const s = getStreak(v.workouts.map((w) => w.start_time), {}, null, false, now);
   assert.equal(v.days, 0);
   assert.equal(v.usual, 4, "el objetivo no baja por haber parado");
-  assert.equal(lookFor(s.weeks, s.best), "sunrise");
+  assert.equal(lookFor("white", s), "sunrise");
 });
 
 test("la demo enseña algo en todas las pestañas", () => {
   const v = demoView("es", 0, now);
-  assert.equal(v.routines!.length, 3);
-  assert.ok(v.routines!.some((r) => r.skipped.length > 0));
   assert.ok(v.muscles!.length >= 7);
   assert.ok(v.gaps.length >= 1);
   assert.ok(v.comeback.length >= 3);

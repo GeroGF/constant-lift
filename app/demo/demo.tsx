@@ -21,7 +21,7 @@ export function Demo({ now, initial }: { now: number; initial: Moment }) {
         <a href="/api/auth/hevy/login">{t.landing.connect}</a>
       </section>
       {/* La clave reinicia vacaciones, fase y lesión al cambiar de situación. */}
-      <Dashboard key={days} username="demo" demo {...view} />
+      <Dashboard key={`${days}-${lang}`} username="demo" demo celebrate={days === "back"} {...view} />
     </>
   );
 }

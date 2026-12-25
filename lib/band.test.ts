@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bandFor, getStreak, lookFor, nextBand, parseSeen } from "./band";
+import { bandFor, getProgress, getStreak, goalByWeek, lookFor, nextBand, parseSeen } from "./band";
 import type { Marks } from "./marks";
 import type { Phase } from "./phase";
 
@@ -55,16 +55,53 @@ test("sabe qué días de esta semana se ha entrenado", () => {
 });
 
 test("las cintas van en orden y la última no tiene siguiente", () => {
-  assert.deepEqual([0, 1, 2, 4, 8, 12, 20, 32, 48, 500].map(bandFor), ["white", "white", "yellow", "orange", "green", "blue", "brown", "black", "gold", "gold"]);
+  assert.deepEqual([0, 1, 2, 3, 4, 6, 9, 12, 16, 500].map(bandFor), ["white", "yellow", "orange", "orange", "green", "blue", "brown", "black", "gold", "gold"]);
   assert.equal(nextBand("green"), "blue");
   assert.equal(nextBand("gold"), null);
 });
 
-test("quien vuelve tras perder la racha lleva el amanecer hasta la amarilla", () => {
-  assert.equal(lookFor(1, 8), "sunrise");
-  assert.equal(lookFor(0, 8), "white", "aún no ha vuelto");
-  assert.equal(lookFor(2, 8), "yellow");
-  assert.equal(lookFor(1, 1), "white", "quien empieza no vuelve de nada");
+const progress = (dates: string[], marks: Marks = {}, phase: Phase | null = null, injured = false) =>
+  getProgress(dates, goalByWeek(dates, NOW), marks, phase, injured, NOW);
+/** `n` entrenos en cada una de estas semanas, desde el lunes. */
+const train = (n: number, ...ago: number[]) => ago.flatMap((w) => Array.from({ length: n }, (_, i) => new Date(2026, 11, 21 - w * 7 + i, 18).toISOString()));
+
+test("la cinta sube al cumplir el objetivo propio, sean 2 días o 4", () => {
+  for (const n of [2, 4]) {
+    const p = progress(train(n, ...range(1, 12)));
+    assert.deepEqual([p.weeks, p.band, p.target], [12, "black", n], `${n} días`);
+  }
+});
+
+test("entrenar menos de lo tuyo ni suma ni resta", () => {
+  assert.equal(progress([...train(4, 1, 2, 3, 5, 6, 7, 8), ...train(1, 4)]).weeks, 7);
+});
+
+test("una semana entera sin ir baja un color, no a la blanca", () => {
+  assert.equal(progress(train(4, ...range(3, 14))).band, "blue", "dos semanas: de la negra a la azul");
+  const p = progress(train(4, ...range(2, 13)));
+  assert.deepEqual([p.band, p.weeks], ["brown", 9]);
+});
+
+test("vacaciones y lesiones no bajan la cinta, y esta semana aún no cuenta", () => {
+  const dates = train(4, ...range(2, 13));
+  assert.equal(progress(dates, days(14, 20, "holiday")).band, "black");
+  assert.equal(progress(dates, {}, null, true).band, "black");
+  assert.equal(progress(train(4, ...range(1, 12))).band, "black");
+});
+
+test("subir el ritmo no convierte en fallos las semanas de antes", () => {
+  assert.ok(progress([...train(4, ...range(1, 8)), ...train(2, ...range(9, 16))]).weeks >= 14);
+});
+
+test("con pocas semanas de datos todavía no hay objetivo", () => {
+  assert.deepEqual(progress(train(3, 1, 2)), { band: "white", weeks: 0, done: 0, target: 0, history: [] });
+});
+
+test("la semana en que se vuelve, el gato lleva el amanecer", () => {
+  assert.equal(lookFor("brown", streak(weeks(0, ...range(2, 9)))), "sunrise");
+  assert.equal(lookFor("brown", streak(weeks(...range(2, 9)))), "brown", "aún no ha vuelto");
+  assert.equal(lookFor("brown", streak(weeks(0, 1, ...range(3, 9)))), "brown", "ya lleva dos semanas");
+  assert.equal(lookFor("white", streak(weeks(0))), "white", "quien empieza no vuelve de nada");
 });
 
 test("lo guardado en el navegador se comprueba antes de usarlo", () => {

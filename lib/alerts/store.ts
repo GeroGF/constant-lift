@@ -1,6 +1,7 @@
 import { getConfig, HevyError, refreshTokens, type HevyTokens } from "../hevy";
 import { isLang, type Lang } from "../i18n";
 import { parseMarks, type Marks } from "../marks";
+import { parseNote, type Note } from "../note";
 import { parsePhase, type Phase } from "../phase";
 import { hash, isId, newSecret, same, seal, unseal } from "./crypto";
 import { db } from "./db";
@@ -40,6 +41,7 @@ function toSubscriber(r: Record<string, unknown>): Subscriber {
     marks: parseMarks(JSON.stringify(r.marks)),
     phase: parsePhase(JSON.stringify(r.phase)),
     injured: r.injured as boolean,
+    note: parseNote(JSON.stringify(r.note)),
     sentFor: r.sent_for as string | null,
     sentLevel: r.sent_level as number,
   };
@@ -68,9 +70,9 @@ export async function create(d: Details, username: string | undefined, refreshTo
   const sql = await db();
   const secret = newSecret();
   const [row] = await sql`
-    insert into alerts (secret_hash, username, email, lang, tz, refresh_token, marks, phase, injured)
+    insert into alerts (secret_hash, username, email, lang, tz, refresh_token, marks, phase, injured, note)
     values (${hash(secret)}, ${username ?? null}, ${d.email ?? null}, ${d.lang}, ${d.tz}, ${seal(refreshToken)},
-            ${sql.json(d.marks)}, ${d.phase ? sql.json(d.phase) : null}, ${d.injured})
+            ${sql.json(d.marks)}, ${d.phase ? sql.json(d.phase) : null}, ${d.injured}, ${d.note ? sql.json(d.note) : null})
     returning id`;
   return { id: row.id as string, cookie: `${row.id}.${secret}` };
 }
@@ -84,7 +86,7 @@ export async function saveState(id: string, s: State & { lang: Lang }) {
   const sql = await db();
   await sql`
     update alerts set marks = ${sql.json(s.marks)}, phase = ${s.phase ? sql.json(s.phase) : null},
-      injured = ${s.injured}, tz = ${s.tz}, lang = ${s.lang} where id = ${id}`;
+      injured = ${s.injured}, note = ${s.note ? sql.json(s.note) : null}, tz = ${s.tz}, lang = ${s.lang} where id = ${id}`;
 }
 
 /** Activa los avisos en un dispositivo. Si ya estaba en otra alta, la nueva la sustituye. */
@@ -171,7 +173,7 @@ export async function freshAccess(id: string): Promise<{ token: string; seconds:
   return result;
 }
 
-export function readState(body: Record<string, unknown>): { marks: Marks; phase: Phase | null; injured: boolean } {
+export function readState(body: Record<string, unknown>): { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null } {
   const marks = Object.entries(parseMarks(JSON.stringify(body.marks ?? {}))).slice(-1500);
-  return { marks: Object.fromEntries(marks), phase: parsePhase(JSON.stringify(body.phase ?? null)), injured: body.injured === true };
+  return { marks: Object.fromEntries(marks), phase: parsePhase(JSON.stringify(body.phase ?? null)), injured: body.injured === true, note: parseNote(JSON.stringify(body.note ?? null)) };
 }

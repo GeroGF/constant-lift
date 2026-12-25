@@ -278,7 +278,7 @@ function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; un
   return (
     <article className="card workout" data-kind={kind}>
       <header>
-        <h3>{workout.title}</h3>
+        <h3>{workout.title}{kind && <i className="plate" aria-hidden="true" />}</h3>
         <dl>
           <div><dt>{t.day.started}</dt><dd>{f.time(start)}</dd></div>
           {minutes > 0 && minutes < 600 && <div><dt>{t.day.time}</dt><dd>{minutes} min</dd></div>}

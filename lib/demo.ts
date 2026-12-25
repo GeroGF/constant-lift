@@ -1,6 +1,6 @@
 // Una persona inventada que entrena cuatro días por semana. Sirve para probar la
 // página sin cuenta de Hevy: los datos son falsos, pero los cálculos son los de verdad.
-import type { ExerciseTemplate, HevyRoutine, HevyWorkout } from "./hevy";
+import type { ExerciseTemplate, HevyWorkout } from "./hevy";
 import type { Lang } from "./i18n";
 import { buildView } from "./view";
 
@@ -82,15 +82,10 @@ export function demoData(lang: Lang, moment: Moment, now: number) {
   const templates: ExerciseTemplate[] = DAYS.flatMap((d) =>
     d.lifts.map((l) => ({ id: l.id, primary_muscle_group: l.muscle, secondary_muscle_groups: l.also })),
   );
-  const routines: HevyRoutine[] = DAYS.map((d) => ({
-    id: d.id,
-    title: name[d.id],
-    exercises: d.lifts.map((l) => ({ title: name[l.id], exercise_template_id: l.id, sets: [1, 2, 3].map(() => ({ type: "normal" })) })),
-  }));
-  return { workouts, templates, routines };
+  return { workouts, templates };
 }
 
 export function demoView(lang: Lang, moment: Moment, now: number) {
-  const { workouts, templates, routines } = demoData(lang, moment, now);
-  return buildView(workouts, templates, routines, undefined, now)!;
+  const { workouts, templates } = demoData(lang, moment, now);
+  return buildView(workouts, templates, now)!;
 }

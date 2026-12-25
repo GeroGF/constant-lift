@@ -40,6 +40,8 @@ const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slic
 function makeFormat(locale: string) {
   const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
   const short = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
+  const compact = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" });
+  const full = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
   const month = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   const time = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
@@ -50,6 +52,8 @@ function makeFormat(locale: string) {
   return {
     longDay: (date: Date) => long.format(date),
     shortDay: (date: Date) => short.format(date),
+    fullDay: (date: Date) => full.format(date),
+    dayAndYear: (date: Date) => compact.format(date),
     month: (date: Date) => capital(month.format(date)),
     // El 1 de enero de 2024 fue lunes.
     weekdays: Array.from({ length: 7 }, (_, i) => capital(weekday.format(Date.UTC(2024, 0, i + 1)).replace(".", ""))),

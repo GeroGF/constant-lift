@@ -6,7 +6,7 @@
 
 **Hevy remembers the workouts you do. Constant Lift notices the ones you stop doing.**
 
-<img src="docs/calendar.png" alt="Constant Lift showing a month of workouts as coloured weight plates, a lit flame with a 17-week streak and the cat wearing a blue headband" width="860">
+<img src="docs/calendar.png" alt="Constant Lift showing a month of workouts as coloured weight plates, a lit flame with a 17-week streak and the cat wearing a black headband" width="860">
 
 </div>
 
@@ -30,11 +30,37 @@ Every week with at least one workout keeps your **streak** going, counted the sa
 
 </div>
 
-The longer the streak, the better the cat's headband, like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. Skip a whole week and you start again from white. **Come back after losing a streak and the cat puts on the sunrise headband**, because coming back is the hard part. **Holidays, sick days and injuries freeze it**, because those aren't slipping.
+The **headband** works like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Gold takes 16 of those weeks, whether your goal is two workouts or six.
+
+- Train less than usual and you stay where you are.
+- Miss a whole week and you drop one colour, never all the way to white.
+- **Come back after losing a streak and the cat wears the sunrise that week**, because coming back is the hard part.
+- **Holidays, sickness, injuries and exams never take anything away.**
+
+Proud of it? **Share my streak** makes a picture with your cat, your headband and your weeks. It's drawn on your device and isn't uploaded anywhere.
 
 <div align="center">
 
 <img src="docs/back.png" alt="You're back. That was the hard part. The cat lifts a dumbbell wearing the sunrise headband" width="860">
+
+</div>
+
+## A message from you to you
+
+When you're doing well, the cat asks what you'd say to yourself on a day you don't feel like going. You write it, and it's put away. **The day you start to slip, he gives it back**, on the page and in the notification:
+
+> *You, on 2 December, 14 weeks in a row:*
+> Don't quit now. This summer you're doing that first weighted pull-up.
+
+No app knows why you started. You do.
+
+## Trophies for showing up
+
+A wooden showcase with twenty-five trophies on glass shelves and three framed medals, and none of them for lifting more. They're for showing up: your first workout, your hundredth, a full month, a session before the sun, or a short one that still counts. They come from your real Hevy history, so each one shows **the day you first won it** and **how many times** you've won it since, even if that was before you connected. The rest stay in the dark until you discover them. And yes, there's confetti.
+
+<div align="center">
+
+<img src="docs/trophies.png" alt="A wooden showcase with trophies on glass shelves and framed medals, some won and some still in the dark" width="860">
 
 </div>
 
@@ -47,7 +73,7 @@ Open the page and press **Try it with sample data**. The workouts are made up, b
 A companion for [Hevy](https://www.hevyapp.com). Connect your account and a very strong cat answers three questions:
 
 1. **Am I showing up?**
-2. **Am I finishing my routines?**
+2. **Am I keeping up with my own goal?**
 3. **I've been away. How do I go back?**
 
 ## Meet the cat
@@ -188,10 +214,11 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | File | What's inside |
 | --- | --- |
 | `lib/rhythm.ts` | Learns your normal rest and finds longer breaks |
-| `lib/adherence.ts` | Compares each workout with its routine |
+| `lib/trophies.ts` | Finds the trophies in your history, with the day you earned each one |
+| `lib/note.ts` | The message you write to yourself |
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
 | `lib/phase.ts` | Your goal for now, and the lifts ready to go up |
-| `lib/band.ts` | The weekly streak and the headband that goes with it |
+| `lib/band.ts` | The weekly streak, and the headband you earn by meeting your goal |
 | `lib/comeback.ts` | Builds the easier session |
 | `lib/alerts/` | Who gets a notification, when, and what it says |
 | `public/sw.js` | Shows the notifications and answers their buttons |
@@ -205,14 +232,16 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 
 ## What's next
 
-- [x] Calendar, routines and muscles
+- [x] Calendar and muscles
 - [x] Personal rhythm and longer breaks
 - [x] Easy session saved to Hevy
 - [x] Phases: lift more, keep going or slow down
 - [x] Six languages
-- [x] Weekly streak and headbands
+- [x] Weekly streak, headbands and trophies
+- [x] A message from you to you
+- [x] A sky that changes with how you're doing
 - [x] Phone notifications, so you don't have to open the page
-- [ ] The same data on all your devices
+- [ ] Holidays, injuries and phases synced between your devices
 
 ---
 

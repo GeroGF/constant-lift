@@ -1,6 +1,7 @@
+import type { Note } from "../note";
 import { emptyRun, setMarks, unexplainedDays, type Marks } from "../marks";
 import { countedDays, plan, type Phase } from "../phase";
-import { breakLevel, daysSince, getRhythm, weeklyPace } from "../rhythm";
+import { breakLevel, daysSince, getRhythm, goalFrom, weeklyPace } from "../rhythm";
 
 /** El día en la zona horaria de la persona: el servidor está en otra. */
 export function dayIn(tz: string, time: number) {
@@ -17,7 +18,7 @@ export function isTimeZone(tz: unknown): tz is string {
   }
 }
 
-export type State = { marks: Marks; phase: Phase | null; injured: boolean; tz: string };
+export type State = { marks: Marks; phase: Phase | null; injured: boolean; note?: Note | null; tz: string };
 export type Sent = { sentFor: string | null; sentLevel: number };
 
 /**
@@ -31,7 +32,7 @@ export function breakNow(dates: string[], state: State, now: number) {
   if (!last || !rhythm || pace === null) return null;
   const today = dayIn(state.tz, now);
   const quiet = state.injured || state.marks[today] === "holiday" || state.marks[today] === "sick";
-  const learned = { usual: Math.max(1, Math.round(pace)), limit: rhythm.limit };
+  const learned = { usual: goalFrom(pace), limit: rhythm.limit };
   const goal = plan(state.phase, today, learned);
   const days = countedDays(state.phase, today, unexplainedDays(daysSince(last, now), dayIn(state.tz, Date.parse(last)), today, state.marks));
   return { last, days, level: quiet ? 0 : Math.min(2, breakLevel(days, goal.limit)) };
