@@ -5,16 +5,21 @@ import { parsePhase, type Phase } from "../phase";
 import { hash, isId, newSecret, same, seal, unseal } from "./crypto";
 import { db } from "./db";
 import { markPlanned, type State } from "./decide";
+import { readTarget, type PushTarget } from "./push";
 
-/** Sin base de datos o sin correo configurado, la página funciona igual pero sin avisos. */
-export const alertsEnabled = () => Boolean(process.env.DATABASE_URL && process.env.BREVO_API_KEY && process.env.EMAIL_FROM && getConfig());
+/** Sin base de datos o sin la clave de la revisión diaria, la página funciona igual pero no ofrece avisos. */
+export const alertsEnabled = () => Boolean(process.env.DATABASE_URL && process.env.CRON_SECRET && getConfig());
+/** Los correos son opcionales, para quien no pueda recibir avisos en el móvil. */
+export const mailEnabled = () => alertsEnabled() && Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM);
 
 export type Subscriber = State & {
   id: string;
   username: string | null;
-  email: string;
+  email: string | null;
   lang: Lang;
   confirmed: boolean;
+  push: PushTarget | null;
+  pausedUntil: Date | null;
   /** Hevy dejó de aceptar el permiso: hay que volver a conectar. */
   lost: boolean;
   sentFor: string | null;
@@ -25,7 +30,9 @@ function toSubscriber(r: Record<string, unknown>): Subscriber {
   return {
     id: r.id as string,
     username: r.username as string | null,
-    email: r.email as string,
+    email: r.email as string | null,
+    push: readTarget(r.push),
+    pausedUntil: r.paused_until instanceof Date && r.paused_until.getTime() > Date.now() ? r.paused_until : null,
     lang: isLang(r.lang) ? r.lang : "en",
     tz: r.tz as string,
     confirmed: r.confirmed as boolean,
@@ -54,15 +61,15 @@ export async function findById(id: string) {
   return row ? toSubscriber(row) : null;
 }
 
-export type Details = State & { email: string; lang: Lang };
+export type Details = State & { lang: Lang; email?: string };
 
-/** Da de alta a alguien, aún sin confirmar. Devuelve el valor de su cookie. */
+/** Da de alta a alguien, aún sin ningún canal activo. Devuelve el valor de su cookie. */
 export async function create(d: Details, username: string | undefined, refreshToken: string) {
   const sql = await db();
   const secret = newSecret();
   const [row] = await sql`
     insert into alerts (secret_hash, username, email, lang, tz, refresh_token, marks, phase, injured)
-    values (${hash(secret)}, ${username ?? null}, ${d.email}, ${d.lang}, ${d.tz}, ${seal(refreshToken)},
+    values (${hash(secret)}, ${username ?? null}, ${d.email ?? null}, ${d.lang}, ${d.tz}, ${seal(refreshToken)},
             ${sql.json(d.marks)}, ${d.phase ? sql.json(d.phase) : null}, ${d.injured})
     returning id`;
   return { id: row.id as string, cookie: `${row.id}.${secret}` };
@@ -78,6 +85,25 @@ export async function saveState(id: string, s: State & { lang: Lang }) {
   await sql`
     update alerts set marks = ${sql.json(s.marks)}, phase = ${s.phase ? sql.json(s.phase) : null},
       injured = ${s.injured}, tz = ${s.tz}, lang = ${s.lang} where id = ${id}`;
+}
+
+/** Activa los avisos en un dispositivo. Si ya estaba en otra alta, la nueva la sustituye. */
+export async function setPush(id: string, push: PushTarget) {
+  const sql = await db();
+  await sql.begin(async (tx) => {
+    await tx`delete from alerts where push->>'endpoint' = ${push.endpoint} and id <> ${id}`;
+    await tx`update alerts set push = ${tx.json(push)}, paused_until = null where id = ${id}`;
+  });
+}
+
+export async function dropPush(id: string) {
+  const sql = await db();
+  await sql`update alerts set push = null where id = ${id}`;
+}
+
+export async function pause(id: string, until: Date | null) {
+  const sql = await db();
+  await sql`update alerts set paused_until = ${until} where id = ${id}`;
 }
 
 /** Confirma el correo. Si esa dirección ya estaba en otra alta, la nueva la sustituye. */

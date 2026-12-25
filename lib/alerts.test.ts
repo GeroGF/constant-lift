@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { linkToken, readLink, seal, unseal } from "./alerts/crypto";
 import { breakNow, dayIn, isTimeZone, markPlanned, nextStep, type State } from "./alerts/decide";
 import { buildMail } from "./alerts/mail";
+import { buildPush, readTarget } from "./alerts/push";
 import { setTrip } from "./marks";
 import { LANGUAGES, type Lang } from "./i18n";
 
@@ -80,4 +81,26 @@ test("todos los correos salen completos en cada idioma", () => {
       assert.equal(mail.html.includes("do=stop"), what.kind !== "confirm", `${lang} ${what.kind}`);
     }
   }
+});
+
+test("todos los avisos caben en una notificación y se pueden apagar desde ella", () => {
+  for (const lang of Object.keys(LANGUAGES) as Lang[]) {
+    for (const what of [{ kind: "welcome" }, { kind: "lost" }, { kind: "break", level: 1, days: 6 }, { kind: "break", level: 2, days: 12 }] as const) {
+      const push = buildPush(what, lang, "tok");
+      assert.ok(push.title && push.body && push.stopped.title);
+      assert.ok(push.actions.some((a) => a.action === "stop" && a.title));
+      assert.ok(push.actions.length <= 2, "Android solo enseña dos botones");
+      assert.ok(Buffer.byteLength(JSON.stringify(push)) < 3000);
+    }
+  }
+});
+
+test("solo se envían avisos a los servicios de los navegadores", () => {
+  const keys = { p256dh: "a", auth: "b" };
+  const good = ["https://fcm.googleapis.com/fcm/send/x", "https://web.push.apple.com/x", "https://updates.push.services.mozilla.com/wpush/v2/x", "https://db5p.notify.windows.com/w/?token=x"];
+  const bad = ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.malo.com/x", "https://malo.com/fcm.googleapis.com", "https://localhost/x", "nada"];
+  for (const endpoint of good) assert.ok(readTarget({ endpoint, keys }), endpoint);
+  for (const endpoint of bad) assert.equal(readTarget({ endpoint, keys }), null, endpoint);
+  assert.equal(readTarget(null), null);
+  assert.equal(readTarget({ endpoint: good[0] }), null);
 });

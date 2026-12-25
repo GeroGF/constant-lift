@@ -13,7 +13,8 @@ import { countedDays, isActive, parsePhase, plan, targetForWeek, type Phase } fr
 import { useLang } from "./lang";
 import { breakLevel } from "@/lib/rhythm";
 import type { Open } from "@/lib/open";
-import { Alerts, timeZone, type AlertsState } from "./alerts";
+import { stopAlerts } from "./push";
+import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
 import { PhasePicker } from "./phase";
 import { Mascot, type Mood } from "./mascot";
 import { WhatIf } from "./what-if";
@@ -22,7 +23,7 @@ type Props = View & {
   username: string;
   /** En la demo no se guarda nada en el navegador ni se escribe en Hevy. */
   demo?: boolean;
-  /** Los avisos por correo; no hay si el servidor no los tiene configurados. */
+  /** Los avisos; no hay si el servidor no los tiene configurados. */
   alerts?: AlertsState;
   /** Lo guardado en el servidor, que manda sobre lo de este navegador. */
   saved?: Saved;
@@ -73,7 +74,7 @@ export function Dashboard(p: Props) {
   const ready = useSyncExternalStore(never, () => true, () => false);
   const savedUnit = useSyncExternalStore(never, readUnit, () => "kg" as Unit);
   const [chosenUnit, setChosenUnit] = useState<Unit | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]["name"]>(p.open === "session" ? "What if" : p.open === "phase" ? "Phase" : "Calendar");
+  const [tab, setTab] = useState<(typeof TABS)[number]["name"]>(p.open === "session" || p.open === "push" ? "What if" : p.open === "phase" ? "Phase" : "Calendar");
   const unit = chosenUnit ?? savedUnit;
   const savedInjured = useSyncExternalStore(never, () => !p.demo && readInjured(), () => false);
   const [chosenInjured, setChosenInjured] = useState<boolean | null>(p.saved?.injured ?? null);
@@ -127,9 +128,9 @@ export function Dashboard(p: Props) {
   }
 
   // Con los avisos activados, los cambios se guardan también en el servidor.
-  const [alerts, setAlerts] = useState<AlertsState>(p.alerts ?? { state: "off" });
+  const [alerts, setAlerts] = useState<AlertsState>(p.alerts ?? { push: false, publicKey: "", mail: false });
   const synced = useRef(false);
-  const on = !p.demo && alerts.state !== "off";
+  const on = !p.demo && alertsOn(alerts);
   useEffect(() => {
     if (!on) return;
     if (!synced.current) {
@@ -169,7 +170,7 @@ export function Dashboard(p: Props) {
     setDraft(upcoming ? { trip: upcoming, previous: upcoming } : { trip: { from: trainedToday ? shiftDay(today, 1) : today, days: 7 }, previous: null });
   }
 
-  // Desde el correo, "me voy de viaje" abre directamente el planificador.
+  // Desde el aviso, "me voy de viaje" abre directamente el planificador.
   const [opened, setOpened] = useState(false);
   if (ready && !opened) {
     setOpened(true);
@@ -246,6 +247,10 @@ export function Dashboard(p: Props) {
               <button onClick={planTrip}>{upcoming ? t.replies.changeTrip : t.replies.away}</button>
             )}
             {travelling && !injured && !draft && <button onClick={() => backEarly(travelling)}>{t.replies.early}</button>}
+            {/* En iPhone el aviso no trae botones: quien llega desde uno puede apagarlos aquí mismo. */}
+            {p.open === "push" && on && (
+              <button onClick={async () => (await stopAlerts()) && setAlerts({ ...alerts, push: false, email: null, confirmed: false })}>{t.alerts.stop}</button>
+            )}
             {(injured || mood !== "injured") && (
               <button onClick={() => changeInjured(!injured)}>
                 {injured ? t.replies.cleared : t.replies.injured}

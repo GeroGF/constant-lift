@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isTimeZone } from "@/lib/alerts/decide";
+import { readTarget, sendPush } from "@/lib/alerts/push";
 import { LimitError, sendMail } from "@/lib/alerts/send";
-import { alertsEnabled, changeEmail, create, findByCookie, readState, remove, saveState } from "@/lib/alerts/store";
+import { alertsEnabled, changeEmail, create, findByCookie, mailEnabled, pause, readState, remove, saveState, setPush } from "@/lib/alerts/store";
 import { getWorkoutDates, HevyError } from "@/lib/hevy";
 import { isLang } from "@/lib/i18n";
 import { sameOrigin } from "@/lib/origin";
@@ -22,22 +23,34 @@ const details = (body: Record<string, unknown>) => ({
   tz: isTimeZone(body.tz) ? body.tz : "UTC",
 });
 
-/** Activar los avisos, o cambiar el correo. */
+/** Activar los avisos en este dispositivo o, si se prefiere, por correo. */
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request) || !alertsEnabled()) return fail("origin", 403);
   const body = await readBody(request);
+  const push = readTarget(body?.push);
   const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!body || email.length > 254 || !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email)) return fail("invalid", 400);
+  const goodEmail = mailEnabled() && email.length <= 254 && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/.test(email);
+  if (!body || (!push && !goodEmail)) return fail("invalid", 400);
+
+  /** Guarda el canal y manda el primer mensaje, que demuestra que funciona. */
+  async function activate(id: string, already: boolean) {
+    const lang = details(body!).lang;
+    if (push) {
+      await setPush(id, push);
+      await sendPush({ id, lang, push }, { kind: "welcome" });
+      return { push: true, pausedUntil: null };
+    }
+    if (!already) await sendMail({ id, email, lang }, { kind: "confirm" });
+    return { email, confirmed: already };
+  }
 
   try {
-    const data = { ...details(body), email };
+    const data = details(body);
     const existing = await findByCookie(request.cookies.get(COOKIES.alerts)?.value);
     if (existing) {
-      await changeEmail(existing.id, email);
+      if (!push) await changeEmail(existing.id, email);
       await saveState(existing.id, data);
-      if (existing.confirmed && existing.email === email) return NextResponse.json({ state: "on", email });
-      await sendMail({ id: existing.id, email, lang: data.lang }, { kind: "confirm" });
-      return NextResponse.json({ state: "pending", email });
+      return NextResponse.json(await activate(existing.id, existing.confirmed && existing.email === email));
     }
 
     const access = request.cookies.get(COOKIES.access)?.value;
@@ -46,14 +59,15 @@ export async function POST(request: NextRequest) {
     // Las cookies se pueden inventar: antes de enviar nada, Hevy tiene que reconocerlas.
     await getWorkoutDates(access, 1);
 
-    const { id, cookie } = await create(data, request.cookies.get(COOKIES.username)?.value, refresh);
+    const { id, cookie } = await create({ ...data, email: push ? undefined : email }, request.cookies.get(COOKIES.username)?.value, refresh);
+    let state;
     try {
-      await sendMail({ id, email, lang: data.lang }, { kind: "confirm" });
+      state = await activate(id, false);
     } catch (error) {
       await remove(id);
       throw error;
     }
-    const res = NextResponse.json({ state: "pending", email });
+    const res = NextResponse.json(state);
     // Desde ahora el permiso de Hevy vive cifrado en la base de datos, en un solo sitio.
     res.cookies.set(COOKIES.alerts, cookie, cookieOptions(MONTH * 12));
     res.cookies.delete(COOKIES.refresh);
@@ -64,6 +78,17 @@ export async function POST(request: NextRequest) {
     console.error("No se pudieron activar los avisos:", (error as Error).message);
     return fail("failed", 502);
   }
+}
+
+/** Pausar un mes, o reanudar. */
+export async function PATCH(request: NextRequest) {
+  if (!sameOrigin(request)) return fail("origin", 403);
+  const body = await readBody(request);
+  const sub = await findByCookie(request.cookies.get(COOKIES.alerts)?.value);
+  if (!sub || typeof body?.pause !== "boolean") return fail("invalid", 400);
+  const until = body.pause ? new Date(Date.now() + MONTH * 1000) : null;
+  await pause(sub.id, until);
+  return NextResponse.json({ pausedUntil: until });
 }
 
 /** Guarda fase, vacaciones y lesión, para que los correos las tengan en cuenta. */
@@ -81,7 +106,7 @@ export async function DELETE(request: NextRequest) {
   if (!sameOrigin(request)) return fail("origin", 403);
   const sub = await findByCookie(request.cookies.get(COOKIES.alerts)?.value);
   const refresh = sub && (await remove(sub.id));
-  const res = NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true, found: sub !== null });
   res.cookies.delete(COOKIES.alerts);
   if (refresh) res.cookies.set(COOKIES.refresh, refresh, cookieOptions(MONTH));
   return res;

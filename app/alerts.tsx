@@ -1,93 +1,141 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { buildMail } from "@/lib/alerts/mail";
+import { useEffect, useState } from "react";
 import type { Marks } from "@/lib/marks";
 import type { Phase } from "@/lib/phase";
 import { useLang } from "./lang";
+import { pushSupport, stillSubscribed, stopAlerts, subscribe } from "./push";
 
-export type AlertsState = { state: "off" | "pending" | "on"; email?: string };
+export type AlertsState = {
+  push: boolean;
+  /** La llave pública con la que este servidor manda avisos. */
+  publicKey: string;
+  /** Si el servidor también puede enviar correos. */
+  mail: boolean;
+  email?: string | null;
+  confirmed?: boolean;
+  pausedUntil?: string | null;
+};
+export const alertsOn = (a: AlertsState) => a.push || Boolean(a.email);
+
 type Saved = { marks: Marks; phase: Phase | null; injured: boolean };
+type Problem = "invalid" | "limit" | "expired" | "failed" | "blocked" | "none";
 
 export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-/** "¿Te escribo si faltas?": pedir el correo, confirmarlo y apagarlo. */
+/** "¿Te aviso si faltas?": activar, pausar y, sobre todo, apagar con un toque. */
 export function Alerts({ alerts, onAlerts, saved, days, demo }: {
   alerts: AlertsState; onAlerts: (a: AlertsState) => void; saved: Saved; days: number; demo?: boolean;
 }) {
-  const { t, lang } = useLang();
+  const { t, f, lang } = useLang();
   const a = t.alerts;
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [error, setError] = useState<keyof typeof a.errors | null>(null);
-  const preview = useRef<HTMLDialogElement>(null);
-  const [html, setHtml] = useState("");
+  const [problem, setProblem] = useState<Problem | null>(null);
+  const [showSteps, setShowSteps] = useState(false);
+  const [byMail, setByMail] = useState(false);
+  const [email, setEmail] = useState("");
+  const [stopped, setStopped] = useState(false);
 
-  async function turnOn(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/alerts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...saved, email, lang, tz: timeZone() }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        onAlerts(data);
-        setEditing(false);
-      } else {
-        setError(data.error in a.errors ? data.error : "failed");
-      }
-    } catch {
-      setError("failed");
+  // Los avisos también se pueden quitar desde los ajustes del móvil.
+  useEffect(() => {
+    if (!alerts.push) return;
+    stillSubscribed().then((yes) => !yes && onAlerts({ ...alerts, push: false }), () => {});
+    // Solo al abrir la página.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function save(what: object) {
+    const res = await fetch("/api/alerts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...saved, ...what, lang, tz: timeZone() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      onAlerts({ ...alerts, ...data });
+      setStopped(false);
+      setByMail(false);
+    } else {
+      setProblem(data.error in a.errors ? data.error : "failed");
     }
-    setBusy(false);
   }
 
-  async function turnOff() {
+  async function run(action: () => Promise<void>) {
     setBusy(true);
-    setError(null);
-    const ok = await fetch("/api/alerts", { method: "DELETE" }).then((r) => r.ok, () => false);
-    if (ok) onAlerts({ state: "off" });
-    else setError("failed");
+    setProblem(null);
+    await action().catch(() => setProblem("failed"));
     setBusy(false);
   }
 
-  function showExample() {
-    const mail = buildMail({ kind: "break", level: 1, days: Math.max(5, Math.min(days, 9)) }, lang, window.location.origin, "example");
-    setHtml(mail.html);
-    preview.current?.showModal();
-  }
+  const turnOn = () => {
+    const support = pushSupport();
+    if (support === "ios") return setShowSteps(true);
+    if (support !== "ok") return setProblem(support);
+    return run(async () => {
+      const push = await subscribe(alerts.publicKey);
+      if (push) await save({ push });
+      else setProblem(Notification.permission === "denied" ? "blocked" : null);
+    });
+  };
 
-  const asking = !demo && (alerts.state === "off" || editing);
+  const stop = () =>
+    run(async () => {
+      if (!(await stopAlerts())) return setProblem("failed");
+      onAlerts({ ...alerts, push: false, email: null, confirmed: false, pausedUntil: null });
+      setStopped(true);
+    });
+
+  const pause = (on: boolean) =>
+    run(async () => {
+      const res = await fetch("/api/alerts", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pause: on }) });
+      if (!res.ok) return setProblem("failed");
+      onAlerts({ ...alerts, ...(await res.json()) });
+    });
+
+  const on = !demo && alertsOn(alerts);
+  const paused = on && alerts.pausedUntil ? new Date(alerts.pausedUntil) : null;
+  const pending = on && !alerts.push && !alerts.confirmed;
+  const title = paused ? a.pausedTitle : pending ? a.pendingTitle : on ? a.onTitle : stopped ? a.stoppedTitle : a.title;
+  const text = paused ? a.paused(f.shortDay(paused)) : pending ? a.pending(alerts.email ?? "") : alerts.push ? a.on : on ? a.onMail(alerts.email ?? "") : stopped ? a.stopped : a.text;
+
   return (
     <section className="alerts" aria-labelledby="alerts-title">
       <div>
-        <h2 id="alerts-title">{alerts.state === "on" ? a.onTitle : alerts.state === "pending" ? a.pendingTitle : a.title}</h2>
-        <p role="status">{alerts.state === "on" ? a.on(alerts.email ?? "") : alerts.state === "pending" ? a.pending(alerts.email ?? "") : a.text}</p>
-        {error && <p className="problem" role="alert">{a.errors[error]}</p>}
+        <h2 id="alerts-title">{title}</h2>
+        <p role="status">{text}</p>
+        {on ? (
+          <div className="alerts-buttons">
+            <button className="button" disabled={busy} onClick={stop}>{a.stop}</button>
+            {!pending && <button className="text-button" disabled={busy} onClick={() => pause(!paused)}>{paused ? a.resume : a.pause}</button>}
+          </div>
+        ) : !demo && !byMail ? (
+          <div className="alerts-buttons">
+            <button className="button" disabled={busy} onClick={turnOn}>{a.turnOn}</button>
+            {alerts.mail && <button className="text-button" onClick={() => setByMail(true)}>{a.byMail}</button>}
+          </div>
+        ) : !demo && (
+          <form onSubmit={(e) => { e.preventDefault(); run(() => save({ email })); }}>
+            <input type="email" required autoComplete="email" maxLength={254} placeholder={a.placeholder} aria-label={a.placeholder} value={email} onChange={(e) => setEmail(e.target.value)} />
+            <button className="button" disabled={busy}>{a.send}</button>
+          </form>
+        )}
+        {problem && <p className="problem" role="alert">{a.errors[problem]}</p>}
+        {showSteps && (
+          <div className="ios" role="status">
+            <h3>{a.ios.title}</h3>
+            <ol>{a.ios.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+          </div>
+        )}
+        {!on && !demo && <small>{a.privacy}</small>}
       </div>
-      {asking && (
-        <form onSubmit={turnOn}>
-          <input type="email" required autoComplete="email" maxLength={254} placeholder={a.placeholder} aria-label={a.placeholder} value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="button" disabled={busy}>{a.turnOn}</button>
-          <small>{a.privacy}</small>
-        </form>
-      )}
-      <div className="alerts-links">
-        <button className="text-button" onClick={showExample}>{a.example}</button>
-        {alerts.state !== "off" && !editing && <button className="text-button" onClick={() => setEditing(true)}>{a.change}</button>}
-        {alerts.state !== "off" && <button className="text-button" disabled={busy} onClick={turnOff}>{a.turnOff}</button>}
-      </div>
-      <dialog ref={preview} aria-label={a.example} onClick={(e) => e.target === e.currentTarget && preview.current?.close()}>
-        <button className="icon" aria-label={a.close} onClick={() => preview.current?.close()}>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-        </button>
-        {html && <iframe title={a.example} srcDoc={html} sandbox="" />}
-      </dialog>
+      <figure className="phone" aria-label={a.example}>
+        <div>
+          <img src="/push-sad.png" alt="" width="52" height="52" />
+          <p><strong>{t.says.off.title[0](Math.max(5, Math.min(days, 9)))}</strong>{a.first}</p>
+          <p className="phone-actions" aria-hidden="true"><span>{t.replies.planned}</span><span>{a.stop}</span></p>
+        </div>
+        <figcaption>{a.example}</figcaption>
+      </figure>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { alertsEnabled, findByCookie } from "@/lib/alerts/store";
+import { pushKeys } from "@/lib/alerts/push";
+import { alertsEnabled, findByCookie, mailEnabled } from "@/lib/alerts/store";
 import { getExerciseTemplates, getRoutines, getWorkouts, HevyError, type HevyWorkout } from "@/lib/hevy";
 import { isOpen } from "@/lib/open";
 import { COOKIES } from "@/lib/session";
@@ -46,8 +47,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   let saved: Saved | undefined;
   if (alertsEnabled()) {
     try {
+      const base = { push: false, publicKey: pushKeys().publicKey, mail: mailEnabled() };
       const sub = await findByCookie(jar.get(COOKIES.alerts)?.value);
-      alerts = sub ? { state: sub.confirmed ? "on" : "pending", email: sub.email } : { state: "off" };
+      alerts = sub ? { ...base, push: sub.push !== null, email: sub.email, confirmed: sub.confirmed, pausedUntil: sub.pausedUntil?.toISOString() ?? null } : base;
       if (sub) saved = { marks: sub.marks, phase: sub.phase, injured: sub.injured };
     } catch (e) {
       console.error("No se pudieron leer los avisos:", (e as Error).message);

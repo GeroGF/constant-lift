@@ -20,7 +20,7 @@ export async function db() {
         id uuid primary key default gen_random_uuid(),
         secret_hash text not null,
         username text,
-        email text not null,
+        email text,
         lang text not null,
         tz text not null,
         confirmed boolean not null default false,
@@ -35,6 +35,9 @@ export async function db() {
         checked_at timestamptz,
         created_at timestamptz not null default now()
       )`;
+    await tx`alter table alerts alter column email drop not null`;
+    await tx`alter table alerts add column if not exists push jsonb`;
+    await tx`alter table alerts add column if not exists paused_until timestamptz`;
     await tx`create table if not exists mails (email_hash text not null, at timestamptz not null default now())`;
     await tx`create index if not exists mails_at on mails (at)`;
   });

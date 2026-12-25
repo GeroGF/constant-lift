@@ -1,13 +1,11 @@
-import { getConfig } from "../hevy";
 import type { Lang } from "../i18n";
 import { hash, linkToken } from "./crypto";
 import { db } from "./db";
 import { buildMail, type MailKind } from "./mail";
+import { siteUrl } from "./site";
 
 const PER_ADDRESS = 5; // al día, para que nadie use la página para molestar
 const PER_DAY = 280; // Brevo permite 300 gratis
-
-export const siteUrl = () => new URL(getConfig()!.redirectUri).origin;
 
 export class LimitError extends Error {}
 
