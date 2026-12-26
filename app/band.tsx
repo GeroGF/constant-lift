@@ -92,7 +92,7 @@ export function BandCard({ progress, isNew, look }: { progress: Progress; isNew:
           const secret = name !== "sunrise" && BANDS.indexOf(name) > at;
           return (
             <li key={name} data-secret={secret ? "" : undefined} aria-current={name === worn ? "step" : undefined}>
-              <div className="belt"><img src={`/headbands/${name}.webp`} alt="" width="300" height="98" />{secret && <b aria-hidden="true">?</b>}</div>
+              <div className="belt"><img src={`/headbands/${name}.webp`} alt="" width="320" height="118" />{secret && <b aria-hidden="true">?</b>}</div>
               <strong>{secret ? b.secret : b.names[name]}</strong>
             </li>
           );

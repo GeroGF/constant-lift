@@ -47,6 +47,11 @@ body::before {
 /* Cada pestaña, su sala. De noche se apagan las luces. */
 [data-room] body::before { background: linear-gradient(var(--shade), var(--shade)), var(--photo) var(--from, 50%) 100% / cover no-repeat; }
 [data-room] { --shade: light-dark(rgb(18 27 58 / 0.58), rgb(12 16 42 / 0.74)); }
+/* El color de la pared de cada sala, para la barra de arriba del móvil. */
+:root:has(.gym) { --wall: #93979c; --shade: rgb(18 27 58 / 0.66); }
+[data-room="gym"] { --wall: #6f717c; }
+[data-room="trophies"] { --wall: #727582; }
+[data-room="evening"] { --wall: #7a4d72; }
 [data-room="gym"][data-sky] { --photo: url("/room-gym.webp"); --from: 62%; --bg: #2b3252; }
 [data-room="trophies"][data-sky] { --photo: url("/room-trophies.webp"); --from: 78%; --bg: #2b3252; }
 [data-room="evening"][data-sky] { --photo: url("/room-evening.webp"); --from: 24%; --bg: #2f2647; }
@@ -323,7 +328,7 @@ button:disabled { cursor: default; }
 .demo-bar input[type="range"] { appearance: none; width: 100%; height: 3.25rem; margin: 0; background: none; cursor: pointer; --track: linear-gradient(to right, var(--push) var(--fill), var(--well) var(--fill)); }
 .demo-bar input::-webkit-slider-runnable-track { height: 1.15rem; border: var(--stroke); border-radius: 1rem; background: var(--track); }
 .demo-bar input::-moz-range-track { box-sizing: border-box; height: 1.15rem; border: var(--stroke); border-radius: 1rem; background: var(--track); }
-.demo-bar input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 2.4rem; height: 2.4rem; margin-top: calc(-0.625rem - 2.5px); border: var(--stroke); border-radius: 50%; background: radial-gradient(circle, var(--outline) 16%, var(--main) 18%); }
+.demo-bar input::-webkit-slider-thumb { appearance: none; box-sizing: border-box; width: 2.4rem; height: 2.4rem; margin-top: calc(-0.625rem - 2.5px); border: var(--stroke); border-radius: 50%; background: radial-gradient(circle, var(--outline) 16%, var(--main) 18%); box-shadow: none; }
 .demo-bar input::-moz-range-thumb { box-sizing: border-box; width: 2.4rem; height: 2.4rem; border: var(--stroke); border-radius: 50%; background: radial-gradient(circle, var(--outline) 16%, var(--main) 18%); }
 /* La pesa rusa: el control de verdad va debajo, transparente, y ella lo sigue. */
 .sim { --bell: 5.2rem; }
@@ -334,7 +339,8 @@ button:disabled { cursor: default; }
 .bell-slider input:focus-visible { outline: 0; }
 .bell-slider input::-webkit-slider-runnable-track { height: 7.4rem; background: none; }
 .bell-slider input::-moz-range-track { height: 100%; background: none; }
-.bell-slider input::-webkit-slider-thumb { appearance: none; width: var(--bell); height: 100%; background: none; }
+/* Safari le pone al tirador una sombra propia, que dibujaba un recuadro alrededor de la pesa. */
+.bell-slider input::-webkit-slider-thumb { appearance: none; width: var(--bell); height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .bell-slider input::-moz-range-thumb { width: var(--bell); height: 100%; border: 0; border-radius: 0; background: none; }
 .bell { position: absolute; left: calc(var(--at) * (100% - var(--bell))); bottom: 0.9rem; width: var(--bell); aspect-ratio: 208 / 260; transform-origin: 50% 100%; pointer-events: none; }
 .bell img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -573,7 +579,8 @@ textarea.paper-text:focus-visible { outline: none; }
 .bands li:not([aria-current]) strong { color: var(--soft); }
 .belt { position: relative; width: min(100%, 7.5rem); }
 .bands li[aria-current] .belt { width: min(100%, 13rem); }
-.belt img { display: block; width: 100%; height: auto; }
+/* El dibujo lleva margen transparente: sin él, el iPhone cortaba el borde blanco. */
+.belt img { display: block; width: calc(100% * 320 / 300); height: auto; margin: -3.4%; }
 /* Un borde blanco, como una pegatina: si no, la negra no se vería en la sala. */
 .belt img { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
 .bands li[data-secret] img { filter: brightness(0) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff); }
@@ -639,13 +646,13 @@ textarea.paper-text:focus-visible { outline: none; }
 .talk img { display: block; width: min(78%, 25rem); height: auto; margin-top: 1.9rem; }
 
 /* El mote del gato */
-.nick-tag { --cut: 0.95rem; --hole: 1.35rem; position: relative; isolation: isolate; width: max-content; max-width: 19rem; min-height: 2.75rem; margin-top: 0.9rem; padding: 0.6rem 1.2rem 0.65rem 2.6rem; border: 0; font: 400 1.3rem/1.2 var(--display); text-align: center; text-wrap: balance; rotate: -3deg; transition: transform 0.15s; }
+.nick-tag { will-change: transform; --cut: 0.95rem; --hole: 1.35rem; position: relative; isolation: isolate; width: max-content; max-width: 19rem; min-height: 2.75rem; margin-top: 0.9rem; padding: 0.6rem 1.2rem 0.65rem 2.6rem; border: 0; font: 400 1.3rem/1.2 var(--display); text-align: center; text-wrap: balance; rotate: -3deg; transition: transform 0.15s; }
 .nick-tag:hover { transform: scale(1.03); }
 /* Una etiqueta de cartón: esquinas cortadas y agujero. Detrás, la misma forma en negro hace de borde. */
 .nick-tag[data-rarity] { background: none; box-shadow: none; }
 .nick-tag:is([data-rarity="epic"], [data-rarity="legendary"]) { filter: drop-shadow(0 0 0.5rem var(--glow)); }
-.nick-tag::before, .nick-tag[data-rarity]::after { content: ""; position: absolute; inset: 0; z-index: -2; background: #0b0d18; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); }
-.nick-tag[data-rarity]::after { --cut: 0.84rem; --shine: linear-gradient(transparent, transparent); inset: 3px; z-index: -1; border-radius: 0; background: radial-gradient(circle at calc(var(--hole) - 3px) 50%, #fff 0 0.27rem, #0b0d18 0.3rem 0.44rem, transparent 0.47rem), var(--shine) 130% 0 / 260% 100% no-repeat, var(--plate); }
+.nick-tag::before, .nick-tag[data-rarity]::after { content: ""; position: absolute; inset: 0; z-index: -2; background: #0b0d18; clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut)); -webkit-mask: radial-gradient(circle at var(--hole) 50%, transparent 0.26rem, #000 0.3rem); mask: radial-gradient(circle at var(--hole) 50%, transparent 0.26rem, #000 0.3rem); }
+.nick-tag[data-rarity]::after { --cut: 0.84rem; --shine: linear-gradient(transparent, transparent); inset: 3px; z-index: -1; border-radius: 0; -webkit-mask-image: radial-gradient(circle at calc(var(--hole) - 3px) 50%, transparent 0.26rem, #000 0.3rem); mask-image: radial-gradient(circle at calc(var(--hole) - 3px) 50%, transparent 0.26rem, #000 0.3rem); background: radial-gradient(circle at calc(var(--hole) - 3px) 50%, #0b0d18 0.44rem, transparent 0.47rem), var(--shine) 130% 0 / 260% 100% no-repeat, var(--plate); }
 .nick-tag:is([data-rarity="epic"], [data-rarity="legendary"])::after { --shine: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 0.85) 50%, transparent 60%); }
 /* La rareza: gris, verde, azul, morado y dorado. A partir de épico, brilla. */
 [data-rarity="common"] { --plate: linear-gradient(105deg, #b4bccb, #e6eaf2 45%, #a9b2c3); }
@@ -756,9 +763,9 @@ textarea.paper-text:focus-visible { outline: none; }
   .card { border-radius: 1.5rem; }
   .pad { padding: 1.1rem; }
   .scene { grid-template-columns: minmax(0, 1fr) 10rem; gap: 0.5rem 0.75rem; margin-top: 0.9rem; }
-  .scene .cat { display: contents; }
-  .scene .mascot { margin-top: 0.75rem; grid-area: 1 / 2 / 3 / auto; align-self: end; }
-  .nick-tag { --cut: 0.8rem; --hole: 0.95rem; grid-area: 3 / 2; justify-self: end; width: 11rem; min-height: 0; margin: 0.35rem 0.15rem 0 -2rem; padding: 0.5rem 0.55rem 0.55rem 1.7rem; font-size: 0.90625rem; }
+  .scene { grid-template-rows: 1fr auto auto 1fr; row-gap: 0; }
+  .scene .cat { grid-area: 1 / 2 / 5 / auto; padding-top: 0.75rem; }
+  .nick-tag { --cut: 0.8rem; --hole: 0.95rem; justify-self: end; width: 10.4rem; max-width: none; min-height: 0; margin: 0.6rem 0.35rem 0 -1rem; padding: 0.5rem 0.55rem 0.55rem 1.7rem; font-size: 0.90625rem; }
   .case-plate { font-size: 1.05rem; padding: 0.3rem 0.9rem; }
   .lost { flex-direction: column-reverse; gap: 1.6rem; }
   .lost > img { width: 12rem; scale: 1; }
@@ -771,8 +778,8 @@ textarea.paper-text:focus-visible { outline: none; }
   .says h1 { font-size: 1.75rem; }
   /* Los botones van debajo, a todo el ancho, para que el gato se vea sin bajar. */
   .scene > .says { display: contents; }
-  .scene .says h1 { grid-area: 1 / 1; align-self: end; padding-top: 0.6rem; }
-  .scene .says > p { grid-area: 2 / 1; align-self: start; margin-top: 0.3rem; font-size: 1rem; line-height: 1.4; }
+  .scene .says h1 { grid-area: 2 / 1; }
+  .scene .says > p { grid-area: 3 / 1; margin-top: 0.3rem; font-size: 1rem; line-height: 1.4; }
   .envelope { grid-area: 7 / 1 / auto / -1; width: min(15rem, 100%); margin: 0.7rem auto 0; }
   .letters ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem 0.8rem; }
   .letters time { font-size: 0.875rem; }
@@ -792,7 +799,7 @@ textarea.paper-text:focus-visible { outline: none; }
   .tag::before { height: 0.45rem; }
   .tag em { top: -0.9rem; right: 0; font-size: 0.75rem; }
   .shelves > [data-trophy="gold"] em { right: calc(50% - 5rem); }
-  .says > .replies { grid-area: 5 / 1 / auto / -1; margin: 0; }
+  .says > .replies { grid-area: 5 / 1 / auto / -1; margin: 0.9rem 0 0; }
   .excuses { width: 100%; grid-area: 6 / 1 / auto / -1; margin-top: 0.55rem; }
   /* En el móvil las pestañas van abajo, como en una app. */
   [data-room] .tabs { --ink: var(--card-ink); --soft: var(--card-soft); --main: var(--card-main); --on-main: var(--card-on-main); --well: var(--card-well); }

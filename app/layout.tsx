@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { LANG_COOKIE, MESSAGES, pickLang } from "@/lib/i18n";
 import { LangProvider } from "./lang";
+import { StatusBar } from "./status-bar";
 import "@fontsource-variable/rubik";
 import "@fontsource/lilita-one";
 import "@fontsource/caveat/600.css";
@@ -31,7 +32,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
       </head>
-      <body><LangProvider initial={lang}>{children}</LangProvider></body>
+      <body><LangProvider initial={lang}>{children}</LangProvider><StatusBar /></body>
     </html>
   );
 }
