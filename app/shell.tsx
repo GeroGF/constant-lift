@@ -79,6 +79,7 @@ export function Landing({ error }: { error?: ErrorCode }) {
         <section className="landing">
           <div className="says">
             <h1 lang="en">Don't drop it.</h1>
+            <p className="what">{t.landing.what}</p>
             <a className="button" href="/api/auth/hevy/login">{t.landing.connect}</a>
             <a className="try" href="/demo">{t.demo.open}</a>
           </div>

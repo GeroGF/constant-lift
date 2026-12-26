@@ -24,7 +24,8 @@ type Facts = {
   capped: boolean;
   history: Week[];
   marks: Marks;
-  note: Note | null;
+  /** Todas las cartas escritas, leídas o no. */
+  letters: Note[];
   today: string;
 };
 
@@ -42,7 +43,7 @@ function runs(history: Week[], n: number, ok: (w: Week) => boolean) {
   return days;
 }
 
-export function findTrophies({ workouts, capped, history, marks, note, today }: Facts): Earned {
+export function findTrophies({ workouts, capped, history, marks, letters, today }: Facts): Earned {
   const days = workouts.map((w) => dayKey(new Date(w.start)));
   const trained = [...new Set(days)];
   const on = (part: Part) => days.filter((_, i) => workouts[i].parts?.includes(part));
@@ -104,7 +105,7 @@ export function findTrophies({ workouts, capped, history, marks, note, today }: 
     explorer,
     // El primer día de cada viaje que ya ha empezado.
     rest: Object.keys(marks).filter((d) => marks[d] === "holiday" && marks[shiftDay(d, -1)] !== "holiday" && d <= today).sort(),
-    note: note ? [note.date] : [],
+    note: letters.map((n) => n.date).sort(),
   };
   const unsure = new Set<Trophy>(capped ? ["first", "ten", "fifty", "hundred", "many", "year", "explorer", "push", "pull"] : []);
   return Object.fromEntries(

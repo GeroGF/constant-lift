@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { LANG_COOKIE, MESSAGES, pickLang } from "@/lib/i18n";
 import { LangProvider } from "./lang";
 import "@fontsource-variable/rubik";
 import "@fontsource/lilita-one";
+import "@fontsource/caveat/600.css";
 import "./globals.css";
 
-const currentLang = async () => pickLang((await cookies()).get(LANG_COOKIE)?.value, (await headers()).get("accept-language"));
+const currentLang = async () => pickLang((await cookies()).get(LANG_COOKIE)?.value);
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = MESSAGES[await currentLang()];

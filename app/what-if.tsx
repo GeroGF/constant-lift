@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import type { Unit } from "@/lib/comeback";
+import { useState, type ReactNode } from "react";
+import { suggestedCut, type Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
-import { MAX_DAYS, musclesPastRest, RISK_HIGH, RISK_START, stageAt } from "@/lib/what-if";
+import { MAX_DAYS, musclesPastRest, RISK_HIGH, stageAt } from "@/lib/what-if";
 import { useLang } from "./lang";
+import { More } from "./more";
 import { Session } from "./session";
+
+const STOPS = [6, 12, 24];
 
 type Props = {
   now: number;
@@ -19,14 +22,18 @@ type Props = {
   injured: boolean;
   onInjured: (injured: boolean) => void;
   onDay: (day: number) => void;
+  /** El gato, que reacciona al día que se está mirando. */
+  cat: ReactNode;
   demo?: boolean;
 };
 
-export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit, onUnit, injured, onInjured, onDay, demo }: Props) {
+export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit, onUnit, injured, onInjured, onDay, cat, demo }: Props) {
   const { t, f } = useLang();
   const w = t.whatIf;
   const start = Math.min(daysOff, MAX_DAYS);
-  const [day, setDay] = useState(Math.min(Math.max(limit, start), MAX_DAYS));
+  // La barra llega a 24 días. Quien ya lleva más tiempo fuera la ve en semanas.
+  const end = start < STOPS.at(-1)! ? STOPS.at(-1)! : MAX_DAYS;
+  const [day, setDay] = useState(Math.min(Math.max(limit, start), end));
 
   function pick(next: number) {
     setDay(next);
@@ -36,32 +43,44 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit,
   const stage = stageAt(day, limit);
   const past = musclesPastRest(muscles, day - daysOff);
   const date = f.shortDay(new Date(now + (day - daysOff) * 86_400_000));
+  // Las mismas paradas que la demo. La primera es dónde estás; la que quedaría pegada a ella no sale.
+  const span = end - start;
   const marks = [
-    { day: limit, label: w.marks[0] },
-    { day: RISK_START, label: w.marks[1] },
-    { day: RISK_HIGH, label: w.marks[2] },
-  ].filter((m) => m.day >= start && m.day <= MAX_DAYS);
+    { day: start, label: start < limit ? t.demo.inRhythm : t.trip.length(start) },
+    ...(end === STOPS.at(-1)
+      ? STOPS.map((d) => ({ day: d as number, label: t.trip.length(d) }))
+      : [{ day: RISK_HIGH, label: w.marks[0] }, { day: MAX_DAYS, label: w.marks[1] }]
+    ).filter((m) => (m.day - start) / span > 0.2),
+  ];
 
   return (
     <section className="what-if" aria-labelledby="what-if-title">
-      <div className="card pad">
-      <h2 id="what-if-title">{daysOff >= limit ? w.now : w.ifStopped}</h2>
-      <label htmlFor="days-off">
-        <strong>{w.off(day)}</strong> <span className="muted">{date}</span>
-      </label>
-      <input
-        id="days-off"
-        type="range"
-        min={start}
-        max={MAX_DAYS}
-        value={day}
-        style={{ "--fill": `${((day - start) / Math.max(1, MAX_DAYS - start)) * 100}%` } as React.CSSProperties}
-        onChange={(e) => pick(Number(e.target.value))}
-        aria-valuetext={`${w.off(day)}, ${date}. ${w.stages[stage].title}`}
-      />
-      <div className="jumps">
+      <div className="sim">
+      <div className="what-if-top">
+        <div>
+          <h2 id="what-if-title">{daysOff >= limit ? w.now : w.ifStopped}</h2>
+          <label htmlFor="days-off">
+            {/* El texto más largo reserva su sitio, para que la barra no baje al arrastrar. */}
+            <strong><span>{w.off(day)}</span><span aria-hidden="true">{w.off(end)}</span></strong> <span className="muted">{date}</span>
+          </label>
+        </div>
+        {cat}
+      </div>
+      <div className="bell-slider" style={{ "--at": (day - start) / Math.max(1, span) } as React.CSSProperties}>
+        <input
+          id="days-off"
+          type="range"
+          min={start}
+          max={end}
+          value={day}
+          onChange={(e) => pick(Number(e.target.value))}
+          aria-valuetext={`${w.off(day)}, ${date}. ${w.stages[stage].title}`}
+        />
+        <Kettlebell day={day} cut={day < limit ? 0 : suggestedCut(day)} />
+      </div>
+      <div className="stops">
         {marks.map((m) => (
-          <button key={m.label} className="jump" aria-pressed={day === m.day} onClick={() => pick(m.day)}>
+          <button key={m.day} style={{ "--at": (m.day - start) / Math.max(1, span) } as React.CSSProperties} aria-pressed={day === m.day} onClick={() => pick(m.day)}>
             {m.label}
           </button>
         ))}
@@ -77,14 +96,33 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit,
       )}
       {day < limit && <p><span className="muted">{w.normal} </span>{w.upTo(limit - 1)}</p>}
 
-      <p className="muted small">
-        {w.research[0]}<a href="https://pubmed.ncbi.nlm.nih.gov/23529287/">{w.research[1]}</a>{w.research[2]}
-        <a href="https://pubmed.ncbi.nlm.nih.gov/33629972/">{w.research[3]}</a>{w.research[4]}
-      </p>
+      <More label={t.more.source}>
+        <p className="muted small">
+          {w.research[0]}<a href="https://pubmed.ncbi.nlm.nih.gov/23529287/">{w.research[1]}</a>{w.research[2]}
+          <a href="https://pubmed.ncbi.nlm.nih.gov/33629972/">{w.research[3]}</a>{w.research[4]}
+        </p>
+      </More>
 
       </div>
 
-      {day >= limit && workouts.length > 0 && <Session day={day} workouts={workouts} assisted={assisted} unit={unit} onUnit={onUnit} hurt={injured} onHurt={onInjured} demo={demo} />}
+      {/* La columna está siempre: si apareciera a medias, la barra cambiaría de ancho mientras se arrastra. */}
+      {day < limit ? (
+        <div className="card pad not-yet">
+          <h2>{t.session.title}</h2>
+          <p>{t.session.notYet}</p>
+        </div>
+      ) : workouts.length > 0 && <Session day={day} workouts={workouts} assisted={assisted} unit={unit} onUnit={onUnit} hurt={injured} onHurt={onInjured} demo={demo} />}
     </section>
+  );
+}
+
+/** El tirador: una pesa rusa que encoge y cambia de color con los días. El número es el peso con el que la app propone volver. */
+function Kettlebell({ day, cut }: { day: number; cut: number }) {
+  return (
+    <div className="bell" style={{ scale: day <= 24 ? 1 - (0.34 * day) / 24 : 0.66 - (0.1 * (day - 24)) / 60 }} aria-hidden="true">
+      {/* Todas cargadas a la vez, para que el cambio de color sea instantáneo. */}
+      {[0, 5, 15, 20].map((c) => <img key={c} src={`/bell-${c}.webp`} alt="" width="208" height="260" data-shown={c === cut ? "" : undefined} />)}
+      <strong key={cut}>{100 - cut}%</strong>
+    </div>
   );
 }

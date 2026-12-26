@@ -5,7 +5,7 @@ import { breakNow, dayIn, isTimeZone, markPlanned, nextStep, type State } from "
 import { buildMail } from "./alerts/mail";
 import { buildPush, readTarget } from "./alerts/push";
 import { setTrip } from "./marks";
-import { LANGUAGES, type Lang } from "./i18n";
+import { LANGUAGES, MESSAGES, type Lang } from "./i18n";
 
 process.env.HEVY_CLIENT_SECRET = "secreto-de-prueba";
 const DAY = 86_400_000;
@@ -105,13 +105,12 @@ test("solo se envían avisos a los servicios de los navegadores", () => {
   assert.equal(readTarget({ endpoint: good[0] }), null);
 });
 
-test("el primer aviso devuelve el mensaje de la persona, con su fecha", () => {
+test("el primer aviso dice que hay una carta, sin enseñarla", () => {
   const note = { text: "No lo dejes", date: "2026-12-02", weeks: 14 };
-  const push = buildPush({ kind: "break", level: 1, days: 6 }, "es", "tok", note);
-  assert.equal(push.body, "Tú, el 2 de diciembre, con 14 semanas seguidas: No lo dejes");
-  assert.doesNotMatch(buildPush({ kind: "break", level: 2, days: 12 }, "es", "tok", note).body, /No lo dejes/);
   for (const lang of Object.keys(LANGUAGES) as Lang[]) {
-    const long = buildPush({ kind: "break", level: 1, days: 6 }, lang, "tok", { ...note, text: "ñ".repeat(140) });
-    assert.ok(Buffer.byteLength(JSON.stringify(long)) < 3500, lang);
+    const push = buildPush({ kind: "break", level: 1, days: 6 }, lang, "tok", note);
+    assert.equal(push.body, MESSAGES[lang].note.push);
+    assert.doesNotMatch(JSON.stringify(push), /No lo dejes/);
   }
+  assert.equal(buildPush({ kind: "break", level: 1, days: 6 }, "es", "tok").body, MESSAGES.es.alerts.first);
 });

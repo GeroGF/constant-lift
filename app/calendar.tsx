@@ -8,6 +8,7 @@ import type { HevySet, HevyWorkout } from "@/lib/hevy";
 import type { Kind } from "@/lib/muscles";
 import { daysFrom, emptyRun, MAX_TRIP, REASONS, setMarks, setTrip, shiftDay, tripAt, weekTarget, type Marks, type Reason, type Trip } from "@/lib/marks";
 import { useLang } from "./lang";
+import { More } from "./more";
 import { TripCard, TripPlanner } from "./trip";
 import { UnitToggle } from "./unit";
 
@@ -31,13 +32,11 @@ type Props = {
   onDraft: (draft: Draft | null) => void;
   /** Entrenos que se pedían en una semana concreta. */
   targetOf: (monday: string, sunday: string) => number;
-  /** Lo que va debajo del entreno elegido. */
-  below: ReactNode;
-  /** Lo que llena el hueco de debajo del calendario en pantallas anchas. */
-  under: ReactNode;
+  /** Otra hoja clavada debajo de las demás. */
+  children: ReactNode;
 };
 
-export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, below, under }: Props) {
+export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, children }: Props) {
   const { t, f } = useLang();
   const c = t.calendar;
   const today = new Date(now);
@@ -94,7 +93,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
   const inMonth = [...byDay].filter(([k]) => k.startsWith(month)).reduce((n, [, list]) => n + list.length, 0);
 
   return (
-    <div className="calendar-layout" data-planning={draft ? "" : undefined}>
+    <div className="calendar-layout board" data-planning={draft ? "" : undefined}>
       <div className="calendar-side">
       <section className="card calendar" aria-label={c.label}>
         <div className="month-bar">
@@ -169,9 +168,8 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
           {missed.size > 0 && <li><i data-missed="" />{c.longer}</li>}
           {Object.values(marks).includes("holiday") && <li><i data-holiday="" />{t.reasons.holiday}</li>}
         </ul>
-        {draft ? <p className="hint">{c.tapLast}</p> : usual !== null && <p className="hint">{c.plates} {usual === 0 ? c.noGoal : t.says.aiming(usual)}</p>}
+        {draft && <p className="hint">{c.tapLast}</p>}
       </section>
-      {under}
       </div>
 
       <div className="side">
@@ -208,8 +206,8 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
         onUnit={onUnit}
         onHoliday={(days) => onDraft({ trip: { from: selected, days }, previous: null })}
       />}
-      {!draft && below}
       </div>
+      {children}
     </div>
   );
 }
@@ -281,7 +279,7 @@ function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; un
   const total = unit === "lb" ? volume / 0.45359237 : volume;
 
   return (
-    <article className="card workout" data-kind={kind}>
+    <article className="workout" data-kind={kind}>
       <header>
         <h3>{workout.title}{kind && <i className="plate" aria-hidden="true" />}</h3>
         <dl>
@@ -291,20 +289,22 @@ function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; un
           {total > 0 && <div><dt>{t.day.volume}</dt><dd>{f.whole(total)} {unit}</dd></div>}
         </dl>
       </header>
-      <ul>
-        {workout.exercises.map((e, i) => (
-          <li key={i}>
-            <strong>{e.title}</strong>
-            <ol>
-              {e.sets.map((s, j) => (
-                <li key={j} data-warmup={s.type === "warmup" ? "" : undefined}>
-                  {describe(s, unit, t, f)}{s.type === "warmup" && <span> {t.day.warmup}</span>}
-                </li>
-              ))}
-            </ol>
-          </li>
-        ))}
-      </ul>
+      <More label={t.more.exercises(workout.exercises.length)}>
+        <ul>
+          {workout.exercises.map((e, i) => (
+            <li key={i}>
+              <strong>{e.title}</strong>
+              <ol>
+                {e.sets.map((s, j) => (
+                  <li key={j} data-warmup={s.type === "warmup" ? "" : undefined}>
+                    {describe(s, unit, t, f)}{s.type === "warmup" && <span> {t.day.warmup}</span>}
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ))}
+        </ul>
+      </More>
     </article>
   );
 }

@@ -1,6 +1,6 @@
 import { createECDH, hkdfSync } from "node:crypto";
 import webpush from "web-push";
-import { formatFor, MESSAGES, type Lang } from "../i18n";
+import { MESSAGES, type Lang } from "../i18n";
 import type { Note } from "../note";
 import { linkToken } from "./crypto";
 import { siteUrl } from "./site";
@@ -42,19 +42,17 @@ export function readTarget(value: unknown): PushTarget | null {
   return { endpoint: v.endpoint, keys: { p256dh: v.keys.p256dh, auth: v.keys.auth } };
 }
 
-/** Lo que recibe `public/sw.js`. Los textos van aquí para que salgan en su idioma. */
+/** Lo que recibe `public/sw.js`. Los textos van aquí para que salgan en su idioma. La carta no se cuenta: se abre en la página. */
 export function buildPush(what: PushKind, lang: Lang, token: string, note?: Note | null) {
   const t = MESSAGES[lang];
   const stop = { action: "stop", title: t.alerts.stop };
   const base = { lang, token, stopped: { title: t.alerts.stoppedTitle, body: t.alerts.stopped }, planned: { title: t.link.planned.done, body: t.link.planned.after } };
   if (what.kind === "welcome") return { ...base, title: t.alerts.welcomeTitle, body: t.alerts.welcome, icon: "/push-happy.png", url: "/", actions: [stop] };
   if (what.kind === "lost") return { ...base, title: t.mail.lost.title, body: t.mail.lost.text, icon: "/push-sad.png", url: "/", actions: [stop] };
-  // El primer aviso lo escribió la propia persona, si dejó un mensaje.
-  const own = note && `${t.note.from(formatFor(lang).shortDay(new Date(`${note.date}T12:00Z`)), note.weeks)} ${note.text}`;
   return {
     ...base,
     title: t.says.off.title[what.level - 1](what.days),
-    body: what.level === 1 ? own || t.alerts.first : t.says.off.long,
+    body: what.level === 1 ? note ? t.note.push : t.alerts.first : t.says.off.long,
     icon: what.level === 1 ? "/push-sad.png" : "/push-very-sad.png",
     url: "/?open=push",
     actions: [{ action: "planned", title: t.replies.planned }, stop],

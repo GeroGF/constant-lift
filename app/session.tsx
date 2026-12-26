@@ -5,6 +5,7 @@ import { CUTS, planComeback, suggestedCut, type PlannedExercise, type Unit } fro
 import type { HevyWorkout } from "@/lib/hevy";
 import type { Messages } from "@/lib/i18n";
 import { useLang } from "./lang";
+import { More } from "./more";
 import { UnitToggle } from "./unit";
 
 const amount = (e: PlannedExercise, t: Messages) => {
@@ -63,14 +64,12 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
         <h2>{s.title}</h2>
         <UnitToggle unit={unit} onUnit={onUnit} />
       </div>
-      <label className="check">
-        <input type="checkbox" checked={hurt} onChange={(e) => onHurt(e.target.checked)} />
-        {s.hurt}
-      </label>
-      {hurt ? (
-        <p>{s.noSession}</p>
-      ) : (
-        <>
+      <More label={t.more.adjust} open={hurt || undefined}>
+        <label className="check">
+          <input type="checkbox" checked={hurt} onChange={(e) => onHurt(e.target.checked)} />
+          {s.hurt}
+        </label>
+        {!hurt && (
           <div className="options">
             <label>
               {s.session}
@@ -89,6 +88,13 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
               </select>
             </label>
           </div>
+        )}
+        <p className="muted small">{s.explain}</p>
+      </More>
+      {hurt ? (
+        <p>{s.noSession}</p>
+      ) : (
+        <>
           <ul className="plan">
             {plan.map((e, i) => (
               <li key={i}>
@@ -108,7 +114,7 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
               ? demo ? t.demo.saved : s.savedAs(s.routineTitle(workout.title))
               : status.kind === "error"
                 ? (errors[status.error ?? ""] ?? s.failed)
-                : s.explain}
+                : null}
           </p>
         </>
       )}

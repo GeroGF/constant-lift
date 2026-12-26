@@ -19,19 +19,9 @@ const LOCALES: Record<Lang, string> = { en: "en-GB", es: "es-ES", fr: "fr-FR", d
 export const LANG_COOKIE = "lang";
 export const isLang = (value: unknown): value is Lang => typeof value === "string" && Object.hasOwn(MESSAGES, value);
 
-/** El idioma elegido a mano o, si no hay, el primero del navegador que tengamos. */
-export function pickLang(chosen: string | undefined, accept: string | null): Lang {
-  if (isLang(chosen)) return chosen;
-  const wanted = (accept ?? "")
-    .split(",")
-    .map((part) => {
-      const [tag, ...params] = part.trim().split(";");
-      const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="));
-      return { lang: tag.toLowerCase().split("-")[0], q: q ? Number(q.slice(2)) : 1 };
-    })
-    .filter((w) => w.q > 0)
-    .sort((a, b) => b.q - a.q);
-  return wanted.map((w) => w.lang).find(isLang) ?? "en";
+/** Inglés, salvo que la persona haya elegido otro idioma. */
+export function pickLang(chosen: string | undefined): Lang {
+  return isLang(chosen) ? chosen : "en";
 }
 
 const capital = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);

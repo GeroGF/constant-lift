@@ -3,23 +3,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
 
-export type Tab = "Calendar" | "Phase" | "Trophies" | "What if";
-type Step = { id: "hello" | "mood" | "nick" | "reasons" | "calendar" | "streak" | "note" | "band" | "phase" | "trophies" | "whatIf" | "alerts" | "end"; tab?: Tab; at?: string };
+export type Tab = "Home" | "Calendar" | "Trophies" | "What if";
+type Step = { id: "hello" | "note" | "alerts" | "calendar" | "band" | "trophies" | "whatIf"; tab: Tab; at: string };
 
 const STEPS: Step[] = [
-  { id: "hello" },
-  { id: "mood", at: ".scene" },
-  { id: "nick", at: ".nick-tag" },
-  { id: "reasons", at: ".scene .replies" },
+  { id: "hello", tab: "Home", at: ".scene" },
+  { id: "note", tab: "Home", at: ".note-card, .envelope" },
+  { id: "alerts", tab: "Home", at: ".alerts" },
   { id: "calendar", tab: "Calendar", at: ".calendar" },
-  { id: "streak", tab: "Calendar", at: ".streak" },
-  { id: "note", tab: "Calendar", at: ".note-card" },
-  { id: "band", tab: "Calendar", at: ".band-card" },
-  { id: "phase", tab: "Phase", at: ".tabs ~ *" },
+  { id: "band", tab: "Trophies", at: ".band-card" },
   { id: "trophies", tab: "Trophies", at: ".trophies" },
-  { id: "whatIf", tab: "What if", at: ".tabs ~ *" },
-  { id: "alerts", tab: "Calendar", at: ".alerts" },
-  { id: "end" },
+  { id: "whatIf", tab: "What if", at: ".what-if" },
 ];
 
 /** El botón de la cabecera avisa a la página con esto. */
@@ -35,7 +29,11 @@ export function tourSeen() {
 }
 
 /** Rupert enseña la página paso a paso, iluminando la parte de la que habla. */
-export function Tour({ skip, onTab, onClose }: { skip: Step["id"][]; onTab: (tab: Tab) => void; onClose: () => void }) {
+export function Tour({ skip, letter, onTab, onClose }: {
+  skip: Step["id"][];
+  /** Si toca escribir la carta, si hay una esperando o si está guardada y no se ve. */
+  letter: "write" | "waiting" | "sealed";
+  onTab: (tab: Tab) => void; onClose: () => void }) {
   const { t } = useLang();
   const s = t.tour;
   const [steps] = useState(() => STEPS.filter((x) => !skip.includes(x.id)));
@@ -47,6 +45,7 @@ export function Tour({ skip, onTab, onClose }: { skip: Step["id"][]; onTab: (tab
   const next = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    onTab("Home");
     const d = dialog.current!;
     if (!d.open) d.showModal();
     try {
@@ -55,8 +54,7 @@ export function Tour({ skip, onTab, onClose }: { skip: Step["id"][]; onTab: (tab
   }, []);
 
   function go(to: number) {
-    const tab = steps[to].tab;
-    if (tab) onTab(tab);
+    onTab(steps[to].tab);
     setIndex(to);
     next.current?.focus({ preventScroll: true });
   }
@@ -65,7 +63,7 @@ export function Tour({ skip, onTab, onClose }: { skip: Step["id"][]; onTab: (tab
     let frame = 0;
     let scrolled = false;
     const place = () => {
-      const target = step.at ? document.querySelector(step.at) : null;
+      const target = document.querySelector(step.at);
       const g = guide.current!;
       if (!target) {
         hole.current!.dataset.off = "";
@@ -75,12 +73,12 @@ export function Tour({ skip, onTab, onClose }: { skip: Step["id"][]; onTab: (tab
       } else {
         if (!scrolled) {
           scrolled = true;
-          scrollBy({ top: target.getBoundingClientRect().top - (step.id === "mood" ? 60 : 24), behavior: "instant" });
+          scrollBy({ top: target.getBoundingClientRect().top - (step.id === "hello" ? 60 : 24), behavior: "instant" });
         }
         const r = target.getBoundingClientRect();
         const pad = 8;
         // El gato de la cabecera asoma por encima de su bloque.
-        const top = Math.max(r.top - (step.id === "mood" ? 44 : pad), 6);
+        const top = Math.max(r.top - (step.id === "hello" ? 44 : pad), 6);
         const bottom = Math.min(r.bottom + pad, innerHeight - 6);
         delete hole.current!.dataset.off;
         Object.assign(hole.current!.style, { left: `${Math.max(r.left - pad, 4)}px`, top: `${top}px`, width: `${Math.min(r.width + pad * 2, innerWidth - 8)}px`, height: `${Math.max(bottom - top, 0)}px` });
@@ -97,7 +95,7 @@ export function Tour({ skip, onTab, onClose }: { skip: Step["id"][]; onTab: (tab
     return () => cancelAnimationFrame(frame);
   }, [step]);
 
-  const [title, text] = s.steps[step.id];
+  const [title, text] = step.id === "note" && letter !== "write" ? s[letter] : s.steps[step.id];
   const last = index === steps.length - 1;
   return (
     <dialog ref={dialog} className="tour" aria-labelledby="tour-title" aria-describedby="tour-text" onClose={onClose}>

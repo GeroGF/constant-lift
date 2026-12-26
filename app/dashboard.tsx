@@ -16,13 +16,17 @@ import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
 import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
 import { NicknameStage, useNickname } from "./nickname";
-import { NoteBack, NoteCard } from "./note";
+import { Beak } from "./beak";
+import { More } from "./more";
+import { Envelope, LetterBox, LetterStage } from "./letter";
+import { NoteCard } from "./note";
 import type { Card } from "./share";
+import { poseFor } from "@/lib/pose";
 import { findNickname, nicknameId, rarityOf } from "@/lib/nickname";
-import { Tour, TOUR_EVENT, tourSeen } from "./tour";
-import { RecentTrophies, Trophies, TrophyStage } from "./trophies";
+import { Tour, TOUR_EVENT, tourSeen, type Tab } from "./tour";
+import { Trophies, TrophyStage } from "./trophies";
 import { findTrophies, keep, parseEarned, toCelebrate, type Earned } from "@/lib/trophies";
-import { parseNote, type Note } from "@/lib/note";
+import { LETTERS_MAX, parseLetters, parseNote, wantsAnother, type Note } from "@/lib/note";
 import { PhasePicker } from "./phase";
 import { Mascot, type Mood } from "./mascot";
 import { BandCard, StreakCard } from "./band";
@@ -43,8 +47,8 @@ type Props = View & {
 export type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null };
 
 const TABS = [
+  { name: "Home", icon: "M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10M10 19.5V14h4v5.5" },
   { name: "Calendar", icon: "M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" },
-  { name: "Phase", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { name: "Trophies", icon: "M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8" },
   { name: "What if", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7.5V12l3 2" },
 ] as const;
@@ -54,6 +58,9 @@ const muscleName = (t: Messages, name: string) => (t.muscles as Record<string, s
 const SAD: Mood[] = ["sad", "very-sad", "broken"];
 
 const SKIES: Record<Mood | "back", string> = { happy: "day", back: "dawn", sad: "dusk", "very-sad": "rain", broken: "rain", injured: "calm", away: "beach" };
+
+// Cada pestaña tiene su sala. La de inicio se queda con el cielo.
+const ROOMS: Partial<Record<Tab, string>> = { Calendar: "gym", Trophies: "trophies", "What if": "evening" };
 
 const never = () => () => {};
 function readUnit(): Unit {
@@ -91,7 +98,7 @@ export function Dashboard(p: Props) {
   const ready = useSyncExternalStore(never, () => true, () => false);
   const savedUnit = useSyncExternalStore(never, readUnit, () => "kg" as Unit);
   const [chosenUnit, setChosenUnit] = useState<Unit | null>(null);
-  const [tab, setTab] = useState<(typeof TABS)[number]["name"]>(p.open === "session" || p.open === "push" ? "What if" : p.open === "phase" ? "Phase" : "Calendar");
+  const [tab, setTab] = useState<Tab>(p.open === "session" ? "What if" : p.open === "phase" ? "Calendar" : "Home");
   const unit = chosenUnit ?? savedUnit;
   const savedInjured = useSyncExternalStore(never, () => !p.demo && readInjured(), () => false);
   const [chosenInjured, setChosenInjured] = useState<boolean | null>(p.saved?.injured ?? null);
@@ -153,14 +160,18 @@ export function Dashboard(p: Props) {
   }
 
   const noteKey = `note:${p.username}`;
-  const [note, setNote] = useState<Note | null>(() => (p.demo ? { text: t.note.sample, date: shiftDay(today, -70), weeks: 7 } : p.saved ? p.saved.note : null));
-  const [readNote, setReadNote] = useState(Boolean(p.demo || p.saved));
+  const [note, setNote] = useState<Note | null>(() => (p.demo ? { text: t.note.sample, date: shiftDay(today, -70), weeks: 7, ...(p.celebrate && { read: shiftDay(today, -1) }) } : p.saved ? p.saved.note : null));
+  // Las ya leídas que se cambiaron por otra. Como los trofeos, viven en este navegador.
+  const lettersKey = `letters:${p.username}`;
+  const [oldLetters, setOldLetters] = useState<Note[]>(() => (p.demo ? [{ text: t.note.older, date: shiftDay(today, -190), weeks: 3, read: shiftDay(today, -120) }] : []));
+  const [readNote, setReadNote] = useState(Boolean(p.demo));
   if (ready && !readNote) {
     setReadNote(true);
-    setNote(parseNote(readRaw(noteKey)));
+    if (!p.saved) setNote(parseNote(readRaw(noteKey)));
+    setOldLetters(parseLetters(readRaw(lettersKey)));
   }
 
-  const [editingNote, setEditingNote] = useState(false);
+  const [reading, setReading] = useState<Note | null>(null);
   // La confirmación se ve unos segundos y también desaparece.
   const [justKept, setJustKept] = useState(false);
   useEffect(() => {
@@ -169,16 +180,34 @@ export function Dashboard(p: Props) {
     return () => clearTimeout(timer);
   }, [justKept]);
 
-  function changeNote(next: Note | null) {
-    setNote(next);
-    setEditingNote(false);
-    setJustKept(next !== null);
+  function store(key: string, value: unknown) {
     if (p.demo) return;
     try {
-      if (next) localStorage.setItem(noteKey, JSON.stringify(next));
-      else localStorage.removeItem(noteKey);
+      if (value) localStorage.setItem(key, JSON.stringify(value));
+      else localStorage.removeItem(key);
     } catch {}
   }
+
+  function changeNote(next: Note | null) {
+    setNote(next);
+    store(noteKey, next);
+  }
+
+  function changeOldLetters(next: Note[]) {
+    setOldLetters(next);
+    store(lettersKey, next);
+  }
+
+  /** Una carta nueva. La anterior, ya leída, pasa con las viejas. */
+  function sealLetter(next: Note) {
+    if (note?.read) changeOldLetters([...oldLetters, note].slice(-LETTERS_MAX));
+    changeNote(next);
+    setJustKept(true);
+  }
+
+  // Lo que hay en la caja: las viejas y la última, si ya se ha abierto.
+  const readLetters = useMemo(() => (note?.read ? [...oldLetters, note] : oldLetters), [oldLetters, note]);
+  const letters = useMemo(() => (note ? [...oldLetters, note] : oldLetters), [oldLetters, note]);
 
   // Con los avisos activados, los cambios se guardan también en el servidor.
   const [alerts, setAlerts] = useState<AlertsState>(p.alerts ?? { push: false, publicKey: "", mail: false });
@@ -223,6 +252,10 @@ export function Dashboard(p: Props) {
   const band = progress.band;
   const best = Math.max(streak.best, seen?.best ?? 0);
   const look = lookFor(band, streak);
+  // Un entreno marcado a mano no dice qué se entrenó: entonces, la postura de siempre.
+  const latest = p.workouts[0];
+  const unlogged = latest && Object.entries(marks).some(([k, v]) => v === "trained" && k <= today && k > dayKey(new Date(latest.start_time)));
+  const pose = poseFor(latest && !unlogged ? p.kinds[latest.id] : undefined, progress.done > 0 && progress.done >= progress.target);
   const newBand = seen !== null && BANDS.indexOf(band) > BANDS.indexOf(seen.band);
   useEffect(() => {
     if (p.demo) return;
@@ -236,8 +269,8 @@ export function Dashboard(p: Props) {
   const [had] = useState(() => (p.demo || typeof window === "undefined" ? null : parseEarned(readRaw(trophyKey))));
   const trophies = useMemo(() => {
     const workouts = [...p.workouts].reverse().map((w) => ({ start: w.start_time, end: w.end_time, parts: p.parts[w.id], exercises: w.exercises.map((e) => e.exercise_template_id) }));
-    return keep(findTrophies({ workouts, capped: p.workouts.length >= MAX_WORKOUTS, history: progress.history, marks, note, today }), had);
-  }, [p.workouts, p.parts, progress, marks, note, today, had]);
+    return keep(findTrophies({ workouts, capped: p.workouts.length >= MAX_WORKOUTS, history: progress.history, marks, letters, today }), had);
+  }, [p.workouts, p.parts, progress, marks, letters, today, had]);
   // Lo que ya se ha felicitado. La primera vez, lo que se traía ganado entra sin fiesta.
   const [seenTrophies, setSeenTrophies] = useState<Earned | null>(null);
   if (ready && readNote && seenTrophies === null) {
@@ -293,6 +326,14 @@ export function Dashboard(p: Props) {
   const upcoming = nextTrip(marks, today);
   const travelling = marks[today] === "holiday" ? upcoming : null;
 
+  /** Cada pestaña empieza por arriba. */
+  function go(to: Tab) {
+    setTab(to);
+    setDraft(null);
+    setSimulated(simLimit);
+    scrollTo({ top: 0, behavior: "instant" });
+  }
+
   function planTrip() {
     setTab("Calendar");
     const trainedToday = lastDay === today;
@@ -306,6 +347,10 @@ export function Dashboard(p: Props) {
     if (p.open === "trip") planTrip();
   }
 
+  useEffect(() => {
+    if (ready && p.open === "phase") show("phase");
+  }, [ready, p.open]);
+
   /** Vuelta antes de tiempo: los días que ya pasaron siguen siendo vacaciones. */
   function backEarly(trip: Trip) {
     const spent = daysFrom(trip.from, today);
@@ -315,6 +360,7 @@ export function Dashboard(p: Props) {
 
   const away = marks[today] === "holiday" || marks[today] === "sick";
   const off = goal !== null && counted >= goal.limit && !away;
+  const another = !off && wantsAnother(note, lastDay);
 
   function planned() {
     const trained = new Set(p.workouts.map((w) => dayKey(new Date(w.start_time))));
@@ -333,6 +379,17 @@ export function Dashboard(p: Props) {
     document.documentElement.dataset.sky = sky;
     return () => void delete document.documentElement.dataset.sky;
   }, [ready, sky]);
+  const room = ROOMS[tab];
+  useEffect(() => {
+    if (!ready || !room) return;
+    document.documentElement.dataset.room = room;
+    return () => void delete document.documentElement.dataset.room;
+  }, [ready, room]);
+  // Las salas se cargan de antemano, para que no parpadeen al cambiar de pestaña.
+  useEffect(() => {
+    const timer = setTimeout(() => Object.values(ROOMS).forEach((name) => (new Image().src = `/room-${name}.webp`)), 800);
+    return () => clearTimeout(timer);
+  }, []);
   const say = t.says;
   const last = t.last(p.days);
   const until = (key: string) => f.shortDay(new Date(`${key}T12:00`));
@@ -340,7 +397,6 @@ export function Dashboard(p: Props) {
 
   function message(): { title: string; text: string } {
     if (mood === "injured") return say.injured;
-    if (imagining) return { title: say.imagining.title(simulated!), text: say.imagining.text };
     if (p.limit === null || p.pace === null) return { title: say.learning.title, text: `${last} ${say.learning.text}` };
     if (travelling) {
       const back = new Date(`${shiftDay(travelling.from, travelling.days)}T12:00`);
@@ -349,7 +405,7 @@ export function Dashboard(p: Props) {
     if (off) {
       const aim = active ? say.aiming(active.days) : usually;
       const context = level === 1 ? aim : level === 2 ? say.off.long : say.off.longest;
-      return { title: say.off.title[level - 1](counted), text: `${context} ${say.off.unlogged}` };
+      return { title: say.off.title[level - 1](counted), text: context };
     }
     if (ready && look === "sunrise") return { title: say.back.title, text: say.back.text };
     if (active?.kind === "busy") {
@@ -362,8 +418,24 @@ export function Dashboard(p: Props) {
     return { title: say.rhythm.title, text: `${last} ${usually} ${say.rhythm.text(goal?.limit ?? p.limit)}` };
   }
   const { title, text } = message();
+  const [why, setWhy] = useState(false);
+  const [phaseOpen, setPhaseOpen] = useState(p.open === "phase");
+  function openPhase() {
+    setTab("Calendar");
+    setPhaseOpen(true);
+    show("phase");
+  }
+  const excuses = (
+    <>
+      {!injured && mood !== "injured" && !draft && <button onClick={planTrip}>{upcoming ? t.replies.changeTrip : t.replies.away}</button>}
+      {travelling && !injured && !draft && <button onClick={() => backEarly(travelling)}>{t.replies.early}</button>}
+      {(injured || mood !== "injured") && (
+        <button onClick={() => (injured ? recovered() : changeInjured(true))}>{injured ? t.replies.cleared : t.replies.injured}</button>
+      )}
+    </>
+  );
   const count = `${streak.weeks}${streak.open && p.workouts.length >= MAX_WORKOUTS ? "+" : ""}`;
-  const card: Card = { look, weeks: count, label: t.streak.weeks(streak.weeks), name: p.demo || !p.username ? "" : `@${p.username}`, nick, rarity };
+  const card: Card = { look, pose, weeks: count, label: t.streak.weeks(streak.weeks), name: p.demo || !p.username ? "" : `@${p.username}`, nick, rarity };
 
   return (
     <>
@@ -376,12 +448,13 @@ export function Dashboard(p: Props) {
           again={seenTrophies[fresh[0]] !== undefined}
           left={fresh.length - 1}
           onClose={() => setSeenTrophies({ ...seenTrophies, [fresh[0]]: trophies[fresh[0]] })}
-          onSee={() => setTab("Trophies")}
+          onSee={() => go("Trophies")}
           onSkip={() => setSeenTrophies(trophies)}
         />
       ) : touring && (
         <Tour
-          skip={[...(note && !editingNote ? ["note" as const] : []), ...(p.demo || p.alerts ? [] : ["alerts" as const])]}
+          skip={p.demo || p.alerts ? [] : ["alerts"]}
+          letter={!note || another ? "write" : off ? "waiting" : "sealed"}
           onTab={(to) => {
             setTab(to);
             setDraft(null);
@@ -389,7 +462,7 @@ export function Dashboard(p: Props) {
           }}
           onClose={() => {
             setTouring(false);
-            setTab("Calendar");
+            setTab("Home");
             scrollTo({ top: 0, behavior: "instant" });
           }}
         />
@@ -397,153 +470,184 @@ export function Dashboard(p: Props) {
       {nickname && (openNick || (newNick && !touring && seenTrophies && !fresh[0])) && (
         <NicknameStage nickname={nickname} party={newNick} card={streak.weeks > 0 ? card : null} onClose={closeNick} />
       )}
-      <section className="scene">
-        <div className="says">
-          <h1>{title}</h1>
-          <p>{text}</p>
-          {off && !imagining && note && (
-            <NoteBack
-              note={note}
-              onEdit={() => {
-                setTab("Calendar");
-                setEditingNote(true);
-                show("note");
-              }}
-              onRemove={() => changeNote(null)}
-            />
-          )}
-          <div className="replies">
-            {off && !injured && (
-              <>
-                <button className="main" onClick={() => {
-                  setTab("What if");
-                  setSimulated(simLimit);
-                }}>{t.replies.easy}</button>
-                <button onClick={planned}>{t.replies.planned}</button>
-                {active?.kind !== "busy" && <button onClick={() => setTab("Phase")}>{t.replies.busy}</button>}
-              </>
-            )}
-            {ready && mood === "happy" && !note && !draft && (
-              <button onClick={() => {
-                setTab("Calendar");
-                show("note");
-              }}>{t.note.write}</button>
-            )}
-            {!injured && mood !== "injured" && !draft && (
-              <button onClick={planTrip}>{upcoming ? t.replies.changeTrip : t.replies.away}</button>
-            )}
-            {travelling && !injured && !draft && <button onClick={() => backEarly(travelling)}>{t.replies.early}</button>}
-            {/* En iPhone el aviso no trae botones: quien llega desde uno puede apagarlos aquí mismo. */}
-            {p.open === "push" && on && (
-              <button onClick={async () => (await stopAlerts()) && setAlerts({ ...alerts, push: false, email: null, confirmed: false })}>{t.alerts.stop}</button>
-            )}
-            {(injured || mood !== "injured") && (
-              <button onClick={() => (injured ? recovered() : changeInjured(true))}>
-                {injured ? t.replies.cleared : t.replies.injured}
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="cat">
-          <Mascot mood={mood} band={ready ? look : "white"} waiting={!ready} />
-          {ready && nick && <button className="nick-tag" data-rarity={rarity} data-long={nick.length > 36 ? "" : undefined} onClick={() => setOpenNick(true)}><span className="sr-only">{t.nick.title}: </span>{nick}</button>}
-        </div>
-      </section>
-
+      {reading && (
+        <LetterStage
+          mode="read"
+          note={reading}
+          onOpened={() => note && changeNote({ text: note.text, date: note.date, weeks: note.weeks, read: today })}
+          onSession={() => {
+            setReading(null);
+            go("What if");
+          }}
+          onClose={() => setReading(null)}
+        />
+      )}
       <nav className="tabs" aria-label={t.sections}>
         {TABS.map(({ name, icon }) => (
-          <button key={name} aria-current={tab === name ? "page" : undefined} onClick={() => {
-            setTab(name);
-            setDraft(null);
-            setSimulated(simLimit);
-          }}>
+          <button key={name} aria-current={tab === name ? "page" : undefined} onClick={() => go(name)}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={icon} />
             </svg>
             {t.tabs[name]}
+            {ready && name === "Trophies" && newBand && tab !== "Trophies" && <i className="dot"><span className="sr-only">{t.band.fresh(t.band.names[band])}</span></i>}
           </button>
         ))}
       </nav>
 
-      {!ready ? (
+      {tab === "Home" ? (
+        <>
+          <section className="scene">
+            <div className="says">
+              <h1>{title}</h1>
+              <p>{text}</p>
+              <div className="replies">
+                {off && !injured ? (
+                  <>
+                    <button className="main" onClick={() => go("What if")}>{t.replies.easy}</button>
+                    <button aria-expanded={why} aria-controls="why" onClick={() => setWhy(!why)}>{t.more.why}</button>
+                  </>
+                ) : (
+                  <>
+                    {ready && mood === "happy" && (!note || another) && !draft && <button onClick={() => show("note")}>{t.note.write}</button>}
+                    {excuses}
+                  </>
+                )}
+                {/* En iPhone el aviso no trae botones: quien llega desde uno puede apagarlos aquí mismo. */}
+                {p.open === "push" && on && (
+                  <button onClick={async () => (await stopAlerts()) && setAlerts({ ...alerts, push: false, email: null, confirmed: false })}>{t.alerts.stop}</button>
+                )}
+              </div>
+              {off && !injured && why && (
+                <div id="why" className="card excuses popped">
+                  <Beak of="why" />
+                  <div className="replies">
+                    <button onClick={planned}>{t.replies.planned}</button>
+                    {active?.kind !== "busy" && <button onClick={openPhase}>{t.replies.busy}</button>}
+                    {excuses}
+                  </div>
+                  <p>{say.off.unlogged}</p>
+                </div>
+              )}
+              {off && note && (
+                <Envelope onOpen={() => setReading(note)} />
+              )}
+            </div>
+            <div className="cat">
+              <Mascot mood={mood} band={ready ? look : "white"} pose={ready ? pose : "press"} waiting={!ready} />
+              {ready && nick && <button className="nick-tag" data-rarity={rarity} onClick={() => setOpenNick(true)}><span className="sr-only">{t.nick.title}: </span>{nick}</button>}
+            </div>
+          </section>
+          {ready && (
+            <div className="home">
+              <StreakCard streak={streak} best={best} count={count} card={card} />
+              {!note || another ? (
+                <NoteCard onNote={sealLetter} onLater={note ? () => changeNote({ ...note, asked: true }) : undefined} today={today} weeks={streak.weeks} saved={on} />
+              ) : justKept && <p className="note-kept" role="status"><strong>{t.note.kept}</strong> {t.note.keptText}</p>}
+            </div>
+          )}
+          {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}
+        </>
+      ) : !ready ? (
         <div className="card pad loading" role="status">{t.loading}</div>
       ) : tab === "Calendar" ? (
-        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} under={<RecentTrophies earned={trophies} onAll={() => setTab("Trophies")} />} below={<StreakCard streak={streak} best={best} count={count} card={card} />} />
-      ) : tab === "Phase" ? (
-        learned === null ? (
-          <p className="card pad">{t.phase.needWeeks}</p>
-        ) : (
-          <PhasePicker
-            key={`${phase?.kind}-${phase?.from}-${phase?.until}`}
-            now={p.now}
-            phase={phase}
-            onPhase={changePhase}
-            learned={goal && !active ? goal : learned}
-            workouts={p.workouts}
-            assisted={p.assisted}
-            unit={unit}
-            onUnit={changeUnit}
-          />
-        )
-      ) : tab === "Trophies" ? (
-        <Trophies earned={trophies} nick={nick} rarity={rarity} />
-      ) : simLimit === null ? (
-        <p className="card pad">{t.needWeeks}</p>
-      ) : (
-        <WhatIf
-          now={p.now}
-          daysOff={p.days}
-          limit={simLimit}
-          muscles={(p.muscles ?? []).map(({ name, days, limit }) => ({ name: muscleName(t, name), days, limit }))}
-          workouts={p.comeback}
-          assisted={p.assisted}
-          unit={unit}
-          onUnit={changeUnit}
-          injured={injured}
-          onInjured={changeInjured}
-          onDay={setSimulated}
-          demo={p.demo}
-        />
-      )}
-      {ready && tab === "What if" && <Muscles muscles={p.muscles} />}
-      {ready && tab === "Calendar" && (
         <>
-          {!note || editingNote ? (
-            <NoteCard note={note} onNote={changeNote} onCancel={() => setEditingNote(false)} today={today} weeks={streak.weeks} saved={on} />
-          ) : justKept && <p className="note-kept" role="status"><strong>{t.note.kept}</strong> {t.note.keptText}</p>}
+          <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
+          <div id="phase">
+            {learned === null ? (
+              <p className="card pad">{t.phase.needWeeks}</p>
+            ) : (
+              <>
+                <div className="line">
+                  <p><strong>{t.phase[active?.kind ?? "keep"].title}</strong> {goal!.usual === 0 ? t.calendar.noGoal : say.aiming(goal!.usual)}</p>
+                  <button className="button" aria-expanded={phaseOpen} aria-controls="phase-picker" onClick={() => setPhaseOpen(!phaseOpen)}>{phaseOpen ? t.trophies.close : t.more.change}</button>
+                </div>
+                {phaseOpen && (
+                  <div id="phase-picker" className="popped">
+                    <Beak of="phase-picker" />
+                    <PhasePicker
+                key={`${phase?.kind}-${phase?.from}-${phase?.until}`}
+                now={p.now}
+                phase={phase}
+                onPhase={changePhase}
+                learned={goal && !active ? goal : learned}
+                workouts={p.workouts}
+                assisted={p.assisted}
+                unit={unit}
+                onUnit={changeUnit}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+          </Calendar>
+        </>
+      ) : tab === "Trophies" ? (
+        <>
           <BandCard look={look} progress={progress} isNew={newBand} />
+          <Trophies earned={trophies} nick={nick} rarity={rarity} />
+          <LetterBox letters={readLetters} onRemove={(letter) => (letter === note ? changeNote(null) : changeOldLetters(oldLetters.filter((l) => l !== letter)))} />
+        </>
+      ) : (
+        <>
+          {simLimit === null ? (
+            <p className="card pad">{t.needWeeks}</p>
+          ) : (
+            <WhatIf
+              now={p.now}
+              daysOff={p.days}
+              limit={simLimit}
+              muscles={(p.muscles ?? []).map(({ name, days, limit }) => ({ name: muscleName(t, name), days, limit }))}
+              workouts={p.comeback}
+              assisted={p.assisted}
+              unit={unit}
+              onUnit={changeUnit}
+              injured={injured}
+              onInjured={changeInjured}
+              onDay={setSimulated}
+              cat={<Mascot mood={mood} band={look} />}
+              demo={p.demo}
+            />
+          )}
+          <Muscles muscles={p.muscles} />
         </>
       )}
-      {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}
     </>
   );
 }
 
 function Muscles({ muscles }: { muscles: MuscleStatus[] | null }) {
   const { t } = useLang();
-  if (muscles === null) return <p className="card pad intro">{t.muscleTab.failed}</p>;
+  if (muscles === null) return <p className="card pad muscles">{t.muscleTab.failed}</p>;
   if (muscles.length === 0) return null;
   const groups = KINDS
     .map((kind) => ({ kind, list: muscles.filter((m) => kindOf(m.name) === kind) }))
     .filter((g) => g.list.length > 0);
+  const bar = (m: MuscleStatus) => (
+    <div key={m.name} className="muscle" data-kind={kindOf(m.name)} data-overdue={m.overdue ? "" : undefined}>
+      <span>{muscleName(t, m.name)}</span>
+      <span className="when">{t.ago(m.days)}</span>
+      <div className="meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (m.days / m.limit) * 100)}%` }} /></div>
+    </div>
+  );
+  const longest = [...muscles].sort((a, b) => b.days - a.days).slice(0, 3);
   return (
-    <>
-      <h2 className="intro">{t.muscleTab.title}</h2>
-      <p className="intro-text">{t.muscleTab.intro}</p>
-      <div className="muscle-groups">
-        {groups.map(({ kind, list }) => (
-          <section key={kind} className="card pad" data-kind={kind}>
-            <h3>{kind === "mixed" ? t.core : t.kinds[kind]}</h3>
-            {list.map((m) => (
-              <div key={m.name} className="muscle" data-overdue={m.overdue ? "" : undefined}>
-                <span>{muscleName(t, m.name)}</span>
-                <span className="when">{t.ago(m.days)}</span>
-                <div className="meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (m.days / m.limit) * 100)}%` }} /></div>
-              </div>
+    <section className="muscles" aria-labelledby="muscles-title">
+      <h2 id="muscles-title">{t.more.longest}</h2>
+      <div className="muscle-groups">{longest.map(bar)}</div>
+      {muscles.length > 3 && (
+        <More label={t.more.muscles}>
+          <p className="muted">{t.muscleTab.intro}</p>
+          <div className="muscle-groups">
+            {groups.map(({ kind, list }) => (
+              <section key={kind}>
+                <h3>{kind === "mixed" ? t.core : t.kinds[kind]}</h3>
+                {list.map(bar)}
+              </section>
             ))}
-          </section>
-        ))}
-      </div>
-    </>
+          </div>
+        </More>
+      )}
+    </section>
   );
 }

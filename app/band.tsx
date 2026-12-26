@@ -2,6 +2,7 @@
 
 import { BANDS, nextBand, WEEKS, type Look, type Progress, type Streak } from "@/lib/band";
 import { useState } from "react";
+import { More } from "./more";
 import { useLang } from "./lang";
 import { shareCard, type Card } from "./share";
 
@@ -36,9 +37,9 @@ export function StreakCard({ streak, best, count, card }: { streak: Streak; best
   const { t, f } = useLang();
   const s = t.streak;
   const lit = streak.thisWeek.includes(true);
-  const text = streak.frozen && streak.weeks > 0 ? s.frozen : streak.weeks === 0 ? s.start : lit ? s.done : s.risk;
+  const text = streak.frozen && streak.weeks > 0 ? s.frozen : streak.weeks === 0 ? s.start : lit ? "" : s.risk;
   return (
-    <section className="card pad streak" aria-label={s.label} data-lit={lit ? "" : undefined}>
+    <section className="streak" aria-label={s.label} data-lit={lit ? "" : undefined}>
       <div className="streak-top">
         <Flame />
         <p><strong>{count}</strong>{s.weeks(streak.weeks)}</p>
@@ -51,7 +52,7 @@ export function StreakCard({ streak, best, count, card }: { streak: Streak; best
           </li>
         ))}
       </ol>
-      <p>{text}{best > streak.weeks && ` ${s.best(best)}`}</p>
+      {(text || best > streak.weeks) && <p>{text}{best > streak.weeks && ` ${s.best(best)}`}</p>}
       {streak.weeks > 0 && <ShareButton card={card} label={s.share} />}
     </section>
   );
@@ -75,7 +76,7 @@ export function BandCard({ progress, isNew, look }: { progress: Progress; isNew:
   const started = target > 0 && done < target ? done / target : 0;
   const percent = next ? ((weeks - from + started) / (WEEKS[next] - from)) * 100 : 100;
   return (
-    <section id="band" className="card pad band-card" data-new={isNew && !back ? "" : undefined} aria-labelledby="band-title">
+    <section id="band" className="band-card" data-new={isNew && !back ? "" : undefined} aria-labelledby="band-title">
       <div>
         <h2 id="band-title">{isNew && !back ? b.fresh(b.names[band]) : b.names[worn]}</h2>
         {target === 0 && weeks === 0 ? <p>{t.needWeeks}</p> : (
@@ -84,6 +85,7 @@ export function BandCard({ progress, isNew, look }: { progress: Progress; isNew:
             <div className="meter" aria-hidden="true"><i style={{ width: `${percent}%` }} /></div>
           </>
         )}
+        <More label={t.more.rules}><p>{b.rule}</p></More>
       </div>
       <ol className="bands" data-worn={row.indexOf(worn)}>
         {row.map((name) => {
@@ -96,7 +98,6 @@ export function BandCard({ progress, isNew, look }: { progress: Progress; isNew:
           );
         })}
       </ol>
-      <small>{b.rule}</small>
     </section>
   );
 }

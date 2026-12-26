@@ -1,4 +1,5 @@
 // La imagen para compartir se dibuja en el navegador: no se sube a ningún sitio.
+import { catImage, type Pose } from "@/lib/pose";
 import type { Look } from "@/lib/band";
 import type { Rarity } from "@/lib/nickname";
 
@@ -56,11 +57,11 @@ function vertical(c: C, from: number, to: number, ...stops: string[]) {
   return g;
 }
 
-export type Card = { look: Look; weeks: string; label: string; name: string; nick: string; rarity?: Rarity };
+export type Card = { look: Look; pose?: Pose; weeks: string; label: string; name: string; nick: string; rarity?: Rarity };
 
-export async function drawCard({ look, weeks, label, name, nick, rarity = "legendary" }: Card): Promise<Blob> {
+export async function drawCard({ look, pose = "press", weeks, label, name, nick, rarity = "legendary" }: Card): Promise<Blob> {
   const [cat, wordmark] = await Promise.all([
-    load(look === "white" ? "/mascot.webp" : `/bands/${look}.webp`),
+    load(catImage(pose, look)),
     load("/wordmark.png"),
     document.fonts.load('100px "Lilita One"'),
     document.fonts.load('600 40px "Rubik Variable"'),

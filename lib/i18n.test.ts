@@ -31,13 +31,11 @@ test("no queda ninguna frase en inglés sin traducir", () => {
   }
 });
 
-test("elige el idioma guardado, luego el del navegador y si no inglés", () => {
-  assert.equal(pickLang("fr", "es-ES,es;q=0.9"), "fr");
-  assert.equal(pickLang(undefined, "es-ES,es;q=0.9,en;q=0.8"), "es");
-  assert.equal(pickLang(undefined, "ja,en;q=0.5,de;q=0.8"), "de");
-  assert.equal(pickLang(undefined, "pt-BR"), "pt");
-  assert.equal(pickLang("toString", "ja-JP"), "en");
-  assert.equal(pickLang(undefined, null), "en");
+test("elige el idioma guardado y si no inglés", () => {
+  assert.equal(pickLang("fr"), "fr");
+  assert.equal(pickLang(undefined), "en");
+  assert.equal(pickLang("ja"), "en");
+  assert.equal(pickLang("toString"), "en");
 });
 
 test("los pesos y las semanas se escriben como en cada idioma", () => {

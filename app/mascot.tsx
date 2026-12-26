@@ -2,15 +2,14 @@
 
 import { useRef } from "react";
 import type { Look } from "@/lib/band";
+import { catImage, type Pose } from "@/lib/pose";
 import { useLang } from "./lang";
 
 export type Mood = "happy" | "sad" | "very-sad" | "broken" | "injured" | "away";
 
 const MOODS: Mood[] = ["happy", "sad", "very-sad", "broken", "injured", "away"];
-// Cada cinta tiene su dibujo de cada estado; la blanca es el gato original.
-const image = (mood: Mood, band: Look) => `${band === "white" ? "/mascot" : `/bands/${band}`}${mood === "happy" ? "" : `-${mood}`}.webp`;
 
-export function Mascot({ mood = "happy", band = "white", waiting }: { mood?: Mood; band?: Look; waiting?: boolean }) {
+export function Mascot({ mood = "happy", band = "white", pose = "press", waiting }: { mood?: Mood; band?: Look; pose?: Pose; waiting?: boolean }) {
   const { t } = useLang();
   const sad = mood !== "happy" && mood !== "away";
   const button = useRef<HTMLButtonElement>(null);
@@ -33,7 +32,7 @@ export function Mascot({ mood = "happy", band = "white", waiting }: { mood?: Moo
   return (
     <button ref={button} className="mascot" data-waiting={waiting ? "" : undefined} onClick={react} aria-label={sad ? t.mascot.comfort : t.mascot.rep}>
       {MOODS.map((m) => (
-        <img key={m} src={image(m, band)} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
+        <img key={m} src={catImage(m === "happy" ? pose : m, band)} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
       ))}
     </button>
   );

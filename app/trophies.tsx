@@ -19,7 +19,7 @@ const FRAMED: Trophy[] = ["rest", "week", "note"];
 
 /** La vitrina: los trofeos en sus baldas de cristal, las medallas enmarcadas y, en sombra, lo que falta. */
 export function Trophies({ earned, nick, rarity }: { earned: Earned; nick: string; rarity?: Rarity }) {
-  const { t, f } = useLang();
+  const { t } = useLang();
   const s = t.trophies;
   const [open, setOpen] = useState<Trophy | null>(null);
   const count = TROPHIES.filter((id) => earned[id]).length;
@@ -34,8 +34,7 @@ export function Trophies({ earned, nick, rarity }: { earned: Earned; nick: strin
             {!won && <b aria-hidden="true">?</b>}
           </span>
           <span className="tag">
-            <strong>{won ? s.list[id][0] : s.unknown}</strong>
-            {won?.first && <time dateTime={won.first}>{f.dayAndYear(new Date(`${won.first}T12:00`))}</time>}
+            <span className="sr-only">{won ? s.list[id][0] : s.unknown}</span>
             {won && won.times > 1 && <em aria-label={s.times(won.times)}>×{won.times}</em>}
           </span>
         </button>
@@ -47,46 +46,13 @@ export function Trophies({ earned, nick, rarity }: { earned: Earned; nick: strin
     <section aria-labelledby="trophies-title" className="trophies">
       <div className="trophies-top">
         <h2 id="trophies-title">{s.title}</h2>
-        <p>{s.count(count, TROPHIES.length)} {s.intro}</p>
+        <p>{s.count(count, TROPHIES.length)}</p>
       </div>
       <div className="case">
         {nick && <p className="brass case-plate" data-rarity={rarity}>{nick}</p>}
         <ul className="shelves">
           {PIECES.map(item)}
           <li className="framed"><ul>{FRAMED.map(item)}</ul></li>
-        </ul>
-      </div>
-      {open && <TrophyStage key={open} id={open} earned={earned} onClose={() => setOpen(null)} />}
-    </section>
-  );
-}
-
-/** Los tres últimos que se han ganado, en una balda pequeña debajo del calendario. */
-export function RecentTrophies({ earned, onAll }: { earned: Earned; onAll: () => void }) {
-  const { t, f } = useLang();
-  const [open, setOpen] = useState<Trophy | null>(null);
-  const list = TROPHIES.filter((id) => earned[id]).sort((a, b) => earned[b]!.last.localeCompare(earned[a]!.last)).slice(0, 3);
-  if (list.length === 0) return null;
-  return (
-    <section className="recent" aria-labelledby="recent-title">
-      <div className="row">
-        <h2 id="recent-title">{t.trophies.recent}</h2>
-        <button className="text-button" onClick={onAll}>{t.trophies.all}</button>
-      </div>
-      <div className="case">
-        <ul className="shelves">
-          {list.map((id) => (
-            <li key={id} data-trophy={id} style={{ "--h": `${heightOf(id)}rem` } as React.CSSProperties}>
-              <button onClick={() => setOpen(id)}>
-                <span className="piece"><TrophyArt id={id} /></span>
-                <span className="tag">
-                  <strong>{t.trophies.list[id][0]}</strong>
-                  <time dateTime={earned[id]!.last}>{f.dayAndYear(new Date(`${earned[id]!.last}T12:00`))}</time>
-                  {earned[id]!.times > 1 && <em aria-label={t.trophies.times(earned[id]!.times)}>×{earned[id]!.times}</em>}
-                </span>
-              </button>
-            </li>
-          ))}
         </ul>
       </div>
       {open && <TrophyStage key={open} id={open} earned={earned} onClose={() => setOpen(null)} />}

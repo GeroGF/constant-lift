@@ -5,6 +5,7 @@ import type { Note } from "@/lib/note";
 import type { Marks } from "@/lib/marks";
 import type { Phase } from "@/lib/phase";
 import { useLang } from "./lang";
+import { More } from "./more";
 import { pushSupport, stillSubscribed, stopAlerts, subscribe } from "./push";
 
 export type AlertsState = {
@@ -112,6 +113,7 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
       <div>
         <h2 id="alerts-title">{title}</h2>
         <p role="status">{text}</p>
+      </div>
         {on ? (
           <div className="alerts-buttons">
             <button className="button" disabled={busy} onClick={stop}>{a.stop}</button>
@@ -135,16 +137,16 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
             <ol>{a.ios.steps.map((s) => <li key={s}>{s}</li>)}</ol>
           </div>
         )}
-        {!on && !demo && <small>{a.privacy}</small>}
-      </div>
+      <More label={on || demo ? t.more.example : t.more.stored}>
+      {!on && !demo && <p className="muted small">{a.privacy}</p>}
       <figure className="phone" aria-label={a.example}>
         <div>
           <img src="/push-sad.png" alt="" width="52" height="52" />
-          <p><strong>{t.says.off.title[0](Math.max(5, Math.min(days, 9)))}</strong>{showNote && saved.note ? `${t.note.from(f.shortDay(new Date(`${saved.note.date}T12:00`)), saved.note.weeks)} ${saved.note.text}` : a.first}</p>
+          <p><strong>{t.says.off.title[0](Math.max(5, Math.min(days, 9)))}</strong>{showNote && saved.note ? t.note.push : a.first}</p>
           <p className="phone-actions" aria-hidden="true"><span>{t.replies.planned}</span><span>{a.stop}</span></p>
         </div>
-        <figcaption>{a.example}</figcaption>
       </figure>
+      </More>
     </section>
   );
 }
