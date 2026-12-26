@@ -3,7 +3,7 @@
 import { BANDS, nextBand, WEEKS, type Look, type Progress, type Streak } from "@/lib/band";
 import { useState } from "react";
 import { useLang } from "./lang";
-import { shareCard } from "./share";
+import { shareCard, type Card } from "./share";
 
 export function Flame() {
   return (
@@ -14,17 +14,27 @@ export function Flame() {
   );
 }
 
-/** Las semanas seguidas y los días de esta. El fuego se enciende con el primer entreno de la semana. */
-export function StreakCard({ streak, best, more, look, name }: { name: string; streak: Streak; best: number; more: boolean; look: Look }) {
-  const { t, f } = useLang();
-  const s = t.streak;
+/** Dibuja la imagen y abre el menú de compartir, o la descarga. */
+export function ShareButton({ card, label }: { card: Card; label: string }) {
+  const s = useLang().t.streak;
   const [state, setState] = useState<"busy" | "saved" | "failed" | null>(null);
-  const count = `${streak.weeks}${more ? "+" : ""}`;
   async function share() {
     setState("busy");
-    const result = await shareCard({ look, band: t.band.names[look], weeks: count, label: s.weeks(streak.weeks), name }).catch(() => "failed" as const);
+    const result = await shareCard(card).catch(() => "failed" as const);
     setState(result === "saved" || result === "failed" ? result : null);
   }
+  return (
+    <div className="share">
+      <button className="button" disabled={state === "busy"} onClick={share}>{label}</button>
+      {(state === "saved" || state === "failed") && <span role="status">{state === "saved" ? s.saved : s.failed}</span>}
+    </div>
+  );
+}
+
+/** Las semanas seguidas y los días de esta. El fuego se enciende con el primer entreno de la semana. */
+export function StreakCard({ streak, best, count, card }: { streak: Streak; best: number; count: string; card: Card }) {
+  const { t, f } = useLang();
+  const s = t.streak;
   const lit = streak.thisWeek.includes(true);
   const text = streak.frozen && streak.weeks > 0 ? s.frozen : streak.weeks === 0 ? s.start : lit ? s.done : s.risk;
   return (
@@ -42,45 +52,46 @@ export function StreakCard({ streak, best, more, look, name }: { name: string; s
         ))}
       </ol>
       <p>{text}{best > streak.weeks && ` ${s.best(best)}`}</p>
-      {streak.weeks > 0 && (
-        <div className="share">
-          <button className="button" disabled={state === "busy"} onClick={share}>{s.share}</button>
-          {(state === "saved" || state === "failed") && <span role="status">{state === "saved" ? s.saved : s.failed}</span>}
-        </div>
-      )}
+      {streak.weeks > 0 && <ShareButton card={card} label={s.share} />}
     </section>
   );
 }
 
 /** Las cintas ganadas, la siguiente y las que aún son sorpresa, y cuánto falta para subir. */
-export function BandCard({ progress, isNew }: { progress: Progress; isNew: boolean }) {
+export function BandCard({ progress, isNew, look }: { progress: Progress; isNew: boolean; look: Look }) {
   const { t } = useLang();
   const b = t.band;
   const { band, weeks, done, target } = progress;
   const next = nextBand(band);
+  // La semana de la vuelta se lleva la del amanecer, y después vuelve la propia.
+  const back = look === "sunrise";
+  const worn: Look = back ? "sunrise" : band;
+  // Siempre tres: normalmente la anterior, la puesta y la siguiente. Las que faltan por ganar, en sombra.
+  const at = BANDS.indexOf(band);
+  const start = Math.min(Math.max(at - 1, 0), BANDS.length - 3);
+  const row: Look[] = back ? ["sunrise", ...BANDS.slice(at, at + 2)] : BANDS.slice(start, start + 3);
   const from = WEEKS[band];
   // Lo que se lleva de esta semana también llena un trozo: así cada entreno se nota.
   const started = target > 0 && done < target ? done / target : 0;
   const percent = next ? ((weeks - from + started) / (WEEKS[next] - from)) * 100 : 100;
   return (
-    <section id="band" className="card pad band-card" data-new={isNew ? "" : undefined} aria-labelledby="band-title">
+    <section id="band" className="card pad band-card" data-new={isNew && !back ? "" : undefined} aria-labelledby="band-title">
       <div>
-        <h2 id="band-title">{isNew ? b.fresh(b.names[band]) : b.names[band]}</h2>
+        <h2 id="band-title">{isNew && !back ? b.fresh(b.names[band]) : b.names[worn]}</h2>
         {target === 0 && weeks === 0 ? <p>{t.needWeeks}</p> : (
           <>
-            <p>{next ? b.next(WEEKS[next] - weeks, b.names[next]) : b.top} {target > 0 && (done >= target ? b.counted : b.week(done, target))}</p>
+            <p>{back && `${b.returns(b.names[band])} `}{next ? b.next(WEEKS[next] - weeks) : b.top} {target > 0 && (done >= target ? b.counted : b.week(done, target))}</p>
             <div className="meter" aria-hidden="true"><i style={{ width: `${percent}%` }} /></div>
           </>
         )}
       </div>
-      <ol className="bands">
-        {BANDS.map((name, i) => {
-          const secret = i > BANDS.indexOf(band) + 1;
+      <ol className="bands" data-worn={row.indexOf(worn)}>
+        {row.map((name) => {
+          const secret = name !== "sunrise" && BANDS.indexOf(name) > at;
           return (
-            <li key={name} data-band={secret ? undefined : name} data-locked={weeks < WEEKS[name] ? "" : undefined} aria-current={name === band ? "step" : undefined}>
-              {secret ? <b aria-hidden="true">?</b> : <i aria-hidden="true" />}
-              <span className="sr-only">{secret ? b.secret : b.names[name]}: </span>
-              <span>{WEEKS[name] === 0 ? b.start : WEEKS[name]}</span>
+            <li key={name} data-secret={secret ? "" : undefined} aria-current={name === worn ? "step" : undefined}>
+              <div className="belt"><img src={`/headbands/${name}.webp`} alt="" width="300" height="98" />{secret && <b aria-hidden="true">?</b>}</div>
+              <strong>{secret ? b.secret : b.names[name]}</strong>
             </li>
           );
         })}

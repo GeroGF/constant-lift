@@ -1,11 +1,19 @@
 // La imagen para compartir se dibuja en el navegador: no se sube a ningún sitio.
 import type { Look } from "@/lib/band";
+import type { Rarity } from "@/lib/nickname";
 
 // El tamaño de una historia de Instagram o un estado de WhatsApp.
 const W = 1080;
 const H = 1920;
 const INK = "#0b0d18";
-const COLORS: Record<Look, string> = { sunrise: "#fa8014", white: "#ffffff", yellow: "#ffdf4d", orange: "#f9913a", green: "#4fbc6a", blue: "#4d83f3", brown: "#955f3a", black: "#3b3d50", gold: "#f0a51f" };
+/** La placa cambia con la rareza del mote. Los mismos colores que en globals.css. */
+const PLATE: Record<Rarity, [string, string, string]> = {
+  common: ["#b4bccb", "#e6eaf2", "#a9b2c3"],
+  uncommon: ["#5fce78", "#c9f7cf", "#4dbb68"],
+  rare: ["#5aa2ff", "#cfe5ff", "#4a90f0"],
+  epic: ["#b07bff", "#ead9ff", "#9f66f5"],
+  legendary: ["#f5b942", "#ffe9ae", "#eba93a"],
+};
 /** La luz de detrás del gato: el color de su cinta. */
 const GLOW: Record<Look, string> = { sunrise: "#ff7a4d", white: "#6fa8ee", yellow: "#d9a520", orange: "#e0692a", green: "#2f9e5c", blue: "#3b6fe0", brown: "#a0613a", black: "#6a6f9c", gold: "#e59a16" };
 /** Una hoguera de cinco lenguas, con la base en y = 1500. */
@@ -48,9 +56,9 @@ function vertical(c: C, from: number, to: number, ...stops: string[]) {
   return g;
 }
 
-export type Card = { look: Look; band: string; weeks: string; label: string; name: string };
+export type Card = { look: Look; weeks: string; label: string; name: string; nick: string; rarity?: Rarity };
 
-export async function drawCard({ look, band, weeks, label, name }: Card): Promise<Blob> {
+export async function drawCard({ look, weeks, label, name, nick, rarity = "legendary" }: Card): Promise<Blob> {
   const [cat, wordmark] = await Promise.all([
     load(look === "white" ? "/mascot.webp" : `/bands/${look}.webp`),
     load("/wordmark.png"),
@@ -118,8 +126,8 @@ export async function drawCard({ look, band, weeks, label, name }: Card): Promis
 
   // El gato, encima de su propio trofeo.
   const base = new Path2D("M250 1494h580l34 66h-648z");
-  const block = new Path2D("M176 1556h728q22 0 26 22l28 176q4 26-22 26H144q-26 0-22-26l28-176q4-22 26-22Z");
-  shape(c, block, vertical(c, 1556, 1780, "#3a3c4e", "#1d1f2b"), 12);
+  const block = new Path2D("M176 1556h728q22 0 26 22l30 206q4 26-22 26H142q-26 0-22-26l30-206q4-22 26-22Z");
+  shape(c, block, vertical(c, 1556, 1810, "#3a3c4e", "#1d1f2b"), 12);
   shape(c, base, vertical(c, 1494, 1560, "#565a72", "#33364a"), 12);
   c.fillStyle = "rgb(0 0 0 / 0.35)";
   c.beginPath();
@@ -127,41 +135,33 @@ export async function drawCard({ look, band, weeks, label, name }: Card): Promis
   c.fill();
   c.drawImage(cat, cx - 412, 768, 824, 743);
 
-  // La placa dorada, con su nombre grabado.
-  const brass = c.createLinearGradient(220, 1590, 860, 1750);
-  brass.addColorStop(0, "#f5b942");
-  brass.addColorStop(0.45, "#ffe9ae");
-  brass.addColorStop(1, "#eba93a");
+  // La placa dorada, con su mote y su nombre grabados.
+  const brass = c.createLinearGradient(200, 1582, 880, 1784);
+  PLATE[rarity].forEach((color, i) => brass.addColorStop([0, 0.45, 1][i], color));
   const plate = new Path2D();
-  plate.roundRect(215, 1592, 650, 156, 18);
+  plate.roundRect(198, 1582, 684, 204, 18);
   shape(c, plate, brass, 8);
-  c.fillStyle = "#7a4d12";
-  for (const x of [240, 840]) {
+  c.fillStyle = "rgb(27 20 40 / 0.6)";
+  for (const x of [222, 858]) {
     c.beginPath();
-    c.arc(x, 1670, 7, 0, Math.PI * 2);
+    c.arc(x, 1684, 7, 0, Math.PI * 2);
     c.fill();
   }
-  c.fillStyle = "#3b2508";
-  if (name) {
-    c.font = '70px "Lilita One"';
-    c.fillText(name, cx, 1666, 560);
-  }
-  c.font = `600 ${name ? 38 : 50}px "Rubik Variable"`;
-  const chip = 78;
-  const wide = Math.min(c.measureText(band).width, 440);
-  const left = cx - (chip + 18 + wide) / 2;
-  const line = name ? 1722 : 1688;
-  const strip = new Path2D();
-  strip.roundRect(left, line - 28, chip, 30, 15);
-  shape(c, strip, COLORS[look], 5);
-  c.textAlign = "left";
-  c.fillStyle = "#3b2508";
-  c.fillText(band, left + chip + 18, line, 440);
-
+  const lines = [nick || "Constant Lift", name].filter(Boolean);
+  let y = lines.length === 2 ? 1672 : 1704;
+  c.fillStyle = "#1d1730";
+  lines.forEach((text, i) => {
+    const size = i === 0 ? 66 : 54;
+    c.font = `${size}px "Lilita One"`;
+    // Los motes largos encogen en vez de aplastarse.
+    c.font = `${size * Math.min(1, 590 / c.measureText(text).width)}px "Lilita One"`;
+    c.fillText(text, cx, y);
+    y += 70;
+  });
   c.textAlign = "center";
   c.fillStyle = "#ffffff";
   c.font = '600 36px "Rubik Variable"';
-  c.fillText(`Don't drop it. ${location.host}`, cx, 1848);
+  c.fillText(`Don't drop it. ${location.host}`, cx, 1872);
   return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("sin imagen"))), "image/png"));
 }
 

@@ -4,11 +4,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
 
 export type Tab = "Calendar" | "Phase" | "Trophies" | "What if";
-type Step = { id: "hello" | "mood" | "reasons" | "calendar" | "streak" | "note" | "band" | "phase" | "trophies" | "whatIf" | "alerts" | "end"; tab?: Tab; at?: string };
+type Step = { id: "hello" | "mood" | "nick" | "reasons" | "calendar" | "streak" | "note" | "band" | "phase" | "trophies" | "whatIf" | "alerts" | "end"; tab?: Tab; at?: string };
 
 const STEPS: Step[] = [
   { id: "hello" },
   { id: "mood", at: ".scene" },
+  { id: "nick", at: ".nick-tag" },
   { id: "reasons", at: ".scene .replies" },
   { id: "calendar", tab: "Calendar", at: ".calendar" },
   { id: "streak", tab: "Calendar", at: ".streak" },

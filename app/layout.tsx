@@ -9,7 +9,15 @@ import "./globals.css";
 const currentLang = async () => pickLang((await cookies()).get(LANG_COOKIE)?.value, (await headers()).get("accept-language"));
 
 export async function generateMetadata(): Promise<Metadata> {
-  return MESSAGES[await currentLang()].meta;
+  const { meta } = MESSAGES[await currentLang()];
+  const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const preview = { title: "Constant Lift", description: meta.description, images: [{ url: "/preview.png", width: 1200, height: 630, alt: "Rupert, the Constant Lift cat. Don't drop it." }] };
+  return {
+    ...meta,
+    metadataBase: new URL(host ? `https://${host}` : "http://localhost:3000"),
+    openGraph: { ...preview, siteName: "Constant Lift", type: "website" },
+    twitter: { ...preview, card: "summary_large_image" },
+  };
 }
 
 // Se ejecuta antes de pintar la página, para que no parpadee en el otro modo.

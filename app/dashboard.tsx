@@ -15,7 +15,10 @@ import { breakLevel } from "@/lib/rhythm";
 import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
 import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
+import { NicknameStage, useNickname } from "./nickname";
 import { NoteBack, NoteCard } from "./note";
+import type { Card } from "./share";
+import { findNickname, nicknameId, rarityOf } from "@/lib/nickname";
 import { Tour, TOUR_EVENT, tourSeen } from "./tour";
 import { RecentTrophies, Trophies, TrophyStage } from "./trophies";
 import { findTrophies, keep, parseEarned, toCelebrate, type Earned } from "@/lib/trophies";
@@ -249,6 +252,30 @@ export function Dashboard(p: Props) {
     } catch {}
   }, [p.demo, trophyKey, seenTrophies]);
 
+  // El mote del mes. En la demo no se estrena: se toca para verlo.
+  const nickname = useMemo(
+    () => findNickname([...p.workouts].reverse().map((w) => ({ start: w.start_time, end: w.end_time, kind: p.kinds[w.id] })), progress.history, p.now),
+    [p.workouts, p.kinds, progress, p.now],
+  );
+  const nick = useNickname(nickname);
+  const rarity = nickname ? rarityOf(nickname) : undefined;
+  const nickKey = `nickname:${p.username}`;
+  const [newNick, setNewNick] = useState(false);
+  const [openNick, setOpenNick] = useState(false);
+  const [askedNick, setAskedNick] = useState(false);
+  if (ready && !askedNick) {
+    setAskedNick(true);
+    setNewNick(!p.demo && nickname !== null && readRaw(nickKey) !== nicknameId(nickname));
+  }
+  const closeNick = () => {
+    setNewNick(false);
+    setOpenNick(false);
+    if (p.demo || !nickname) return;
+    try {
+      localStorage.setItem(nickKey, nicknameId(nickname));
+    } catch {}
+  };
+
   // El tutorial sale solo la primera vez, y luego con el botón "?" de arriba.
   const [touring, setTouring] = useState(false);
   const [askedTour, setAskedTour] = useState(false);
@@ -335,6 +362,8 @@ export function Dashboard(p: Props) {
     return { title: say.rhythm.title, text: `${last} ${usually} ${say.rhythm.text(goal?.limit ?? p.limit)}` };
   }
   const { title, text } = message();
+  const count = `${streak.weeks}${streak.open && p.workouts.length >= MAX_WORKOUTS ? "+" : ""}`;
+  const card: Card = { look, weeks: count, label: t.streak.weeks(streak.weeks), name: p.demo || !p.username ? "" : `@${p.username}`, nick, rarity };
 
   return (
     <>
@@ -364,6 +393,9 @@ export function Dashboard(p: Props) {
             scrollTo({ top: 0, behavior: "instant" });
           }}
         />
+      )}
+      {nickname && (openNick || (newNick && !touring && seenTrophies && !fresh[0])) && (
+        <NicknameStage nickname={nickname} party={newNick} card={streak.weeks > 0 ? card : null} onClose={closeNick} />
       )}
       <section className="scene">
         <div className="says">
@@ -414,12 +446,7 @@ export function Dashboard(p: Props) {
         </div>
         <div className="cat">
           <Mascot mood={mood} band={ready ? look : "white"} waiting={!ready} />
-          {ready && (
-            <button className="band-tag" data-band={look} onClick={() => {
-              setTab("Calendar");
-              show("band");
-            }}><i aria-hidden="true" />{t.band.names[look]}</button>
-          )}
+          {ready && nick && <button className="nick-tag" data-rarity={rarity} data-long={nick.length > 36 ? "" : undefined} onClick={() => setOpenNick(true)}><span className="sr-only">{t.nick.title}: </span>{nick}</button>}
         </div>
       </section>
 
@@ -441,7 +468,7 @@ export function Dashboard(p: Props) {
       {!ready ? (
         <div className="card pad loading" role="status">{t.loading}</div>
       ) : tab === "Calendar" ? (
-        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} under={<RecentTrophies earned={trophies} onAll={() => setTab("Trophies")} />} below={<StreakCard name={p.demo || !p.username ? "" : `@${p.username}`} look={look} streak={streak} best={best} more={streak.open && p.workouts.length >= MAX_WORKOUTS} />} />
+        <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft} under={<RecentTrophies earned={trophies} onAll={() => setTab("Trophies")} />} below={<StreakCard streak={streak} best={best} count={count} card={card} />} />
       ) : tab === "Phase" ? (
         learned === null ? (
           <p className="card pad">{t.phase.needWeeks}</p>
@@ -459,7 +486,7 @@ export function Dashboard(p: Props) {
           />
         )
       ) : tab === "Trophies" ? (
-        <Trophies earned={trophies} />
+        <Trophies earned={trophies} nick={nick} rarity={rarity} />
       ) : simLimit === null ? (
         <p className="card pad">{t.needWeeks}</p>
       ) : (
@@ -484,7 +511,7 @@ export function Dashboard(p: Props) {
           {!note || editingNote ? (
             <NoteCard note={note} onNote={changeNote} onCancel={() => setEditingNote(false)} today={today} weeks={streak.weeks} saved={on} />
           ) : justKept && <p className="note-kept" role="status"><strong>{t.note.kept}</strong> {t.note.keptText}</p>}
-          <BandCard progress={progress} isNew={newBand} />
+          <BandCard look={look} progress={progress} isNew={newBand} />
         </>
       )}
       {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}

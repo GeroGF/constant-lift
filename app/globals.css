@@ -107,19 +107,7 @@ button:disabled { cursor: default; }
 .mascot img:not([data-shown]) { visibility: hidden; }
 .scene { display: grid; grid-template-columns: 1fr 20rem; align-items: center; gap: 2.5rem; margin-top: 3.25rem; padding: 0 3rem 1.25rem 2.5rem; background: var(--sky); border: var(--stroke); border-radius: 2.25rem; }
 .mascot[data-waiting] img { visibility: hidden; }
-.scene .cat { display: grid; justify-items: center; margin-top: -2.5rem; }
-.band-tag { position: relative; display: flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; margin-top: 0.75rem; padding: 0 1rem; border: 0; border-radius: 0.9rem; background: var(--well); font-weight: 500; line-height: 1.2; }
-.band-tag:hover { background: var(--push); color: var(--on-kind); }
-[data-band] > i { flex: none; display: block; width: 1.5rem; height: 0.6rem; border: 2px solid #101634; border-radius: 0.3rem; background: var(--band); }
-[data-band="white"] { --band: #fff; }
-[data-band="sunrise"] { --band: radial-gradient(circle at 50% 115%, #ffd646 0 24%, #fa8014 25% 52%, #fff 54%); }
-[data-band="yellow"] { --band: #ffdf4d; }
-[data-band="orange"] { --band: #f9913a; }
-[data-band="green"] { --band: #4fbc6a; }
-[data-band="blue"] { --band: #4d83f3; }
-[data-band="brown"] { --band: #955f3a; }
-[data-band="black"] { --band: #3b3d50; }
-[data-band="gold"] { --band: linear-gradient(110deg, #f0a51f 30%, #fff1b8 42% 52%, #f0a51f 64%); }
+.scene .cat { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-top: -2.5rem; }
 .says { padding: 1.75rem 0 0.5rem; }
 .says h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); }
 .says p { margin-top: 0.7rem; max-width: 36rem; font-weight: 500; }
@@ -421,17 +409,26 @@ button:disabled { cursor: default; }
 .share span { font-size: 0.9375rem; }
 
 /* La cinta */
-.band-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 1rem 2rem; margin-top: 1.75rem; }
+.band-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 1rem 2rem; margin-top: 1.75rem; }
 .band-card .meter { margin-top: 0.9rem; }
 .band-card small { grid-column: 1 / -1; }
 .band-card[data-new] { background: var(--sky); }
-.bands { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
-.bands li { display: grid; justify-items: center; gap: 0.45rem; padding: 0.7rem 0.2rem 0.5rem; border-radius: 0.9rem; font-weight: 500; font-size: 0.9375rem; }
-.bands li[aria-current] { background: var(--well); }
-.bands i { width: min(100% - 0.5rem, 3rem); height: 1rem; border-width: 2.5px; border-radius: 0.5rem; }
-.bands b { display: grid; place-items: center; width: min(100% - 0.5rem, 3rem); height: 1rem; border: 2px dashed currentColor; border-radius: 0.5rem; font-weight: 600; font-size: 0.75rem; line-height: 1; }
-.bands li[data-locked] { color: var(--soft); }
-.bands li[data-locked] i { opacity: 0.38; }
+.bands { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+/* La puesta es la grande, esté donde esté. */
+.bands[data-worn="0"] { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+.bands[data-worn="2"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); }
+.bands li { display: grid; justify-items: center; gap: 0.35rem; text-align: center; }
+.bands strong { font: 400 0.9375rem/1.15 var(--display); }
+.bands li[aria-current] strong { font-size: 1.1875rem; }
+.bands li:not([aria-current]) strong { color: var(--soft); }
+.belt { position: relative; width: min(100%, 6.75rem); }
+.bands li[aria-current] .belt { width: min(100%, 11.5rem); }
+.belt img { display: block; width: 100%; height: auto; }
+/* La anterior se ve apagada y la siguiente en sombra, como los trofeos por descubrir. */
+.bands li:not([aria-current]) img { opacity: 0.6; }
+.bands li[data-secret] img { filter: brightness(0); opacity: 0.72; }
+/* El "?" va en el centro de la cinta, sin contar el nudo. */
+.belt b { position: absolute; inset: 0 26% 8% 0; display: grid; place-items: center; color: #fff; font: 400 1.6rem/1 var(--display); -webkit-text-stroke: 5px #0b0d18; paint-order: stroke fill; }
 
 /* Avisos */
 .alerts { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 1.25rem 2rem; margin-top: 2.75rem; }
@@ -475,6 +472,41 @@ button:disabled { cursor: default; }
 .talk .bubble::before { top: 100%; left: 46%; border-width: 1.5rem 0.4rem 0 1.5rem; border-top-color: #0b0d18; }
 .talk .bubble::after { top: calc(100% - 4px); left: calc(46% + 4px); border-width: 1.25rem 0.3rem 0 1.2rem; border-top-color: #fff; }
 .talk img { display: block; width: min(78%, 25rem); height: auto; margin-top: 1.9rem; }
+
+/* El mote del gato */
+.nick-tag { position: relative; width: max-content; min-height: 2.75rem; margin-top: 0.9rem; padding: 0.4rem 1.2rem; border: 2.5px solid #0b0d18; border-radius: 0.8rem; color: #1d1730; font: 400 1.125rem/1.15 var(--display); white-space: nowrap; transition: transform 0.15s; }
+.nick-tag[data-long] { padding: 0.4rem 0.8rem; font-size: 0.96875rem; }
+.nick-tag:hover { transform: scale(1.03); }
+/* La rareza: gris, verde, azul, morado y dorado. A partir de épico, brilla. */
+[data-rarity="common"] { --plate: linear-gradient(105deg, #b4bccb, #e6eaf2 45%, #a9b2c3); }
+[data-rarity="uncommon"] { --plate: linear-gradient(105deg, #5fce78, #c9f7cf 45%, #4dbb68); }
+[data-rarity="rare"] { --plate: linear-gradient(105deg, #5aa2ff, #cfe5ff 45%, #4a90f0); }
+[data-rarity="epic"] { --plate: linear-gradient(105deg, #b07bff, #ead9ff 45%, #9f66f5); --glow: rgb(176 123 255 / 0.75); }
+[data-rarity="legendary"] { --plate: linear-gradient(105deg, #f7b52c, #fff0bd 45%, #f0a51f); --glow: rgb(255 205 70 / 0.9); }
+[data-rarity] { background: var(--plate); color: #1d1730; }
+.brass[data-rarity] { background: radial-gradient(circle at 0.7rem 50%, rgb(27 20 40 / 0.6) 0 3px, transparent 4px), radial-gradient(circle at calc(100% - 0.7rem) 50%, rgb(27 20 40 / 0.6) 0 3px, transparent 4px), var(--plate); }
+.brass[data-rarity] strong { display: block; font: 400 1.0625rem/1.4 var(--display); }
+:is([data-rarity="epic"], [data-rarity="legendary"]) { position: relative; box-shadow: 0 0 1.1rem var(--glow); }
+:is([data-rarity="epic"], [data-rarity="legendary"])::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 0.85) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  :is([data-rarity="epic"], [data-rarity="legendary"])::after { animation: glint 3.6s ease-in-out infinite; }
+  [data-rarity="legendary"]::after { animation-duration: 2.4s; }
+  @keyframes glint { 0%, 35% { background-position: 130% 0; } 100% { background-position: -60% 0; } }
+}
+.case-plate { width: fit-content; max-width: 100%; margin: -0.25rem auto 0.75rem; padding: 0.35rem 1.6rem; font: 400 1.3rem/1.2 var(--display); text-align: center; text-wrap: balance; }
+.nick-stage .piece { --h: min(17rem, 36dvh); }
+.nick-stage .brass h2 { text-wrap: balance; }
+.stage-card ul.why { padding: 0; list-style: none; line-height: 1.5; }
+.stage-card .share { display: grid; justify-items: center; gap: 0.6rem; margin: 0; }
+
+/* Una dirección que no existe */
+.lost { display: flex; align-items: center; justify-content: center; gap: 2.2rem; min-height: 62vh; }
+.lost > img { flex: none; width: min(20rem, 38vw); height: auto; scale: -1 1; }
+.lost .bubble { max-width: 26rem; padding: 1.5rem 1.7rem 1.7rem; }
+.lost .bubble h1 { font-size: 2.2rem; }
+.lost .bubble p { margin: 0.5rem 0 1.2rem; font-weight: 500; }
+.lost .bubble::before { right: 100%; bottom: 45%; border-width: 1rem 1.5rem 0.6rem 0; border-right-color: #0b0d18; }
+.lost .bubble::after { right: calc(100% - 4px); bottom: calc(45% + 4px); border-width: 0.75rem 1.2rem 0.35rem 0; border-right-color: #fff; }
 
 /* El tutorial */
 .help { font: 400 1.35rem/1 var(--display); }
@@ -555,18 +587,25 @@ button:disabled { cursor: default; }
   .card { border-radius: 1.5rem; }
   .pad { padding: 1.1rem; }
   .scene { grid-template-columns: 1fr 8.75rem; gap: 0.5rem 0.75rem; margin-top: 1.75rem; padding: 0 0.6rem 0.9rem 0.75rem; border-radius: 1.75rem; }
-  .scene .cat { margin-top: 0.75rem; grid-area: 1 / 2 / 3 / auto; align-self: end; }
-  .band-tag { gap: 0.4rem; min-height: 2.75rem; margin-top: 0.4rem; padding: 0 0.6rem; font-size: 0.8125rem; text-align: left; }
-  .band-tag i { width: 1.1rem; }
+  .scene .cat { display: contents; }
+  .scene .mascot { margin-top: 0.75rem; grid-area: 1 / 2 / 3 / auto; align-self: end; }
+  .nick-tag, .nick-tag[data-long] { grid-area: 3 / 1 / auto / -1; width: 100%; margin-top: 0.2rem; padding: 0.4rem 0.6rem; font-size: 1rem; white-space: normal; text-wrap: balance; }
+  .case-plate { font-size: 1.05rem; padding: 0.3rem 0.9rem; }
+  .lost { flex-direction: column-reverse; gap: 1.6rem; }
+  .lost > img { width: 12rem; scale: 1; }
+  .lost .bubble::before { right: auto; bottom: auto; top: 100%; left: 46%; border-width: 1.4rem 0.4rem 0 1.4rem; border-color: #0b0d18 transparent transparent; }
+  .lost .bubble::after { right: auto; bottom: auto; top: calc(100% - 4px); left: calc(46% + 4px); border-width: 1.15rem 0.3rem 0 1.1rem; border-color: #fff transparent transparent; }
   .band-card { grid-template-columns: minmax(0, 1fr); }
-  .bands { grid-template-columns: repeat(4, 1fr); row-gap: 0.9rem; }
+  .bands { gap: 0.4rem; }
+  .bands li:not([aria-current]) strong { font-size: 0.8125rem; }
+  .bands li[aria-current] .belt { width: min(100%, 9rem); }
   .says { padding: 1rem 0 0.25rem 0.35rem; font-size: 0.9375rem; line-height: 1.4; }
   .says h1 { font-size: 1.5rem; }
   /* Los botones van debajo, a todo el ancho, para que el gato se vea sin bajar. */
   .scene > .says { display: contents; }
   .scene .says h1 { grid-area: 1 / 1; align-self: end; padding: 1.1rem 0 0 0.35rem; }
   .scene .says p { grid-area: 2 / 1; align-self: start; padding-left: 0.35rem; font-size: 0.9375rem; line-height: 1.4; }
-  .scene .note { grid-area: 3 / 1 / auto / -1; margin: 0.3rem 0.35rem 0.2rem; }
+  .scene .note { grid-area: 4 / 1 / auto / -1; margin: 0.3rem 0.35rem 0.2rem; }
   .scene .note p { padding: 0; grid-area: auto; }
   .case { --k: 0.68; padding: 0.6rem 0.6rem 3.2rem; }
   .case::after { bottom: 0.8rem; }
@@ -582,7 +621,7 @@ button:disabled { cursor: default; }
   .tag time { font-size: 0.6875rem; }
   .tag em { top: -0.9rem; right: 0; font-size: 0.75rem; }
   .shelves > [data-trophy="gold"] em { right: calc(50% - 5rem); }
-  .scene .replies { grid-area: 4 / 1 / auto / -1; margin: 0; padding: 0 0.35rem 0.2rem; }
+  .scene .replies { grid-area: 5 / 1 / auto / -1; margin: 0; padding: 0 0.35rem 0.2rem; }
   .says p { margin-top: 0.45rem; }
   /* En el móvil las pestañas van abajo, como en una app. */
   .tabs { position: fixed; z-index: 5; inset: auto 0.6rem max(0.6rem, env(safe-area-inset-bottom)); margin: 0; gap: 0.2rem; padding: 0.35rem; background: var(--card); border: var(--stroke); border-radius: 1.6rem; }

@@ -105,3 +105,22 @@ export function NoWorkouts() {
     </section>
   );
 }
+
+/** Una dirección que no existe. */
+export function Lost() {
+  const { t } = useLang();
+  return (
+    <main>
+      <Header />
+      <section className="lost">
+        <img src="/rupert.webp" alt="" width="900" height="939" />
+        <div className="bubble">
+          <h1>{t.lost.title}</h1>
+          <p>{t.lost.text}</p>
+          <a className="button" href="/">{t.privacy.back}</a>
+        </div>
+      </section>
+      <Footer />
+    </main>
+  );
+}

@@ -134,16 +134,28 @@ The **headband** works like karate belts: white, yellow, orange, green, blue, br
 
 - Train less than usual and you stay where you are.
 - Miss a whole week and you drop one colour, never all the way to white.
-- **Come back after losing a streak and Rupert wears the sunrise that week**, because coming back is the hard part.
+- **Come back after losing a streak and Rupert wears the sunrise that week**, because coming back is the hard part. Your own colour is back the week after.
 - **Holidays, sickness, injuries and exams never take anything away.**
 
-Proud of it? **Share my streak** makes a story-sized picture: Rupert on his own trophy, surrounded by fire, with your weeks, your headband and your Hevy username. It's drawn on your device and isn't uploaded anywhere.
+Proud of it? **Share my streak** makes a story-sized picture: Rupert on his own trophy, surrounded by fire, with your weeks, your nickname and your Hevy username. It's drawn on your device and isn't uploaded anywhere.
 
 <div align="center">
 
 <img src="docs/back.png" alt="You're back. That was the hard part. The cat lifts a dumbbell wearing the sunrise headband" width="860">
 
 </div>
+
+## A new nickname every month
+
+On the first visit of each month Rupert gets a nickname, made of three parts:
+
+| Part | Where it comes from | For example |
+| --- | --- | --- |
+| **Rank** | How many weeks you met your goal | Intern, Grafter, Beast, Big Boss, Legend |
+| **Body** | What you trained most | Chicken Breast, Wardrobe Back, Ham Legs |
+| **Habit** | When or how you usually train | the Early Bird, the Nap Skipper, the Endless |
+
+That's 175 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Nap Skipper*. The harder one is to get, the rarer it is: **common** (grey), **uncommon** (green), **rare** (blue), **epic** (purple) and **legendary** (gold), and the last two shine. The odds are our own estimate, and a slow month can still give you a legendary one. Tap it to see where it comes from. It's also on your showcase and on the picture you share.
 
 ## Trophies for showing up
 
@@ -226,6 +238,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/rhythm.ts` | Learns your normal rest and finds longer breaks |
 | `lib/muscles.ts` | Decides what each workout was: push, pull, legs, upper or full body |
 | `lib/trophies.ts` | Finds the trophies in your history, with the day you earned each one |
+| `lib/nickname.ts` | Works out the nickname of the month |
 | `lib/note.ts` | The message you write to yourself |
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
 | `lib/phase.ts` | Your goal for now, and the lifts ready to go up |

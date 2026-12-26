@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TROPHIES, type Earned, type Trophy } from "@/lib/trophies";
+import type { Rarity } from "@/lib/nickname";
 import { Confetti } from "./confetti";
 import { useLang } from "./lang";
 import { heightOf, TrophyArt } from "./trophy-art";
@@ -17,7 +18,7 @@ const RAISED = new Set<Trophy>(["first", "legs", "weekend", "newyear", "many", "
 const FRAMED: Trophy[] = ["rest", "week", "note"];
 
 /** La vitrina: los trofeos en sus baldas de cristal, las medallas enmarcadas y, en sombra, lo que falta. */
-export function Trophies({ earned }: { earned: Earned }) {
+export function Trophies({ earned, nick, rarity }: { earned: Earned; nick: string; rarity?: Rarity }) {
   const { t, f } = useLang();
   const s = t.trophies;
   const [open, setOpen] = useState<Trophy | null>(null);
@@ -49,6 +50,7 @@ export function Trophies({ earned }: { earned: Earned }) {
         <p>{s.count(count, TROPHIES.length)} {s.intro}</p>
       </div>
       <div className="case">
+        {nick && <p className="brass case-plate" data-rarity={rarity}>{nick}</p>}
         <ul className="shelves">
           {PIECES.map(item)}
           <li className="framed"><ul>{FRAMED.map(item)}</ul></li>
