@@ -83,7 +83,7 @@ export const fr: Messages = {
     older: "Souviens-toi de comment tu sors de la salle\u00a0: de meilleure humeur qu'en entrant.",
   },
   nick: {
-    title: "Mon surnom", fresh: "Nouveau surnom !", share: "Partager mon surnom", next: "Un autre le mois prochain.",
+    title: "Mon surnom", fresh: "Nouveau surnom !", next: "Un autre le mois prochain.",
     met: (n, of) => `Semaines réussies : ${n} sur ${of}.`,
     most: (k) => `Ce que tu as le plus travaillé : ${k}.`,
     rarity: { common: "Commun", uncommon: "Peu commun", rare: "Rare", epic: "Épique", legendary: "Légendaire" },

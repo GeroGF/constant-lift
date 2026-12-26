@@ -83,7 +83,7 @@ export const es: Messages = {
     older: "Acuérdate de cómo sales del gimnasio: de mejor humor que cuando entras.",
   },
   nick: {
-    title: "Mi mote", fresh: "¡Estreno mote!", share: "Compartir mi mote", next: "El mes que viene, otro.",
+    title: "Mi mote", fresh: "¡Estreno mote!", next: "El mes que viene, otro.",
     met: (n, of) => `Semanas cumplidas: ${n} de ${of}.`,
     most: (k) => `Lo que más entrenaste: ${k}.`,
     rarity: { common: "Común", uncommon: "Poco común", rare: "Raro", epic: "Épico", legendary: "Legendario" },

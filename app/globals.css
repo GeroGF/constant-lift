@@ -671,10 +671,31 @@ textarea.paper-text:focus-visible { outline: none; }
   @keyframes glint { 0%, 35% { background-position: 130% 0; } 100% { background-position: -60% 0; } }
 }
 .case-plate { width: fit-content; max-width: 100%; margin: -0.25rem auto 0.75rem; padding: 0.35rem 1.6rem; font: 400 1.3rem/1.2 var(--display); text-align: center; text-wrap: balance; }
-.nick-stage .piece { --h: min(17rem, 36dvh); }
-.nick-stage .brass h2 { text-wrap: balance; }
+/* El diploma del mote. Tres trozos: el de en medio se estira lo que pida el texto. */
+.stage-card.nick-stage > div { width: min(43rem, 100%); container-type: inline-size; }
+.nick-stage .button { margin-top: 1.4rem; }
+.diploma { --px: calc(100cqw / 1492); position: relative; width: 100%; min-height: calc(913 * var(--px)); color: #14101f; background: var(--top-art) 0 0 / 100% auto no-repeat, var(--bottom-art) 0 100% / 100% auto no-repeat; filter: drop-shadow(0 0.5rem 0.9rem rgb(0 0 0 / 0.35)); }
+.diploma[data-tier="epic"] { filter: drop-shadow(0 0 1.1rem rgb(176 123 255 / 0.75)); }
+.diploma[data-tier="legendary"] { filter: drop-shadow(0 0 1.3rem rgb(255 205 70 / 0.85)); }
+.diploma::before { content: ""; position: absolute; inset: calc(490 * var(--px)) 0 calc(396 * var(--px)); background: var(--middle-art) 0 0 / 100% auto repeat-y; }
+.diploma > div { position: relative; padding: calc(385 * var(--px)) calc(228 * var(--px)) calc(362 * var(--px)); }
+.diploma h2 { font-size: clamp(1.3rem, 6.2cqw, 2.3rem); text-wrap: balance; }
+.tier { margin-top: 0.4rem; font-size: clamp(0.8125rem, 2.8cqw, 1.0625rem); font-weight: 500; }
+.tier strong { display: inline-block; margin-right: 0.3rem; padding: 0.05rem 0.6rem; border-radius: 1rem; background: var(--tier); color: #fff; font-weight: 600; }
+[data-tier="common"] { --tier: #566073; --rule: #b9c1ce; }
+[data-tier="uncommon"] { --tier: #23713d; --rule: #8fd2a3; }
+[data-tier="rare"] { --tier: #2458ab; --rule: #96bff3; }
+[data-tier="epic"] { --tier: #6a35bd; --rule: #c0a3f0; }
+[data-tier="legendary"] { --tier: #94590a; --rule: #f0c163; }
+.diploma li { padding: 0.45rem 0 0.35rem; border-bottom: 2.5px solid var(--rule); font-size: clamp(0.8125rem, 2.9cqw, 1.0625rem); font-weight: 500; line-height: 1.3; }
+.diploma :is(time, .signed) { position: absolute; bottom: calc(222 * var(--px)); width: calc(378 * var(--px)); line-height: 1; white-space: nowrap; }
+.diploma time { left: calc(172 * var(--px)); font-size: clamp(0.71875rem, 2.7cqw, 1.0625rem); font-weight: 600; }
+.diploma .signed { right: calc(178 * var(--px)); bottom: calc(180 * var(--px)); width: calc(366 * var(--px)); height: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .nick-stage .diploma { animation: hand-over 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15) 0.15s backwards; }
+  @keyframes hand-over { from { translate: 0 -3.5rem; scale: 0.72; opacity: 0; } }
+}
 .stage-card ul.why { padding: 0; list-style: none; line-height: 1.5; }
-.stage-card .share { display: grid; justify-items: center; gap: 0.6rem; margin: 0; }
 
 /* Una dirección que no existe */
 .lost { display: flex; align-items: center; justify-content: center; gap: 2.2rem; min-height: 62vh; }

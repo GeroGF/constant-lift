@@ -22,6 +22,10 @@ A companion for [Hevy](https://www.hevyapp.com). Connect your account and Rupert
 2. **Am I keeping up with my own goal?**
 3. **I've been away. How do I go back?**
 
+Four tabs, each with its own view: the sky at home, the machines behind the calendar, the trophy corner, and the gym at sunset.
+
+<img src="docs/phone.png" alt="Four phone screens. Home: Rupert lifting two dumbbells under a blue sky, with a 16-week streak. Calendar: a cork board with coloured plates. Trophies: the headbands and a wooden showcase. What if: a kettlebell slider in the gym at sunset" width="860">
+
 ## Try it without an account
 
 Open the [demo](https://constant-lift-chi.vercel.app/demo). The workouts are made up, but the maths is the same one real accounts get. Slide from "in rhythm" to 24 days off and watch what Rupert does, and how the whole page changes colour with him. Go all the way to **Back again** to see him celebrate.
@@ -57,6 +61,8 @@ Your last workout, made easier: **about half the sets and a bit less weight**. O
 These are cautious starting points, not science, so you can change them. If something hurts, it won't suggest a session at all.
 
 **Just curious?** Open **What if** and drag the kettlebell to see what would happen if you stopped today. It shrinks as the days go by, and the number on it is how much of your usual weight to go back with. Below it, the three muscles that have waited longest, and a bar for every one of them if you want to see more.
+
+<img src="docs/kettlebell.png" alt="The same slider at 0, 6, 12 and 24 days off: the kettlebell goes from a big blue 100% to a small pink 80%, and the cat gets sadder" width="860">
 
 ## A letter from you to you
 
@@ -110,8 +116,6 @@ The longer you're away, the worse he takes it. It depends on **your** rhythm, no
 
 Tap him. He likes it.
 
-He lives in a gym, and every tab is a different room: the sky on the home page, the machines behind the calendar, the trophy corner, and the gym at sunset when you wonder what would happen if you stopped.
-
 ## How to read the calendar
 
 <img src="docs/calendar.png" alt="A cork board with the month pinned to it, every workout a coloured weight plate, and a yellow note with the details of the last one" width="860">
@@ -150,11 +154,17 @@ The **headband** works like karate belts: white, yellow, orange, green, blue, br
 - **Come back after losing a streak and Rupert wears the sunrise that week**, because coming back is the hard part. Your own colour is back the week after.
 - **Holidays, sickness, injuries and exams never take anything away.**
 
+<div align="center">
+
+<img src="docs/back.png" alt="You're back. That was the hard part. The cat lifts a barbell wearing the sunrise headband" width="860">
+
+</div>
+
 Proud of it? **Share my streak** makes a story-sized picture: Rupert on his own trophy, surrounded by fire, with your weeks, your nickname and your Hevy username. It's drawn on your device and isn't uploaded anywhere.
 
 <div align="center">
 
-<img src="docs/back.png" alt="You're back. That was the hard part. The cat lifts a barbell wearing the sunrise headband" width="860">
+<img src="docs/share.png" alt="Two pictures to share: 16 weeks in a row with the black headband, and 1 week in a row with the sunrise headband, both surrounded by fire" width="480">
 
 </div>
 
@@ -168,7 +178,15 @@ On the first visit of each month Rupert gets a nickname, made of three parts:
 | **Body** | What you trained most | Chicken Breast, Wardrobe Back, Ham Legs |
 | **Habit** | When or how you usually train | the Early Bird, the Nap Skipper, the Endless |
 
-That's 175 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Nap Skipper*. The harder one is to get, the rarer it is: **common** (grey), **uncommon** (green), **rare** (blue), **epic** (purple) and **legendary** (gold), and the last two shine. The odds are our own estimate, and a slow month can still give you a legendary one. Tap it to see where it comes from. It's also on your showcase and on the picture you share.
+That's 175 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Nap Skipper*. The harder one is to get, the rarer it is: **common** (grey), **uncommon** (green), **rare** (blue), **epic** (purple) and **legendary** (gold), and the last two shine. The odds are our own estimate, and a slow month can still give you a legendary one. Tap it and you get a diploma in its colour, signed by Rupert, with the day you got it and where the name comes from.
+
+<div align="center">
+
+<img src="docs/diploma.png" alt="A blue diploma with the nickname, its rarity, how many weeks you met your goal, what you trained most, the date and his signature" width="520">
+
+</div>
+
+The nickname is also on your showcase and on the picture you share.
 
 ## Trophies for showing up
 

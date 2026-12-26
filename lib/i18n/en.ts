@@ -82,7 +82,7 @@ export const en = {
     older: "Remember how you walk out of the gym: in a better mood than you walked in.",
   },
   nick: {
-    title: "My nickname", fresh: "New nickname!", share: "Share my nickname", next: "A new one next month.",
+    title: "My nickname", fresh: "New nickname!", next: "A new one next month.",
     met: (n: number, of: number) => `Weeks you met your goal: ${n} of ${of}.`,
     most: (k: string) => `What you trained most: ${k}.`,
     rarity: { common: "Common", uncommon: "Uncommon", rare: "Rare", epic: "Epic", legendary: "Legendary" },

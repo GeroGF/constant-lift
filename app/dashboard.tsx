@@ -293,12 +293,16 @@ export function Dashboard(p: Props) {
   const nick = useNickname(nickname);
   const rarity = nickname ? rarityOf(nickname) : undefined;
   const nickKey = `nickname:${p.username}`;
+  // El día que Rupert lo entregó: la primera vez que se vio.
+  const [nickDay, setNickDay] = useState(today);
   const [newNick, setNewNick] = useState(false);
   const [openNick, setOpenNick] = useState(false);
   const [askedNick, setAskedNick] = useState(false);
   if (ready && !askedNick) {
     setAskedNick(true);
     setNewNick(!p.demo && nickname !== null && readRaw(nickKey) !== nicknameId(nickname));
+    const [id, given] = (p.demo ? null : readRaw(`${nickKey}:day`))?.split(" ") ?? [];
+    if (nickname && id === nicknameId(nickname) && /^\d{4}-\d\d-\d\d$/.test(given ?? "")) setNickDay(given);
   }
   const closeNick = () => {
     setNewNick(false);
@@ -306,6 +310,7 @@ export function Dashboard(p: Props) {
     if (p.demo || !nickname) return;
     try {
       localStorage.setItem(nickKey, nicknameId(nickname));
+      localStorage.setItem(`${nickKey}:day`, `${nicknameId(nickname)} ${nickDay}`);
     } catch {}
   };
 
@@ -468,7 +473,7 @@ export function Dashboard(p: Props) {
         />
       )}
       {nickname && (openNick || (newNick && !touring && seenTrophies && !fresh[0])) && (
-        <NicknameStage nickname={nickname} party={newNick} card={streak.weeks > 0 ? card : null} onClose={closeNick} />
+        <NicknameStage nickname={nickname} day={nickDay} party={newNick} onClose={closeNick} />
       )}
       {reading && (
         <LetterStage

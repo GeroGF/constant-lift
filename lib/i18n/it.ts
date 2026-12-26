@@ -83,7 +83,7 @@ export const it: Messages = {
     older: "Ricordati come esci dalla palestra: di umore migliore di quando entri.",
   },
   nick: {
-    title: "Il mio soprannome", fresh: "Nuovo soprannome!", share: "Condividi il soprannome", next: "Il mese prossimo, un altro.",
+    title: "Il mio soprannome", fresh: "Nuovo soprannome!", next: "Il mese prossimo, un altro.",
     met: (n, of) => `Settimane riuscite: ${n} su ${of}.`,
     most: (k) => `Quello che hai allenato di più: ${k}.`,
     rarity: { common: "Comune", uncommon: "Non comune", rare: "Raro", epic: "Epico", legendary: "Leggendario" },

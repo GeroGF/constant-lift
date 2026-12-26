@@ -83,7 +83,7 @@ export const pt: Messages = {
     older: "Lembre como você sai da academia: com humor melhor do que entrou.",
   },
   nick: {
-    title: "Meu apelido", fresh: "Apelido novo!", share: "Compartilhar meu apelido", next: "Mês que vem tem outro.",
+    title: "Meu apelido", fresh: "Apelido novo!", next: "Mês que vem tem outro.",
     met: (n, of) => `Semanas cumpridas: ${n} de ${of}.`,
     most: (k) => `O que você mais treinou: ${k}.`,
     rarity: { common: "Comum", uncommon: "Incomum", rare: "Raro", epic: "Épico", legendary: "Lendário" },

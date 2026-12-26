@@ -85,7 +85,7 @@ export const de: Messages = {
     older: "Denk daran, wie du aus dem Gym kommst: besser gelaunt als vorher.",
   },
   nick: {
-    title: "Mein Spitzname", fresh: "Neuer Spitzname!", share: "Spitznamen teilen", next: "Nächsten Monat gibt es einen neuen.",
+    title: "Mein Spitzname", fresh: "Neuer Spitzname!", next: "Nächsten Monat gibt es einen neuen.",
     met: (n, of) => `Wochen mit erreichtem Ziel: ${n} von ${of}.`,
     most: (k) => `Am meisten trainiert: ${k}.`,
     rarity: { common: "Gewöhnlich", uncommon: "Ungewöhnlich", rare: "Selten", epic: "Episch", legendary: "Legendär" },
