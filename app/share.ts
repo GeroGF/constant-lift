@@ -16,7 +16,7 @@ const PLATE: Record<Rarity, [string, string, string]> = {
   legendary: ["#f5b942", "#ffe9ae", "#eba93a"],
 };
 /** La luz de detrás del gato: el color de su cinta. */
-const GLOW: Record<Look, string> = { sunrise: "#ff7a4d", white: "#6fa8ee", yellow: "#d9a520", orange: "#e0692a", green: "#2f9e5c", blue: "#3b6fe0", brown: "#a0613a", black: "#6a6f9c", gold: "#e59a16" };
+const GLOW: Record<Look, string> = { sunrise: "#ff7a4d", white: "#6fa8ee", yellow: "#d9a520", orange: "#e0692a", green: "#2f9e5c", blue: "#3b6fe0", black: "#6a6f9c", gold: "#e59a16" };
 /** Una hoguera de cinco lenguas, con la base en y = 1500. */
 const FIRE = "M120 1500C10 1420-5 1270 75 1130C85 1210 110 1250 150 1268C105 1110 130 950 236 800C232 900 255 955 300 985C296 850 380 730 520 620C508 730 560 790 620 850C645 880 662 920 666 962C735 920 795 840 806 720C890 850 935 1030 905 1190C945 1155 966 1110 970 1040C1065 1200 1080 1400 960 1500Z";
 

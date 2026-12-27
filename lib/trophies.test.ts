@@ -21,7 +21,7 @@ test("cada trofeo lleva el día real en que se ganó", () => {
   assert.equal(t.first!.first, "2026-05-25");
   assert.equal(t.month!.first, "2026-06-18", "el último entreno de la cuarta semana");
   assert.equal(t.flame!.first, "2026-07-30");
-  assert.equal(t.gold!.first, "2026-08-13");
+  assert.equal(t.gold!.first, "2026-07-16");
   assert.equal(t.hundred!.first, "2026-11-12");
   assert.equal(t.ten!.first, "2026-06-09");
   assert.equal(t.silver!.first, "2026-08-13");
@@ -80,7 +80,7 @@ test("si faltan los entrenos más antiguos, no se inventa la fecha", () => {
 
 test("cuenta cuántas veces se gana cada uno", () => {
   const t = find(weeks(1, 30));
-  assert.deepEqual([t.month!.times, t.flame!.times, t.hundred!.times, t.gold!.times], [7, 3, 1, 2]);
+  assert.deepEqual([t.month!.times, t.flame!.times, t.hundred!.times, t.gold!.times], [7, 3, 1, 3]);
   assert.equal(t.month!.last, "2026-12-03");
   const twice = find([...weeks(20, 34), ...weeks(8, 16), ...weeks(1, 5)]);
   assert.equal(twice.back!.times, 2);

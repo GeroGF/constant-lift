@@ -5,10 +5,10 @@ import { weekTarget, type Marks } from "./marks";
 import { targetForWeek, type Phase } from "./phase";
 import { goalFrom, weeklyPace } from "./rhythm";
 
-export const BANDS = ["white", "yellow", "orange", "green", "blue", "brown", "black", "gold"] as const;
+export const BANDS = ["white", "yellow", "orange", "green", "blue", "black", "gold"] as const;
 export type Band = (typeof BANDS)[number];
-/** Semanas cumplidas que cuesta pasar de cada cinta a la siguiente: fácil al principio, más difícil al final. */
-export const COST: Record<Band, number> = { white: 1, yellow: 1, orange: 1, green: 2, blue: 2, brown: 2, black: 3, gold: 4 };
+/** Semanas cumplidas que cuesta pasar de cada cinta a la siguiente: fácil al principio, más difícil al final. Diez en total. */
+export const COST: Record<Band, number> = { white: 1, yellow: 1, orange: 1, green: 1, blue: 2, black: 2, gold: 2 };
 const costs = Object.values(COST);
 /** Semanas cumplidas con las que empieza cada cinta. */
 const WEEKS = Object.fromEntries(BANDS.map((b, i) => [b, costs.slice(0, i).reduce((a, n) => a + n, 0)])) as Record<Band, number>;
@@ -177,6 +177,8 @@ export type Seen = { best: number; band: Band; coat: Coat; known: Known | null }
 export function parseSeen(raw: string | null): Seen | null {
   try {
     const s = JSON.parse(raw ?? "null");
+    // La cinta marrón ya no existe: quien la llevaba vuelve a la de antes y sigue con lo suyo.
+    if (s?.band === "brown") s.band = "blue";
     return s && Number.isInteger(s.best) && s.best >= 0 && BANDS.includes(s.band)
       ? { best: s.best, band: s.band, coat: COATS.includes(s.coat) ? s.coat : "gray", known: typeof s.known?.monday === "string" && Number.isInteger(s.known.weeks) ? s.known : null }
       : null;

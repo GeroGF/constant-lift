@@ -325,7 +325,13 @@ function Content(p: Props & { unsent: boolean }) {
   const dates = useMemo(() => p.workouts.map((w) => w.start_time), [p.workouts]);
   const goals = useMemo(() => goalByWeek(dates, p.now, known ? null : start), [dates, p.now, known, start]);
   const streak = useMemo(() => getStreak(dates, marks, phase, injured, p.now), [dates, marks, phase, injured, p.now]);
-  const progress = useMemo(() => getProgress(dates, goals, marks, phase, injured, p.now, p.workouts.length >= MAX_WORKOUTS ? seen?.known : null), [dates, goals, marks, phase, injured, p.now, p.workouts.length, seen]);
+  const progress = useMemo(() => {
+    const all = getProgress(dates, goals, marks, phase, injured, p.now, p.workouts.length >= MAX_WORKOUTS ? seen?.known : null);
+    if (!p.demo) return all;
+    // En la demo solo suman las ocho últimas semanas: así Rupert sigue gris y el color nuevo es una sorpresa.
+    const latest = getProgress(dates, new Map([...goals].slice(-8)), marks, phase, injured, p.now);
+    return { ...latest, history: all.history.map((w) => ({ ...w, gold: false })) };
+  }, [dates, goals, marks, phase, injured, p.now, p.demo, p.workouts.length, seen]);
   const band = progress.band;
   // El color ganado es para siempre, aunque Hevy deje de dar los entrenos de entonces.
   const coat = COATS[Math.max(COATS.indexOf(progress.coat), COATS.indexOf(seen?.coat ?? "gray"))];

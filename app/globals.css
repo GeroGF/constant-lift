@@ -636,7 +636,7 @@ textarea.paper-text:focus-visible { outline: none; }
 .band-card { margin-top: 1.75rem; }
 .band-card h2 { font-size: 2.2rem; }
 .band-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; }
-.stack { flex: none; display: grid; gap: 0.2rem; width: 8.4rem; font: 400 1.05rem/1 var(--display); text-align: center; }
+.stack { flex: none; width: 8.4rem; }
 .stack svg { display: block; width: 100%; height: auto; overflow: visible; }
 .bands { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
 /* La puesta es la grande, esté donde esté. */

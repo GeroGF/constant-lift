@@ -61,7 +61,7 @@ export function StreakCard({ streak, best, count, card }: { streak: Streak; best
 /** Los dos tonos de la tela de cada cinta: la luz y la sombra. La dorada, además, brilla. */
 const DISC: Record<Band, [string, string]> = {
   white: ["#fdfdfe", "#d1d2e4"], yellow: ["#fef033", "#fbbc14"], orange: ["#fd7a18", "#ff4e06"], green: ["#1cd661", "#03aa47"],
-  blue: ["#1a79fd", "#0d4bfb"], brown: ["#b16841", "#80442a"], black: ["#464644", "#282827"], gold: ["url(#gold-light)", "url(#gold-shade)"],
+  blue: ["#1a79fd", "#0d4bfb"], black: ["#464644", "#282827"], gold: ["url(#gold-light)", "url(#gold-shade)"],
 };
 const SHINE = {
   light: [[0, "#e2b550"], [0.2, "#f1c95d"], [0.33, "#fff6bd"], [0.43, "#f3cd62"], [0.68, "#e9bd55"], [0.8, "#fdeb9c"], [1, "#dcae48"]],
@@ -71,7 +71,10 @@ const RX = 70;
 const RY = 19;
 const THICK = 24;
 
-/** Un disco por semana cumplida, apilados de abajo arriba; los que faltan, a rayas. */
+/** Como en una barra, van de dos en dos: una semana cumplida son dos discos. */
+const PLATES = 2;
+
+/** Los discos ganados, apilados de abajo arriba; los que faltan, a rayas. */
 function Stack({ of, on, band }: { of: number; on: number; band: Band }) {
   const [light, shade] = DISC[band];
   const ink = { stroke: "#0b0d18", strokeWidth: 3.5 };
@@ -155,7 +158,7 @@ export function BandCard({ progress, isNew, newCoat, look, coat, ask }: BandProp
               </>
             )}
           </div>
-          {!ask && !top && <div className="stack" aria-hidden="true"><Stack of={of} on={inBand} band={band} />{inBand}/{of}</div>}
+          {!ask && !top && <div className="stack" aria-hidden="true"><Stack of={of * PLATES} on={inBand * PLATES} band={band} /></div>}
         </div>
         <More label={t.more.rules}><p>{b.rule}</p></More>
       </div>

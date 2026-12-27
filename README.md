@@ -150,13 +150,19 @@ Every week with at least one workout keeps your **streak** going, counted the sa
 
 <div align="center">
 
-<img src="docs/headbands.png" alt="The cat with each headband: white, yellow, orange, green, blue, brown, black, gold and sunrise" width="860">
+<img src="docs/headbands.png" alt="The cat with each headband: white, yellow, orange, green, blue, black, gold and sunrise" width="860">
 
 </div>
 
-The **headband** works like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Every week you meet it stacks one plate, and the dashed ones are the weeks you still need. The first colours take one week each, and it gets harder on the way up: gold takes 12 weeks, whether your goal is two workouts or six.
+The **headband** works like karate belts: white, yellow, orange, green, blue, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Every week you meet it stacks two plates, like loading a bar, and the dashed ones are what you still need. The first four take one week each and the last three take two: gold takes 8 weeks, whether your goal is two workouts or six.
 
-Four weeks after that, **Rupert himself changes colour** and you start again from white: grey, orange, brown, cream, black and, for the few who get there, gold. A cat colour is yours for good. Every new headband and every new colour gets its own confetti.
+Two weeks after that, **Rupert himself changes colour** and you start again from white: grey, orange, brown, cream, black and, for the few who get there, gold. A cat colour is yours for good. Every new headband and every new colour gets its own confetti:
+
+<div align="center">
+
+<img src="docs/level.png" alt="Two phone screens. On the left, a new blue headband with confetti. On the right, a new cat: Orange Rupert, yours for good" width="480">
+
+</div>
 
 Been lifting for a while? Your Hevy history counts, so you start with the headband and the colour you've already earned.
 
@@ -181,7 +187,7 @@ Proud of it? **Share my streak** makes a story-sized picture: Rupert on his own 
 
 <div align="center">
 
-<img src="docs/share.png" alt="Two pictures to share: 16 weeks in a row with the gold headband, and 1 week in a row with the sunrise headband, both surrounded by fire" width="480">
+<img src="docs/share.png" alt="Two pictures to share: 16 weeks in a row with the black headband, and 1 week in a row with the sunrise headband, both surrounded by fire" width="480">
 
 </div>
 
@@ -221,7 +227,7 @@ A wooden showcase with twenty-five trophies on glass shelves and three framed me
 
 <div align="center">
 
-<img src="docs/trophies.png" alt="A wooden showcase with trophies on glass shelves and framed medals, some won and some still in the dark" width="860">
+<img src="docs/trophies.png" alt="The trophy corner. At the top, the black headband with half of its plates stacked and the next one still a surprise. Below, a wooden showcase with trophies on glass shelves and framed medals, some won and some still in the dark" width="860">
 
 </div>
 
@@ -237,7 +243,7 @@ Life changes, and your goal should too. At the bottom of the **Calendar** there'
 
 A new goal counts from the next Monday, so changing your mind never touches the weeks you've already earned.
 
-Everything in it comes from things you already do:
+It's built from your own workouts:
 
 <div align="center">
 
@@ -328,6 +334,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `app/dose.tsx` | Sets, reps and weight, each number with its name |
 | `app/start.tsx` | How many days you want to train, while your rhythm is still unknown |
 | `lib/next.ts` | What to train next, and with how much weight |
+| `lib/fresh.ts` | Well-known exercises to suggest for a muscle you've never trained |
 | `lib/band.ts` | The weekly streak, and the headband you earn by meeting your goal |
 | `lib/pose.ts` | What the cat is lifting, from your last workout |
 | `lib/comeback.ts` | Builds the easier session |

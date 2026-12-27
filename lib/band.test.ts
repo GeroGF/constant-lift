@@ -55,17 +55,17 @@ test("sabe qué días de esta semana se ha entrenado", () => {
 });
 
 test("las cintas van en orden, y cada vez cuestan más", () => {
-  assert.deepEqual([0, 1, 2, 3, 5, 7, 9, 12, 15].map(bandFor), ["white", "yellow", "orange", "green", "blue", "brown", "black", "gold", "gold"]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 8, 9].map(bandFor), ["white", "yellow", "orange", "green", "blue", "blue", "black", "gold", "gold"]);
 });
 
 test("después de la dorada, Rupert cambia de color y vuelve la blanca", () => {
-  assert.deepEqual([15, 16, 28, 32, 80].map((w) => [coatFor(w), bandFor(w)]), [["gray", "gold"], ["orange", "white"], ["orange", "gold"], ["brown", "white"], ["gold", "white"]]);
+  assert.deepEqual([9, 10, 18, 20, 50].map((w) => [coatFor(w), bandFor(w)]), [["gray", "gold"], ["orange", "white"], ["orange", "gold"], ["brown", "white"], ["gold", "white"]]);
   assert.deepEqual([coatFor(500), bandFor(500)], ["gold", "gold"], "la última no da más vueltas");
 });
 
 test("faltar baja la cinta, pero no el color", () => {
-  const p = progress(train(4, ...range(4, 20)));
-  assert.deepEqual([p.coat, p.band, p.weeks], ["orange", "white", 16]);
+  const p = progress(train(4, ...range(4, 14)));
+  assert.deepEqual([p.coat, p.band, p.weeks], ["orange", "white", 10]);
 });
 
 test("con más entrenos de los que da Hevy, sigue por donde iba", () => {
@@ -81,8 +81,8 @@ const train = (n: number, ...ago: number[]) => ago.flatMap((w) => Array.from({ l
 
 test("la cinta sube al cumplir el objetivo propio, sean 2 días o 4", () => {
   for (const n of [2, 4]) {
-    const p = progress(train(n, ...range(1, 12)));
-    assert.deepEqual([p.weeks, p.inBand, p.band, p.target], [12, 0, "gold", n], `${n} días`);
+    const p = progress(train(n, ...range(1, 8)));
+    assert.deepEqual([p.weeks, p.inBand, p.band, p.target], [8, 0, "gold", n], `${n} días`);
   }
 });
 
@@ -91,16 +91,16 @@ test("entrenar menos de lo tuyo ni suma ni resta", () => {
 });
 
 test("una semana entera sin ir baja un color, no a la blanca", () => {
-  assert.equal(progress(train(4, ...range(3, 14))).band, "brown", "dos semanas: de la dorada a la marrón");
-  const p = progress(train(4, ...range(2, 13)));
-  assert.deepEqual([p.band, p.weeks], ["black", 9]);
+  assert.equal(progress(train(4, ...range(3, 10))).band, "blue", "dos semanas: de la dorada a la azul");
+  const p = progress(train(4, ...range(2, 9)));
+  assert.deepEqual([p.band, p.weeks], ["black", 6]);
 });
 
 test("vacaciones y lesiones no bajan la cinta, y esta semana aún no cuenta", () => {
-  const dates = train(4, ...range(2, 13));
+  const dates = train(4, ...range(2, 9));
   assert.equal(progress(dates, days(14, 20, "holiday")).band, "gold");
   assert.equal(progress(dates, {}, null, true).band, "gold");
-  assert.equal(progress(train(4, ...range(1, 12))).band, "gold");
+  assert.equal(progress(train(4, ...range(1, 8))).band, "gold");
 });
 
 test("subir el ritmo no convierte en fallos las semanas de antes", () => {
@@ -112,9 +112,9 @@ test("con pocas semanas de datos todavía no hay objetivo", () => {
 });
 
 test("la semana en que se vuelve, el gato lleva el amanecer", () => {
-  assert.equal(lookFor("brown", streak(weeks(0, ...range(2, 9)))), "sunrise");
-  assert.equal(lookFor("brown", streak(weeks(...range(2, 9)))), "brown", "aún no ha vuelto");
-  assert.equal(lookFor("brown", streak(weeks(0, 1, ...range(3, 9)))), "brown", "ya lleva dos semanas");
+  assert.equal(lookFor("blue", streak(weeks(0, ...range(2, 9)))), "sunrise");
+  assert.equal(lookFor("blue", streak(weeks(...range(2, 9)))), "blue", "aún no ha vuelto");
+  assert.equal(lookFor("blue", streak(weeks(0, 1, ...range(3, 9)))), "blue", "ya lleva dos semanas");
   assert.equal(lookFor("white", streak(weeks(0))), "white", "quien empieza no vuelve de nada");
 });
 
@@ -122,6 +122,7 @@ test("lo guardado en el navegador se comprueba antes de usarlo", () => {
   assert.equal(parseSeen("{mal"), null);
   assert.equal(parseSeen('{"best":3,"band":"pink"}'), null);
   assert.deepEqual(parseSeen('{"best":3,"band":"yellow"}'), { best: 3, band: "yellow", coat: "gray", known: null });
+  assert.equal(parseSeen('{"best":3,"band":"brown"}')?.band, "blue", "la marrón ya no existe");
   assert.deepEqual(parseSeen('{"best":3,"band":"gold","coat":"cream","known":{"monday":"2026-12-07","weeks":60}}')?.known, { monday: "2026-12-07", weeks: 60 });
 });
 
