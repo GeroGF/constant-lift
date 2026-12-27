@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 
 /** Lo que ya se arrastra o se escribe, y no debe cambiar de pestaña. */
@@ -16,11 +16,24 @@ type Swipe = {
 };
 
 const $ = (selector: string) => document.querySelector<HTMLElement>(selector);
+const pillAt = (x: number, width: number) => `translateX(${x}px) scaleX(${width / 100})`;
 const shift = (x: number, y = 0) => `translate3d(${x}px, ${y}px, 0)`;
+
+/** Coloca las páginas que esperan justo donde quedarán, y la marca debajo de su pestaña. */
+function place(at: number) {
+  const box = $(".pages");
+  const pill = $(".pill");
+  if (!box || !pill) return;
+  const { left, top, width } = box.getBoundingClientRect();
+  for (const [name, value] of [["--x", left], ["--y", top + scrollY], ["--w", width]] as const) box.style.setProperty(name, `${value}px`);
+  const button = document.querySelectorAll<HTMLElement>(".tabs button")[at];
+  pill.style.transform = pillAt(button.offsetLeft, button.offsetWidth);
+}
 
 /**
  * Las pestañas, una al lado de la otra: la página va pegada al dedo, la vecina entra a la vez
  * y al soltar encaja en la más cercana. Se mueve sin pasar por React hasta que encaja.
+ * Todo lo que asoma ya está pintado de antes (ver `Page`): aquí solo se cambia de sitio.
  */
 export function useSwipe(options: Swipe) {
   const latest = useRef(options);
@@ -28,17 +41,29 @@ export function useSwipe(options: Swipe) {
     latest.current = options;
   });
 
+  // Dónde esperan las vecinas y dónde va la marca de la barra. Cambia al girar el móvil o de idioma.
+  useLayoutEffect(() => {
+    place(latest.current.at);
+    const watch = new ResizeObserver(() => !$(".tabs")?.hasAttribute("data-moving") && place(latest.current.at));
+    for (const el of [$(".tabs"), $("main > header"), $("main > .demo-bar"), $(".pages")]) if (el) watch.observe(el);
+    return () => watch.disconnect();
+  });
+
   useEffect(() => {
     let from: { x: number; y: number } | null = null;
     let drag: ReturnType<typeof begin> | null = null;
     /** Termina de golpe el encaje en marcha, para poder encadenar gestos. */
     let settle: (() => void) | null = null;
+    /** El fondo que asoma en este gesto. */
+    let shown: HTMLElement | null = null;
 
     /** Prepara la página de ahora y las vecinas. Todo lo que se mueve se mide una vez, aquí. */
     function begin() {
       const { at } = latest.current;
+      place(at);
       const nav = $(".tabs")!;
       const pages = [...document.querySelectorAll<HTMLElement>(".pages > .page")];
+      const rooms = [...document.querySelectorAll<HTMLElement>(".pages > .next-room")];
       const now = pages[at];
       const header = $("main > header");
       const bar = $("main > .demo-bar");
@@ -57,11 +82,9 @@ export function useSwipe(options: Swipe) {
       }
       const barStyle = bar && getComputedStyle(bar);
       const barHeight = bar ? bar.offsetHeight + parseFloat(barStyle!.marginTop) + parseFloat(barStyle!.marginBottom) : 0;
-      const pill = nav.appendChild(document.createElement("i"));
-      pill.className = "pill";
+      const pill = $(".pill")!;
       nav.dataset.moving = "";
-      const room = document.body.appendChild(document.createElement("div"));
-      room.className = "next-room";
+      let room: HTMLElement | null = null;
       let next: HTMLElement | null = null;
       let side = 0;
       let x = 0;
@@ -71,9 +94,9 @@ export function useSwipe(options: Swipe) {
         const list: [HTMLElement, string][] = [[now, shift(x)]];
         const other = x + side * width;
         const toWhatIf = at + side === pages.length - 1;
-        if (next) {
+        if (next && room) {
           const lift = bar ? (barHidden ? barHeight : toWhatIf ? -barHeight : 0) : 0;
-          list.push([next, shift(other, scroll - top + lift)], [room, shift(other)]);
+          list.push([next, shift(other, lift - top)], [room, shift(other)]);
           if (header && top !== scroll) list.push([header, shift(other, scroll)]);
         }
         if (bar) {
@@ -84,25 +107,21 @@ export function useSwipe(options: Swipe) {
         const part = Math.min(1, Math.abs(x) / width);
         const a = spots[at];
         const b = next ? spots[at + side] : a;
-        list.push([pill, `translateX(${a.x + (b.x - a.x) * part}px) scaleX(${(a.w + (b.w - a.w) * part) / 100})`]);
+        list.push([pill, pillAt(a.x + (b.x - a.x) * part, a.w + (b.w - a.w) * part)]);
         return list;
       }
 
       function choose(to: number) {
         if (to === side) return;
-        if (next) {
-          next.removeAttribute("data-peek");
-          next.style.transform = "";
+        for (const el of [next, room]) {
+          el?.removeAttribute("data-peek");
+          if (el) el.style.transform = "";
         }
         side = to;
         next = pages[at + side] ?? null;
-        room.hidden = !next;
-        if (!next) return;
-        next.dataset.peek = "";
-        for (const name of ["room", "sky"]) {
-          if (next.dataset[name]) room.dataset[name] = next.dataset[name];
-          else delete room.dataset[name];
-        }
+        room = next && rooms[at + side];
+        shown = room;
+        for (const el of [next, room]) el?.setAttribute("data-peek", "");
       }
 
       function light(x: number) {
@@ -119,13 +138,12 @@ export function useSwipe(options: Swipe) {
       }
 
       function clean() {
-        for (const el of [now, next, header, bar]) if (el) el.style.transform = "";
+        for (const el of [now, next, header, bar, room]) if (el) el.style.transform = "";
         next?.removeAttribute("data-peek");
         bar?.removeAttribute("data-peek");
         if (bar) bar.style.width = "";
         delete nav.dataset.moving;
         buttons.forEach((b) => b.removeAttribute("data-lit"));
-        pill.remove();
       }
 
       /** Encaja en la vecina o vuelve. `speed` es la del dedo al soltar, en píxeles por milisegundo. */
@@ -143,17 +161,22 @@ export function useSwipe(options: Swipe) {
           if (done) return;
           done = true;
           settle = null;
-          if (change) flushSync(() => latest.current.go(at + side, top));
+          // Primero se deja todo donde acabó, para que quitar la animación no enseñe el principio.
+          for (const [el, transform] of finish) el.style.transform = transform;
           for (const m of moves) m.cancel();
+          if (change) flushSync(() => latest.current.go(at + side, top));
           clean();
           if (change) scrollTo({ top, behavior: "instant" });
-          // La sala nueva ya está debajo cuando se quita esta copia.
-          requestAnimationFrame(() => requestAnimationFrame(() => room.remove()));
+          // La sala nueva ya está en el fondo cuando esta copia vuelve a su sitio.
+          const used = room;
+          shown = null;
+          requestAnimationFrame(() => requestAnimationFrame(() => used !== shown && used?.removeAttribute("data-peek")));
         };
         settle = settled;
         moves[0].finished.then(settled, () => {});
       }
 
+      light(0);
       return { move, end, cancel: () => end(0) };
     }
 
@@ -222,7 +245,6 @@ export function useSwipe(options: Swipe) {
       removeEventListener("touchmove", move);
       removeEventListener("touchend", stop);
       removeEventListener("touchcancel", stop);
-      $(".next-room")?.remove();
     };
   }, []);
 }

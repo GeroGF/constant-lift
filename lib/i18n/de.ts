@@ -190,6 +190,7 @@ export const de: Messages = {
     frozen: "Eingefroren, solange du weg bist oder dich erholst.",
     best: (n) => `Dein Rekord: ${n}.`,
   },
+  dose: { sets: (n) => (n === 1 ? "Satz" : "Sätze"), reps: () => "Wdh.", seconds: "Sekunden", meters: "Meter", weight: "Gewicht" },
   band: {
     names: { sunrise: "Morgenrot-Stirnband", white: "Weißes Stirnband", yellow: "Gelbes Stirnband", orange: "Oranges Stirnband", green: "Grünes Stirnband", blue: "Blaues Stirnband", brown: "Braunes Stirnband", black: "Schwarzes Stirnband", gold: "Goldenes Stirnband" },
     fresh: (n) => `Neu: ${n}!`,
@@ -343,7 +344,7 @@ export const de: Messages = {
     busy: { title: "Wenig Zeit", text: "Kurze Einheit, weniger Tage, kein schlechtes Gewissen." },
     days: "Tage pro Woche", none: "Keine", until: "Wieder normal ab",
     explainBuild: "Ab nächstem Montag gilt die neue Zahl, und ich melde mich etwas früher bei dir.",
-    explainBusy: (date) => `Deine Stange verlangt weniger, und ich mache mir später Sorgen. Ab ${date} ist alles wieder wie vorher.`,
+    explainBusy: (date) => `Ab Montag verlangt deine Stange weniger, und ich mache mir schon jetzt später Sorgen. Ab ${date} ist alles wieder wie vorher.`,
     explainKeep: (n) => `Das sind etwa ${n} pro Woche, gelernt aus deinen Trainings.`,
     explainStart: "Das hast du gewählt. Sobald ich deinen Rhythmus kenne, richte ich mich danach.",
   },

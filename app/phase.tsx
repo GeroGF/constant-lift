@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { addDays, dayKey } from "@/lib/calendar";
-import { endPhase, isActive, type Phase, type PhaseKind } from "@/lib/phase";
+import { endPhase, isActive, startPhase, type Phase, type PhaseKind } from "@/lib/phase";
 import { useLang } from "./lang";
 import { DaysPicker } from "./start";
 
@@ -42,7 +42,7 @@ export function Goal({ now, phase, onPhase, learned, start, onStart }: Props) {
     }
     setDays({ ...days, [kind]: picked });
     setUntil(date);
-    onPhase({ kind, days: picked, from: current?.kind === kind ? current.from : today, until: kind === "busy" ? date : null, before });
+    onPhase(startPhase(phase, today, { kind, days: picked, until: kind === "busy" ? date : null, before }));
   }
 
   const options =

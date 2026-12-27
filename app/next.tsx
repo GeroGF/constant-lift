@@ -5,9 +5,9 @@ import type { Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
 import type { Kind, Worked } from "@/lib/muscles";
 import { planNext, tipFor, whoseTurn, type Group, type Mode, type NextExercise } from "@/lib/next";
+import { Dose } from "./dose";
 import { useLang } from "./lang";
 import { useSave } from "./save";
-import { amount } from "./session";
 import { UnitToggle } from "./unit";
 
 type Props = {
@@ -36,11 +36,6 @@ export function Next({ now, workouts, kinds, worked, assisted, mode, unit, onUni
   const muscle = (m: string) => (t.muscles as Record<string, string>)[m] ?? m;
   const muscles = [...new Set(plan.exercises.flatMap((e) => worked[e.exercise_template_id]?.main ?? []))].map(muscle);
   const errors: Record<string, string> = t.session.errors;
-
-  const dose = (e: NextExercise) => {
-    const best = top(e);
-    return `${amount(e, t, best)}${best.weight_kg ? `, ${f.weight(best.weight_kg, unit)}` : ""}`;
-  };
 
   /** De dónde sale lo que se propone, comparado con la última vez. */
   function before(e: NextExercise) {
@@ -80,17 +75,15 @@ export function Next({ now, workouts, kinds, worked, assisted, mode, unit, onUni
               <li key={e.exercise_template_id}>
                 <span>{e.title}</span>
                 <span className="muted">{before(e)}</span>
-                <span data-way={way || undefined}>
-                  {way && <><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={way === "up" ? "M8 14V2M3 7l5-5 5 5" : "M8 2v12M3 9l5 5 5-5"} /></svg><span className="sr-only">{n[way]} </span></>}
-                  {dose(e)}
-                </span>
+                <Dose sets={e.sets.length} set={top(e)} unit={unit} way={way || undefined} />
               </li>
             );
           })}
         </ul>
         {tip && (
           <div className="tip" data-added={added ? "" : undefined}>
-            <p><strong>{n.tip}</strong> {tip.exercise.title}{!added && `, ${dose(tip.exercise)}`}</p>
+            <p><strong>{n.tip}</strong> {tip.exercise.title}</p>
+            {!added && <Dose sets={tip.exercise.sets.length} set={top(tip.exercise)} unit={unit} />}
             <p className="small">{n.tipWhy(`${muscle(tip.muscle)} ${tip.sets}`, `${muscle(tip.top)} ${tip.topSets}`)}</p>
             <button onClick={() => setAddedTo(added ? null : group)}>{added ? n.remove : n.add}</button>
           </div>

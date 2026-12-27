@@ -612,7 +612,8 @@ function Content(p: Props & { unsent: boolean }) {
           onClose={() => setReading(null)}
         />
       )}
-      <nav className="tabs" aria-label={t.sections}>
+      <nav className="tabs" aria-label={t.sections} data-pill={pages.waiting ? "" : undefined}>
+        {pages.waiting && <i className="pill" aria-hidden="true" />}
         {TABS.map(({ name, icon }) => (
           <button key={name} aria-current={tab === name ? "page" : undefined} onClick={() => go(name)}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -689,7 +690,7 @@ function Content(p: Props & { unsent: boolean }) {
         {ready && (
           <>
         <Page {...pages.of("Calendar")} room={ROOMS["Calendar"]} sky={skyOf("Calendar")}>
-          <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? learned?.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
+          <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from) => targetForWeek(phase, from, goals.get(from) ?? learned?.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
           <div id="phase">
             {learned === null ? (
               <AskDays onDays={changeStart} />

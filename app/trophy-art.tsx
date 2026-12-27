@@ -38,7 +38,8 @@ export const heightOf = (id: Trophy) => {
   return Math.min(h * 0.038, (9.4 * h) / w);
 };
 
-export function TrophyArt({ id }: { id: Trophy }) {
+/** `dark` es la silueta de los que aún no se han ganado: ya viene pintada, que en un iPhone los filtros pesan. */
+export function TrophyArt({ id, dark }: { id: Trophy; dark?: boolean }) {
   const [w, h] = SIZE[id];
-  return <img className="art" src={`/trophies/${id}.webp`} width={w} height={h} alt="" />;
+  return <img className="art" src={`/trophies/${id}${dark ? "-dark" : ""}.webp`} width={w} height={h} alt="" />;
 }

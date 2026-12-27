@@ -235,6 +235,8 @@ Life changes, and your goal should too. At the bottom of the **Calendar** there'
 | **Keep my rhythm** | The weights and days you're used to |
 | **I'm short on time** | Your three main exercises with fewer sets, fewer days a week or none, and a date to go back to normal. Exams don't count against you |
 
+A new goal counts from the next Monday, so changing your mind never touches the weeks you've already earned.
+
 Everything in it comes from things you already do:
 
 <div align="center">
@@ -321,6 +323,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
 | `lib/phase.ts` | What you want right now, and your goal for the week |
 | `app/level.tsx` | The moment you earn a headband or a cat colour |
+| `app/dose.tsx` | Sets, reps and weight, each number with its name |
 | `app/start.tsx` | How many days you want to train, while your rhythm is still unknown |
 | `lib/next.ts` | What to train next, and with how much weight |
 | `lib/band.ts` | The weekly streak, and the headband you earn by meeting your goal |

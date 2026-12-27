@@ -12,7 +12,11 @@ export type Phase = {
   until: string | null;
   /** Cómo entrenaba antes, para volver a eso cuando termine. */
   before: { usual: number; limit: number };
+  /** Las fases de antes, para no cambiar el objetivo de aquellas semanas. */
+  earlier?: Earlier[];
 };
+type Earlier = { from: string; until: string; days: number };
+const EARLIER_MAX = 40;
 
 const MEMORY_DAYS = 56;
 const parseKey = (key: string) => {
@@ -36,7 +40,8 @@ export function parsePhase(raw: string | null): Phase | null {
     const isDay = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
     const ok =
       p && ["build", "busy"].includes(p.kind) && Number.isInteger(p.days) && p.days >= 0 && p.days <= 7 &&
-      isDay(p.from) && (p.until === null || isDay(p.until)) && p.before?.usual > 0 && p.before?.limit > 0;
+      isDay(p.from) && (p.until === null || isDay(p.until)) && p.before?.usual > 0 && p.before?.limit > 0 &&
+      (p.earlier === undefined || (Array.isArray(p.earlier) && p.earlier.length <= EARLIER_MAX && p.earlier.every((e: Earlier | null) => isDay(e?.from) && isDay(e?.until) && Number.isInteger(e?.days) && e!.days >= 0 && e!.days <= 7)));
     return ok ? (p as Phase) : null;
   } catch {
     return null;
@@ -76,17 +81,40 @@ export function plan(phase: Phase | null, today: string, learned: { usual: numbe
   return resting;
 }
 
-/** El objetivo de una semana concreta, también de las pasadas. */
-export function targetForWeek(phase: Phase | null, monday: string, sunday: string, learned: number) {
+/**
+ * El objetivo de una semana concreta, también de las pasadas. `learned` es el que tenía esa semana
+ * según sus entrenos. Lo elegido vale desde el lunes siguiente (o desde hoy, si es lunes): así,
+ * cambiar de idea nunca cambia lo que ya se ha ganado o perdido.
+ */
+export function targetForWeek(phase: Phase | null, monday: string, learned: number) {
   if (!phase) return learned;
-  if (sunday < phase.from) return phase.before.usual;
-  // Subir empieza el lunes siguiente; bajar, desde ya.
-  if (phase.kind === "build" && monday < phase.from) return phase.before.usual;
-  if (phase.until === null || monday < phase.until) return phase.days;
+  if (monday >= phase.from && (phase.until === null || monday < phase.until)) return phase.days;
+  const old = phase.earlier?.find((e) => monday >= e.from && monday < e.until);
+  if (old) return old.days;
   return remembers(phase, monday) ? phase.before.usual : learned;
+}
+
+/** Lo que se eligió hasta hoy, para que las semanas de entonces sigan contando igual. */
+function past(phase: Phase | null, today: string): Earlier[] {
+  if (!phase) return [];
+  const until = phase.until !== null && phase.until < today ? phase.until : today;
+  const last = phase.from < until ? [{ from: phase.from, until, days: phase.days }] : [];
+  // Después de una época floja, las semanas siguientes contaron como antes de ella.
+  const memory = phase.until !== null && remembers(phase, phase.until) ? dayKey(addDays(parseKey(phase.until), MEMORY_DAYS)) : null;
+  const after = memory && phase.until! < today ? [{ from: phase.until!, until: memory < today ? memory : today, days: phase.before.usual }] : [];
+  return [...(phase.earlier ?? []), ...last, ...after].slice(-EARLIER_MAX);
+}
+
+/** Lo que se acaba de elegir. Cambiar solo la fecha de vuelta no empieza una fase nueva. */
+export function startPhase(phase: Phase | null, today: string, next: Pick<Phase, "kind" | "days" | "until" | "before">): Phase {
+  const same = isActive(phase, today) && phase.kind === next.kind && (phase.days === next.days || phase.from === today);
+  const earlier = same ? phase.earlier : past(phase, today);
+  return { ...next, from: same ? phase.from : today, ...(earlier?.length && { earlier }) };
 }
 
 /** Termina la fase hoy, recordando cómo entrenaba antes. */
 export function endPhase(phase: Phase, today: string): Phase | null {
-  return phase.from >= today ? null : { ...phase, until: today };
+  if (phase.from < today) return { ...phase, until: today };
+  // Elegida y quitada el mismo día: como si nada, salvo que hubiera otras antes.
+  return phase.earlier?.length ? { ...phase, kind: "build", until: today } : null;
 }

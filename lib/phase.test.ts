@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countedDays, endPhase, parsePhase, plan, targetForWeek, type Phase } from "./phase";
+import { countedDays, endPhase, parsePhase, plan, startPhase, targetForWeek, type Phase } from "./phase";
 
 const learned = { usual: 4, limit: 5 };
 const exams: Phase = { kind: "busy", days: 1, from: "2027-01-06", until: "2027-01-25", before: learned };
@@ -21,11 +21,29 @@ test("al subir, el límite nunca es más laxo que antes", () => {
 });
 
 test("cada semana usa el objetivo que tenía entonces", () => {
-  assert.equal(targetForWeek(exams, "2026-12-28", "2027-01-03", 2), 4);
-  assert.equal(targetForWeek(exams, "2027-01-04", "2027-01-10", 2), 1);
-  assert.equal(targetForWeek(exams, "2027-01-25", "2027-01-31", 2), 4);
-  assert.equal(targetForWeek(build, "2027-01-04", "2027-01-10", 4), 4);
-  assert.equal(targetForWeek(build, "2027-01-11", "2027-01-17", 4), 5);
+  assert.equal(targetForWeek(exams, "2026-12-28", 5), 5, "las de antes no cambian");
+  assert.equal(targetForWeek(exams, "2027-01-04", 4), 4, "elegida un miércoles: desde el lunes");
+  assert.equal(targetForWeek(exams, "2027-01-11", 2), 1);
+  assert.equal(targetForWeek(exams, "2027-01-25", 2), 4);
+  assert.equal(targetForWeek(build, "2027-01-04", 4), 4);
+  assert.equal(targetForWeek(build, "2027-01-11", 4), 5);
+});
+
+test("elegir otra cosa no toca ninguna semana ya empezada", () => {
+  const mondays = ["2026-12-21", "2026-12-28", "2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01"];
+  const seen = (p: Phase | null) => mondays.map((m, i) => targetForWeek(p, m, 3 + (i % 3)));
+  const today = "2027-02-03";
+  for (const now of [null, exams, build, { ...build, from: "2027-01-06", days: 7 }, startPhase(build, "2027-01-20", { ...exams, until: "2027-02-20" })]) {
+    const next = [
+      startPhase(now, today, { kind: "build", days: 6, until: null, before: learned }),
+      startPhase(now, today, { kind: "busy", days: 0, until: "2027-03-01", before: learned }),
+      ...(now && (now.until === null || now.until > today) ? [endPhase(now, today)] : []),
+    ];
+    for (const p of next) {
+      assert.deepEqual(seen(p), seen(now), JSON.stringify([now, p]));
+      assert.deepEqual(parsePhase(JSON.stringify(p)), p);
+    }
+  }
 });
 
 test("terminar una fase el mismo día la borra; otro día, la recuerda", () => {

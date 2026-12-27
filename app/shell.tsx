@@ -7,7 +7,7 @@ import { TOUR_EVENT } from "./tour";
 
 export type ErrorCode = keyof Messages["errors"];
 
-export function Header({ username, connected = false, help = false }: { username?: string; connected?: boolean; help?: boolean }) {
+export function Header({ username, connected = false, help = false, join = false }: { username?: string; connected?: boolean; help?: boolean; join?: boolean }) {
   const { t } = useLang();
   return (
     <header className="top">
@@ -18,6 +18,14 @@ export function Header({ username, connected = false, help = false }: { username
       <LangPicker />
       <ThemeToggle />
       {help && <button className="icon help" aria-label={t.tour.open} title={t.tour.open} onClick={() => dispatchEvent(new Event(TOUR_EVENT))}>?</button>}
+      {join && (
+        <a className="join" href="/api/auth/hevy/login" aria-label={t.landing.connect} title={t.landing.connect}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 7V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-2M4 12h10M10.5 8.5 14 12l-3.5 3.5" />
+          </svg>
+          <span>{t.landing.connect}</span>
+        </a>
+      )}
       {connected && (
         <form action="/api/auth/hevy/logout" method="post">
           <button className="quiet" aria-label={t.header.disconnect} title={t.header.disconnect}>

@@ -1,21 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CUTS, planComeback, suggestedCut, type PlannedExercise, type Unit } from "@/lib/comeback";
+import { CUTS, planComeback, suggestedCut, type Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
-import type { Messages } from "@/lib/i18n";
+import { Dose } from "./dose";
 import { useLang } from "./lang";
 import { More } from "./more";
 import { useSave } from "./save";
 import { UnitToggle } from "./unit";
-
-/** Series por repeticiones, según la serie que se pida (la primera, si no se dice). */
-export const amount = (e: PlannedExercise, t: Messages, s = e.sets[0]) => {
-  if (s.reps) return `${e.sets.length} × ${s.reps}`;
-  if (s.duration_seconds) return `${e.sets.length} × ${s.duration_seconds} s`;
-  if (s.distance_meters) return `${e.sets.length} × ${s.distance_meters} m`;
-  return t.session.sets(e.sets.length);
-};
 
 type Props = { day: number; workouts: HevyWorkout[]; assisted: string[]; unit: Unit; onUnit: (unit: Unit) => void; hurt: boolean; onHurt: (hurt: boolean) => void; demo?: boolean };
 
@@ -75,7 +67,7 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
                 <span className="muted">
                   {s.was(e.setsBefore, e.weightBefore ? f.weight(e.weightBefore, unit) : null)}
                 </span>
-                <span>{amount(e, t)}{e.sets[0].weight_kg ? `, ${f.weight(e.sets[0].weight_kg, unit)}` : ""}</span>
+                <Dose sets={e.sets.length} set={e.sets[0]} unit={unit} />
               </li>
             ))}
           </ul>

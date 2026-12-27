@@ -188,6 +188,7 @@ export const pt: Messages = {
     frozen: "Congelada enquanto você está fora ou se recuperando.",
     best: (n) => `Seu recorde: ${n}.`,
   },
+  dose: { sets: (n) => (n === 1 ? "série" : "séries"), reps: (n) => (n === 1 ? "repetição" : "repetições"), seconds: "segundos", meters: "metros", weight: "peso" },
   band: {
     names: { sunrise: "Faixa do amanhecer", white: "Faixa branca", yellow: "Faixa amarela", orange: "Faixa laranja", green: "Faixa verde", blue: "Faixa azul", brown: "Faixa marrom", black: "Faixa preta", gold: "Faixa dourada" },
     fresh: (n) => `Nova! ${n}`,
@@ -341,7 +342,7 @@ export const pt: Messages = {
     busy: { title: "Estou sem tempo", text: "Treino curto, menos dias e sem culpa." },
     days: "Dias por semana", none: "Nenhum", until: "Volta ao normal em",
     explainBuild: "Sua barra vai pedir o novo número a partir da próxima segunda, e eu pergunto um pouco antes se você faltar.",
-    explainBusy: (date) => `Sua barra pede menos e eu espero mais antes de me preocupar. Em ${date}, tudo volta a ser como antes.`,
+    explainBusy: (date) => `A partir de segunda sua barra pede menos, e eu já espero mais antes de me preocupar. Em ${date}, tudo volta a ser como antes.`,
     explainKeep: (n) => `São uns ${n} por semana, de acordo com seus treinos.`,
     explainStart: "Foi você que escolheu. Quando eu conhecer seu ritmo, vou seguir ele.",
   },

@@ -31,7 +31,7 @@ type Props = {
   draft: Draft | null;
   onDraft: (draft: Draft | null) => void;
   /** Entrenos que se pedían en una semana concreta. */
-  targetOf: (monday: string, sunday: string) => number;
+  targetOf: (monday: string) => number;
   /** Otra hoja clavada debajo de las demás. */
   children: ReactNode;
 };
@@ -118,7 +118,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
             const done = week.reduce((n, d) => n + (byDay.get(d.key)?.length ?? 0), 0);
             const explained = week.filter((d) => marks[d.key] && !byDay.has(d.key));
             const unlogged = explained.filter((d) => marks[d.key] === "trained").length;
-            const target = usual === null ? null : weekTarget(targetOf(week[0].key, week[6].key), explained.length - unlogged);
+            const target = usual === null ? null : weekTarget(targetOf(week[0].key), explained.length - unlogged);
             const over = week[6].key < todayKey;
             // La primera semana está a medias y no se puede juzgar.
             const judged = over && week[0].key > dayKey(firstDay);

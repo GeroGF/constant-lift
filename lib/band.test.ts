@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { bandFor, coatFor, getProgress, getStreak, goalByWeek, lookFor, parseSeen } from "./band";
 import type { Marks } from "./marks";
-import type { Phase } from "./phase";
+import { startPhase, type Phase } from "./phase";
 
 const NOW = new Date(2026, 11, 25, 20).getTime(); // viernes
 /** Un entreno el miércoles de cada una de estas semanas: 0 es esta, 1 la pasada… */
@@ -123,4 +123,14 @@ test("lo guardado en el navegador se comprueba antes de usarlo", () => {
   assert.equal(parseSeen('{"best":3,"band":"pink"}'), null);
   assert.deepEqual(parseSeen('{"best":3,"band":"yellow"}'), { best: 3, band: "yellow", coat: "gray", known: null });
   assert.deepEqual(parseSeen('{"best":3,"band":"gold","coat":"cream","known":{"monday":"2026-12-07","weeks":60}}')?.known, { monday: "2026-12-07", weeks: 60 });
+});
+
+test("la cinta no depende de lo que se elija ahora", () => {
+  // Cinco días al principio, y después cuatro.
+  const dates = [...train(4, ...range(0, 8)), ...train(5, ...range(9, 16))];
+  const before = { usual: 4, limit: 5 };
+  const now = "2026-12-25";
+  const [mine, ...others] = [null, startPhase(null, now, { kind: "build", days: 4, until: null, before }), startPhase(null, now, { kind: "busy", days: 2, until: "2027-01-15", before }), startPhase(null, now, { kind: "busy", days: 0, until: "2027-01-15", before })]
+    .map((phase) => progress(dates, {}, phase));
+  for (const p of others) assert.deepEqual([p.band, p.weeks, p.target], [mine.band, mine.weeks, mine.target]);
 });

@@ -187,6 +187,7 @@ export const en = {
     frozen: "Frozen while you're away or recovering.",
     best: (n: number) => `Your best: ${n}.`,
   },
+  dose: { sets: (n: number): string => (n === 1 ? "set" : "sets"), reps: (n: number): string => (n === 1 ? "rep" : "reps"), seconds: "seconds", meters: "metres", weight: "weight" },
   band: {
     names: { sunrise: "Sunrise headband", white: "White headband", yellow: "Yellow headband", orange: "Orange headband", green: "Green headband", blue: "Blue headband", brown: "Brown headband", black: "Black headband", gold: "Gold headband" },
     fresh: (n: string) => `New: ${n}!`,
@@ -340,7 +341,7 @@ export const en = {
     busy: { title: "I'm short on time", text: "A short session, fewer days, no guilt." },
     days: "Days a week", none: "None", until: "Back to normal on",
     explainBuild: "Your bar asks for the new number from next Monday, and I'll check on you a little sooner.",
-    explainBusy: (date: string) => `Your bar asks for less and I wait longer before worrying. On ${date} everything goes back to how you trained before.`,
+    explainBusy: (date: string) => `Your bar asks for less from Monday, and I already wait longer before worrying. On ${date} everything goes back to how you trained before.`,
     explainKeep: (n: number) => `That's about ${n} a week, learned from your workouts.`,
     explainStart: "You chose it. Once I know your rhythm, I'll go by that.",
   },

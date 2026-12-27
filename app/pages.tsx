@@ -5,7 +5,7 @@ import type { Tab } from "./tour";
 
 /**
  * Las cuatro pestañas. Solo cuenta la que se ve; en el móvil, las demás se preparan cuando la
- * página ya está quieta y esperan escondidas, para que al deslizar entren a la primera.
+ * página ya está quieta y esperan pintadas debajo del fondo, para que al deslizar entren a la primera.
  */
 export function usePages(ready: boolean, tab: Tab, changes: unknown[]) {
   const [waiting, setWaiting] = useState(false);
@@ -30,7 +30,13 @@ type Props = { now: boolean; waiting: boolean; version: number; room?: string; s
 export const Page = memo(
   function Page({ now, waiting, room, sky, children }: Props) {
     if (!now && !waiting) return null;
-    return <div className="page" data-now={now ? "" : undefined} data-room={room} data-sky={sky}>{children}</div>;
+    return (
+      <>
+        {/* El fondo de cada sala, listo debajo de la página para cuando se deslice. */}
+        {waiting && <div className="next-room" data-room={room} data-sky={sky} />}
+        <div className="page" data-now={now ? "" : undefined} data-warm={waiting ? "" : undefined} data-room={room} data-sky={sky} inert={!now}>{children}</div>
+      </>
+    );
   },
   (a, b) => !a.now && !b.now && a.waiting === b.waiting && a.version === b.version,
 );

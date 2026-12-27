@@ -155,7 +155,7 @@ export function getProgress(dates: string[], goals: Map<string, number>, marks: 
     const week = weekOf(parse(monday));
     done = week.reduce((n, d) => n + (trained.get(d) ?? 0), 0);
     const free = week.filter((d) => marks[d] && !trained.has(d)).length;
-    target = weekTarget(targetForWeek(phase, monday, week[6], goal), free);
+    target = weekTarget(targetForWeek(phase, monday, goal), free);
     const met = done > 0 && done >= target;
     const reason = done === 0 && excused(week, marks, phase, injured, last);
     if (met) weeks++;

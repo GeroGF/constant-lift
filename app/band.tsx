@@ -163,14 +163,14 @@ export function BandCard({ progress, isNew, newCoat, look, coat, ask }: BandProp
         {row.map((name) => {
           if (name === "cat") return (
             <li key={name} data-secret="">
-              <div className="belt next-cat"><img src="/mascot-double.webp" alt="" width="720" height="650" /><b aria-hidden="true">?</b></div>
+              <div className="belt next-cat"><img src="/headbands/cat-dark.webp" alt="" width="380" height="345" /><b aria-hidden="true">?</b></div>
               <strong>{b.secret}</strong>
             </li>
           );
           const secret = name !== "sunrise" && BANDS.indexOf(name) > at;
           return (
             <li key={name} data-secret={secret ? "" : undefined} aria-current={name === worn ? "step" : undefined}>
-              <div className="belt"><img src={`/headbands/${name}.webp`} alt="" width="320" height="118" />{secret && <b aria-hidden="true">?</b>}</div>
+              <div className="belt"><img src={`/headbands/${name}${secret ? "-dark" : ""}.webp`} alt="" width="320" height="118" />{secret && <b aria-hidden="true">?</b>}</div>
               <strong>{secret ? b.secret : b.names[name]}</strong>
             </li>
           );

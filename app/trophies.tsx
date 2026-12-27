@@ -30,7 +30,7 @@ export function Trophies({ earned, nick, rarity }: { earned: Earned; nick: strin
       <li key={id} data-trophy={id} data-locked={won ? undefined : ""} data-rise={RAISED.has(id) ? "" : undefined} style={{ "--h": `${heightOf(id)}rem` } as React.CSSProperties}>
         <button onClick={() => setOpen(id)}>
           <span className="piece">
-            <TrophyArt id={id} />
+            <TrophyArt id={id} dark={!won} />
             {!won && <b aria-hidden="true">?</b>}
           </span>
           <span className="tag">
