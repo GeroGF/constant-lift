@@ -1,6 +1,6 @@
 "use client";
 
-import { BANDS, nextBand, WEEKS, type Look, type Progress, type Streak } from "@/lib/band";
+import { BANDS, COATS, COST, type Band, type Coat, type Look, type Progress, type Streak } from "@/lib/band";
 import { useState } from "react";
 import { More } from "./more";
 import { useLang } from "./lang";
@@ -58,37 +58,115 @@ export function StreakCard({ streak, best, count, card }: { streak: Streak; best
   );
 }
 
+/** Los dos tonos de la tela de cada cinta: la luz y la sombra. La dorada, además, brilla. */
+const DISC: Record<Band, [string, string]> = {
+  white: ["#fdfdfe", "#d1d2e4"], yellow: ["#fef033", "#fbbc14"], orange: ["#fd7a18", "#ff4e06"], green: ["#1cd661", "#03aa47"],
+  blue: ["#1a79fd", "#0d4bfb"], brown: ["#b16841", "#80442a"], black: ["#464644", "#282827"], gold: ["url(#gold-light)", "url(#gold-shade)"],
+};
+const SHINE = {
+  light: [[0, "#e2b550"], [0.2, "#f1c95d"], [0.33, "#fff6bd"], [0.43, "#f3cd62"], [0.68, "#e9bd55"], [0.8, "#fdeb9c"], [1, "#dcae48"]],
+  shade: [[0, "#b98527"], [0.33, "#ecc766"], [0.45, "#cd9b35"], [0.8, "#e2b550"], [1, "#b98527"]],
+} as const;
+const RX = 70;
+const RY = 19;
+const THICK = 24;
+
+/** Un disco por semana cumplida, apilados de abajo arriba; los que faltan, a rayas. */
+function Stack({ of, on, band }: { of: number; on: number; band: Band }) {
+  const [light, shade] = DISC[band];
+  const ink = { stroke: "#0b0d18", strokeWidth: 3.5 };
+  const topOf = (i: number) => RY + 4 + (of - i - 1) * THICK;
+  const sideOf = (i: number) => `M4 ${topOf(i)}v${THICK}a${RX} ${RY} 0 0 0 ${2 * RX} 0v${-THICK}`;
+  const height = 2 * (RY + 4) + of * THICK;
+  const discs = Array.from({ length: of }, (_, i) => i);
+  const last = topOf(on - 1);
+  return (
+    <svg viewBox={`0 0 148 ${height}`} width="148" height={height}>
+      {band === "gold" && (
+        <defs>
+          {(["light", "shade"] as const).map((k) => (
+            <linearGradient key={k} id={`gold-${k}`} gradientUnits="userSpaceOnUse" x1="4" y1="0" x2="144" y2="16">
+              {SHINE[k].map(([at, color]) => <stop key={at} offset={at} stopColor={color} />)}
+            </linearGradient>
+          ))}
+        </defs>
+      )}
+      {/* El borde blanco de las cintas, como línea: Safari no aplica filtros dentro de un SVG. */}
+      {on > 0 && <path d={`M4 ${last}v${on * THICK}a${RX} ${RY} 0 0 0 ${2 * RX} 0v${-on * THICK}a${RX} ${RY} 0 0 0 ${-2 * RX} 0z`} fill="none" stroke="#fff" strokeWidth="7" />}
+      <g>
+        {discs.slice(0, on).map((i) => {
+          const y = topOf(i);
+          return (
+            <g key={i}>
+              <path d={`${sideOf(i)}z`} fill={light} />
+              <path d={`M4 ${y + 15}C24 ${y + 35} 62 ${y + 39} 88 ${y + 32}S132 ${y + 15} 144 ${y + 5}V${y + THICK}A${RX} ${RY} 0 0 1 4 ${y + THICK}Z`} fill={shade} />
+              <path d={`${sideOf(i)}z`} fill="none" {...ink} />
+              <ellipse cx="74" cy={y} rx={RX} ry={RY} fill={light} {...ink} />
+            </g>
+          );
+        })}
+        {on > 0 && (
+          <>
+            <path d={`M24 ${last}a50 12.5 0 0 0 100 0a50 9 0 0 1-100 0z`} fill={shade} />
+            <ellipse cx="74" cy={last} rx="50" ry="12.5" fill="none" stroke="#0b0d18" strokeWidth="2" opacity="0.35" />
+            <ellipse cx="74" cy={last} rx="13" ry="4.5" fill="#0b0d18" />
+          </>
+        )}
+      </g>
+      <g fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="8 6">
+        {discs.slice(on).map((i) => <path key={i} d={sideOf(i)} />)}
+        {on < of && <ellipse cx="74" cy={topOf(of - 1)} rx={RX} ry={RY} />}
+      </g>
+    </svg>
+  );
+}
+
+type BandProps = { progress: Progress; isNew: boolean; newCoat: boolean; look: Look; coat: Coat; ask: boolean };
+
 /** Las cintas ganadas, la siguiente y las que aún son sorpresa, y cuánto falta para subir. */
-export function BandCard({ progress, isNew, look }: { progress: Progress; isNew: boolean; look: Look }) {
+export function BandCard({ progress, isNew, newCoat, look, coat, ask }: BandProps) {
   const { t } = useLang();
   const b = t.band;
-  const { band, weeks, done, target } = progress;
-  const next = nextBand(band);
+  const { band, inBand, done, target } = progress;
   // La semana de la vuelta se lleva la del amanecer, y después vuelve la propia.
   const back = look === "sunrise";
   const worn: Look = back ? "sunrise" : band;
-  // Siempre tres: normalmente la anterior, la puesta y la siguiente. Las que faltan por ganar, en sombra.
   const at = BANDS.indexOf(band);
-  const start = Math.min(Math.max(at - 1, 0), BANDS.length - 3);
-  const row: Look[] = back ? ["sunrise", ...BANDS.slice(at, at + 2)] : BANDS.slice(start, start + 3);
-  const from = WEEKS[band];
-  // Lo que se lleva de esta semana también llena un trozo: así cada entreno se nota.
-  const started = target > 0 && done < target ? done / target : 0;
-  const percent = next ? ((weeks - from + started) / (WEEKS[next] - from)) * 100 : 100;
+  const gold = band === "gold";
+  // Después de la última dorada, la de Rupert dorado, ya no queda nada.
+  const top = gold && coat === COATS.at(-1);
+  const of = COST[band];
+  const left = of - inBand;
+  // Siempre tres: normalmente la anterior, la puesta y la siguiente. Tras la dorada, lo que viene es otro Rupert.
+  const start = Math.min(Math.max(at - 1, 0), BANDS.length - (gold && !top ? 2 : 3));
+  const row: (Look | "cat")[] = back ? ["sunrise", ...BANDS.slice(at, at + 2)] : BANDS.slice(start, start + 3);
+  if (gold && !top) row.push("cat");
   return (
     <section id="band" className="band-card" data-new={isNew && !back ? "" : undefined} aria-labelledby="band-title">
       <div>
-        <h2 id="band-title">{isNew && !back ? b.fresh(b.names[band]) : b.names[worn]}</h2>
-        {target === 0 && weeks === 0 ? <p>{t.needWeeks}</p> : (
-          <>
-            <p>{back && `${b.returns(b.names[band])} `}{next ? b.next(WEEKS[next] - weeks) : b.top} {target > 0 && (done >= target ? b.counted : b.week(done, target))}</p>
-            <div className="meter" aria-hidden="true"><i style={{ width: `${percent}%` }} /></div>
-          </>
-        )}
+        <div className="band-top">
+          <div>
+            <h2 id="band-title">{newCoat ? b.newCoat : isNew && !back ? b.fresh(b.names[band]) : b.names[worn]}</h2>
+            {/* Sin objetivo no hay nada que contar todavía. */}
+            {ask ? <p>{t.start.band}</p> : (
+              <>
+                <p>{back && `${b.returns(b.names[band])} `}{top ? b.top : gold ? b.nextCat(left) : b.next(left)}</p>
+                {target > 0 && <p>{done >= target ? b.counted : b.week(done, target)}</p>}
+              </>
+            )}
+          </div>
+          {!ask && !top && <div className="stack" aria-hidden="true"><Stack of={of} on={inBand} band={band} />{inBand}/{of}</div>}
+        </div>
         <More label={t.more.rules}><p>{b.rule}</p></More>
       </div>
       <ol className="bands" data-worn={row.indexOf(worn)}>
         {row.map((name) => {
+          if (name === "cat") return (
+            <li key={name} data-secret="">
+              <div className="belt next-cat"><img src="/mascot-double.webp" alt="" width="720" height="650" /><b aria-hidden="true">?</b></div>
+              <strong>{b.secret}</strong>
+            </li>
+          );
           const secret = name !== "sunrise" && BANDS.indexOf(name) > at;
           return (
             <li key={name} data-secret={secret ? "" : undefined} aria-current={name === worn ? "step" : undefined}>

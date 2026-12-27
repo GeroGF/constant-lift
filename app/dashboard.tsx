@@ -8,9 +8,9 @@ import { kindOf, type Kind, type MuscleStatus } from "@/lib/muscles";
 import { Calendar, KINDS, type Draft } from "./calendar";
 import { addDays, dayKey } from "@/lib/calendar";
 import { daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, unexplainedDays, type Marks, type Trip } from "@/lib/marks";
-import { countedDays, isActive, parsePhase, plan, targetForWeek, type Phase } from "@/lib/phase";
+import { countedDays, isActive, parsePhase, plan, targetForWeek, type Phase, limitFor, parseStart } from "@/lib/phase";
 import { useLang } from "./lang";
-import { BANDS, getProgress, getStreak, goalByWeek, lookFor, parseSeen } from "@/lib/band";
+import { BANDS, COATS, type Band, getProgress, getStreak, goalByWeek, lookFor, parseSeen } from "@/lib/band";
 import { breakLevel } from "@/lib/rhythm";
 import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
@@ -22,15 +22,20 @@ import { Envelope, LetterBox, LetterStage } from "./letter";
 import { NoteCard } from "./note";
 import type { Card } from "./share";
 import { poseFor } from "@/lib/pose";
-import { byRarity, findNickname, nicknameId, pastNicknames, rarityOf } from "@/lib/nickname";
+import { byRarity, findNickname, nicknameId, nicknameSessions, pastNicknames, rarityOf } from "@/lib/nickname";
 import { Tour, TOUR_EVENT, tourSeen, type Tab } from "./tour";
+import { LevelStage, type Rise } from "./level";
 import { Trophies, TrophyStage } from "./trophies";
 import { findTrophies, keep, parseEarned, toCelebrate, type Earned } from "@/lib/trophies";
 import { LETTERS_MAX, parseLetters, parseNote, wantsAnother, type Note } from "@/lib/note";
-import { PhasePicker } from "./phase";
+import { whoseTurn } from "@/lib/next";
+import { Next } from "./next";
+import { Goal } from "./phase";
+import { AskDays, DaysPicker, Learning, LEARNING_WEEKS } from "./start";
 import { Mascot, type Mood } from "./mascot";
 import { BandCard, StreakCard } from "./band";
 import { useSwipe } from "./swipe";
+import { Page, usePages } from "./pages";
 import { WhatIf } from "./what-if";
 
 type Props = View & {
@@ -45,7 +50,7 @@ type Props = View & {
   saved?: Saved;
   open?: Open;
 };
-export type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null };
+export type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null; start: number | null };
 
 const TABS = [
   { name: "Home", icon: "M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10M10 19.5V14h4v5.5" },
@@ -89,11 +94,24 @@ function readInjured() {
 }
 
 /** Baja hasta una tarjeta, cuando ya esté pintada. */
-function show(id: string) {
-  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+function show(id: string, block: ScrollLogicalPosition = "center") {
+  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
 }
 
+const unsentKey = (username: string) => `unsent:${username}`;
+
+/**
+ * Con los avisos activados manda lo que guarda el servidor, salvo que el último cambio de este
+ * navegador no le llegara: sin conexión, o cerrando la página enseguida. Entonces manda el navegador.
+ */
 export function Dashboard(p: Props) {
+  const ready = useSyncExternalStore(never, () => true, () => false);
+  const [unsent, setUnsent] = useState<boolean | null>(null);
+  if (ready && unsent === null) setUnsent(p.saved !== undefined && readRaw(unsentKey(p.username)) !== null);
+  return <Content key={unsent ? "browser" : "server"} {...p} saved={unsent ? undefined : p.saved} unsent={unsent === true} />;
+}
+
+function Content(p: Props & { unsent: boolean }) {
   const { t, f, lang } = useLang();
   // El calendario usa la hora local, que el servidor no conoce: se pinta en el navegador.
   const ready = useSyncExternalStore(never, () => true, () => false);
@@ -105,6 +123,31 @@ export function Dashboard(p: Props) {
   const [chosenInjured, setChosenInjured] = useState<boolean | null>(p.saved?.injured ?? null);
   const injured = chosenInjured ?? savedInjured;
   const [simulated, setSimulated] = useState<number | null>(p.limit);
+
+  // El último entreno de antes de la lesión: si hay otro después, toca preguntar si ya está bien.
+  const hurtKey = `injured:${p.username}`;
+  const latestStart = p.workouts[0].start_time;
+  const [hurtFrom, setHurtFrom] = useState<string | null>(null);
+  const [readHurt, setReadHurt] = useState(false);
+  function changeHurt(from: string | null) {
+    setHurtFrom(from);
+    if (p.demo) return;
+    try {
+      if (from) localStorage.setItem(hurtKey, from);
+      else localStorage.removeItem(hurtKey);
+    } catch {}
+  }
+  if (ready && !readHurt) {
+    setReadHurt(true);
+    if (injured) changeHurt((!p.demo && readRaw(hurtKey)) || latestStart);
+  }
+  const healed = injured && hurtFrom !== null && Date.parse(latestStart) > Date.parse(hurtFrom);
+
+  /** «Todavía no»: sigue la lesión, y se vuelve a preguntar con el próximo entreno. */
+  function stillInjured() {
+    changeMarks(marks);
+    changeHurt(latestStart);
+  }
 
   /** Al curarse, los días de la lesión quedan explicados: ni cuentan como parón ni rompen la racha. */
   function recovered() {
@@ -123,6 +166,7 @@ export function Dashboard(p: Props) {
 
   function changeInjured(next: boolean) {
     setChosenInjured(next);
+    changeHurt(next ? latestStart : null);
     if (p.demo) return;
     try {
       localStorage.setItem("injured", next ? "yes" : "no");
@@ -133,7 +177,16 @@ export function Dashboard(p: Props) {
   const marksKey = `days:${p.username}`;
   const savedMarks = useSyncExternalStore(never, () => (p.demo ? null : readRaw(marksKey)), () => null);
   const [chosenMarks, setChosenMarks] = useState<Marks | null>(p.saved?.marks ?? null);
-  const marks = useMemo(() => chosenMarks ?? parseMarks(savedMarks), [chosenMarks, savedMarks]);
+  const marks = useMemo(() => {
+    const own = chosenMarks ?? parseMarks(savedMarks);
+    if (!healed) return own;
+    // Los días entre la lesión y el primer entreno de después no rompen la racha.
+    const trained = new Set(p.workouts.map((w) => dayKey(new Date(w.start_time))));
+    const until = dayKey(new Date(latestStart));
+    const days: string[] = [];
+    for (let k = shiftDay(dayKey(new Date(hurtFrom!)), 1); k < until; k = shiftDay(k, 1)) if (!trained.has(k) && !own[k]) days.push(k);
+    return setMarks(own, days, "sick");
+  }, [chosenMarks, savedMarks, healed, hurtFrom, latestStart, p.workouts]);
 
   function changeMarks(next: Marks) {
     setChosenMarks(next);
@@ -150,6 +203,16 @@ export function Dashboard(p: Props) {
   const savedPhase = useSyncExternalStore(never, () => (p.demo ? null : readRaw(phaseKey)), () => null);
   const [chosenPhase, setChosenPhase] = useState<Phase | null | undefined>(p.saved?.phase);
   const phase = useMemo(() => (chosenPhase === undefined ? parsePhase(savedPhase) : chosenPhase), [chosenPhase, savedPhase]);
+
+  // Los días que quiere entrenar quien empieza, hasta que se conozca su ritmo.
+  const startKey = `start:${p.username}`;
+  const savedStart = useSyncExternalStore(never, () => (p.demo ? null : readRaw(startKey)), () => null);
+  const [chosenStart, setChosenStart] = useState<number | null>(p.saved?.start ?? null);
+  const start = chosenStart ?? parseStart(savedStart);
+  function changeStart(days: number) {
+    setChosenStart(days);
+    store(startKey, days);
+  }
 
   function changePhase(next: Phase | null) {
     setChosenPhase(next);
@@ -212,7 +275,8 @@ export function Dashboard(p: Props) {
 
   // Con los avisos activados, los cambios se guardan también en el servidor.
   const [alerts, setAlerts] = useState<AlertsState>(p.alerts ?? { push: false, publicKey: "", mail: false });
-  const synced = useRef(false);
+  // Si quedó algo sin enviar, se envía nada más entrar.
+  const synced = useRef(p.unsent);
   const on = !p.demo && alertsOn(alerts);
   useEffect(() => {
     if (!on) return;
@@ -220,17 +284,28 @@ export function Dashboard(p: Props) {
       synced.current = true;
       return;
     }
+    store(unsentKey(p.username), "yes");
     const timer = setTimeout(() => {
       fetch("/api/alerts", {
         method: "PUT",
+        keepalive: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ marks, phase, injured, note, lang, tz: timeZone() }),
+        body: JSON.stringify({ marks, phase, injured, note, start, lang, tz: timeZone() }),
+      }).then((res) => {
+        // Si mientras tanto ha cambiado algo más, ya se está enviando otra vez.
+        if (res.ok && !stale) store(unsentKey(p.username), null);
       }).catch(() => {});
     }, 400);
-    return () => clearTimeout(timer);
-  }, [on, marks, phase, injured, note, lang]);
+    let stale = false;
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [on, marks, phase, injured, note, start, lang]);
 
-  const learned = p.usual !== null && p.limit !== null ? { usual: p.usual, limit: p.limit } : null;
+  const known = p.usual !== null && p.limit !== null;
+  const learned = known ? { usual: p.usual!, limit: p.limit! } : start ? { usual: start, limit: limitFor(start) } : null;
+  const week = Math.min(LEARNING_WEEKS, Math.floor((p.now - Date.parse(p.workouts.at(-1)!.start_time)) / (7 * 86_400_000)) + 1);
   const goal = learned ? plan(phase, today, learned) : null;
   const counted = countedDays(phase, today, unexplainedDays(p.days, lastDay, today, marks));
   const active = isActive(phase, today) ? phase : null;
@@ -245,25 +320,42 @@ export function Dashboard(p: Props) {
 
   // La racha se calcula aquí porque las semanas dependen de la hora local.
   const bandKey = `streak:${p.username}`;
-  const [seen] = useState(() => (p.demo || typeof window === "undefined" ? null : parseSeen(readRaw(bandKey))));
+  const [seen, setSeen] = useState(() => (p.demo || typeof window === "undefined" ? null : parseSeen(readRaw(bandKey))));
+  const [risen, setRisen] = useState<{ band: Band; coat: boolean } | null>(null);
   const dates = useMemo(() => p.workouts.map((w) => w.start_time), [p.workouts]);
-  const goals = useMemo(() => goalByWeek(dates, p.now), [dates, p.now]);
+  const goals = useMemo(() => goalByWeek(dates, p.now, known ? null : start), [dates, p.now, known, start]);
   const streak = useMemo(() => getStreak(dates, marks, phase, injured, p.now), [dates, marks, phase, injured, p.now]);
-  const progress = useMemo(() => getProgress(dates, goals, marks, phase, injured, p.now), [dates, goals, marks, phase, injured, p.now]);
+  const progress = useMemo(() => getProgress(dates, goals, marks, phase, injured, p.now, p.workouts.length >= MAX_WORKOUTS ? seen?.known : null), [dates, goals, marks, phase, injured, p.now, p.workouts.length, seen]);
   const band = progress.band;
+  // El color ganado es para siempre, aunque Hevy deje de dar los entrenos de entonces.
+  const coat = COATS[Math.max(COATS.indexOf(progress.coat), COATS.indexOf(seen?.coat ?? "gray"))];
+  const closed = progress.history.at(-2);
   const best = Math.max(streak.best, seen?.best ?? 0);
   const look = lookFor(band, streak);
   // Un entreno marcado a mano no dice qué se entrenó: entonces, la postura de siempre.
   const latest = p.workouts[0];
   const unlogged = latest && Object.entries(marks).some(([k, v]) => v === "trained" && k <= today && k > dayKey(new Date(latest.start_time)));
   const pose = poseFor(latest && !unlogged ? p.kinds[latest.id] : undefined, progress.done > 0 && progress.done >= progress.target);
-  const newBand = seen !== null && BANDS.indexOf(band) > BANDS.indexOf(seen.band);
+  const reached = useMemo(() => ({ best, band, coat, known: closed ? { monday: closed.monday, weeks: closed.weeks } : null }), [best, band, coat, closed]);
+  // Lo que se felicita: un color nuevo, una cinta nueva (de la dorada ya se encarga su trofeo)
+  // o, la primera vez, todo lo que se traía ganado de Hevy.
+  const newCoat = seen !== null && coat !== seen.coat;
+  const higher = seen !== null && !newCoat && BANDS.indexOf(band) > BANDS.indexOf(seen.band);
+  const rise: Rise | null = p.demo ? null
+    : newCoat || (seen === null && coat !== "gray" && !risen) ? (seen !== null && band === "white" ? "coat" : "veteran")
+    : higher && band !== "gold" ? "band" : null;
+  const endRise = () => {
+    setRisen({ band, coat: newCoat });
+    setSeen(reached);
+  };
+  const newBand = newCoat || higher || risen?.band === band;
   useEffect(() => {
-    if (p.demo) return;
+    // Hasta que no se ve la enhorabuena, no se da por visto.
+    if (p.demo || rise) return;
     try {
-      localStorage.setItem(bandKey, JSON.stringify({ best, band }));
+      localStorage.setItem(bandKey, JSON.stringify(reached));
     } catch {}
-  }, [p.demo, bandKey, best, band]);
+  }, [p.demo, bandKey, reached, rise]);
 
   // Los trofeos ganados no se pierden, aunque Hevy deje de dar los entrenos de entonces.
   const trophyKey = `trophies:${p.username}`;
@@ -287,7 +379,7 @@ export function Dashboard(p: Props) {
   }, [p.demo, trophyKey, seenTrophies]);
 
   // El mote del mes. En la demo no se estrena: se toca para verlo.
-  const sessions = useMemo(() => [...p.workouts].reverse().map((w) => ({ start: w.start_time, end: w.end_time, kind: p.kinds[w.id] })), [p.workouts, p.kinds]);
+  const sessions = useMemo(() => nicknameSessions(p.workouts, p.kinds), [p.workouts, p.kinds]);
   const nickname = useMemo(() => findNickname(sessions, progress.history, p.now), [sessions, progress.history, p.now]);
   const nick = useNickname(nickname);
   const rarity = nickname ? rarityOf(nickname) : undefined;
@@ -339,22 +431,28 @@ export function Dashboard(p: Props) {
   }, []);
 
   const [draft, setDraft] = useState<Draft | null>(null);
+  // «¿Y si…?» empieza de cero cada vez que se sale de ahí.
+  const [visit, setVisit] = useState(0);
   const upcoming = nextTrip(marks, today);
   const travelling = marks[today] === "holiday" ? upcoming : null;
 
   /** Cada pestaña empieza por arriba. */
-  function go(to: Tab) {
+  function go(to: Tab, top = 0) {
     setTab(to);
     setDraft(null);
     setSimulated(simLimit);
-    scrollTo({ top: 0, behavior: "instant" });
+    if (tab === "What if") setVisit(visit + 1);
+    scrollTo({ top, behavior: "instant" });
   }
 
-  useSwipe((step) => {
+  // En el móvil, las otras pestañas esperan ya pintadas para que deslizar sea inmediato.
+  const pages = usePages(ready, tab, [marks, phase, injured, note, unit, lang, alerts, start, oldLetters, trophies, nickDay, visit]);
+  useSwipe({
+    at: TABS.findIndex(({ name }) => name === tab),
     // Un viaje a medio elegir se perdería con un gesto sin querer.
-    const to = TABS[TABS.findIndex(({ name }) => name === tab) + step];
-    if (to && !draft) go(to.name);
-  }, tab);
+    locked: !pages.waiting || draft !== null,
+    go: (index, top) => go(TABS[index].name, top),
+  });
 
   function planTrip() {
     setTab("Calendar");
@@ -370,7 +468,7 @@ export function Dashboard(p: Props) {
   }
 
   useEffect(() => {
-    if (ready && p.open === "phase") show("phase");
+    if (ready && p.open === "phase") show("phase", "start");
   }, [ready, p.open]);
 
   /** Vuelta antes de tiempo: los días que ya pasaron siguen siendo vacaciones. */
@@ -391,11 +489,20 @@ export function Dashboard(p: Props) {
   }
 
   // En el simulador, el gato reacciona al día que se está mirando.
-  const imagining = tab === "What if" && simLimit !== null && simulated !== null && simulated >= simLimit && simulated > p.days;
-  const level = imagining ? breakLevel(simulated!, simLimit!) : off ? breakLevel(counted, goal!.limit) : 0;
-  const mood: Mood = injured || marks[today] === "sick" ? "injured" : level > 0 ? SAD[level - 1] : marks[today] === "holiday" ? "away" : "happy";
+  const day = simulated ?? simLimit;
+  const imagining = simLimit !== null && day !== null && day >= simLimit && day > p.days;
+  const level = off ? breakLevel(counted, goal!.limit) : 0;
+  const moodAt = (level: number): Mood => (injured || marks[today] === "sick" ? "injured" : level > 0 ? SAD[level - 1] : marks[today] === "holiday" ? "away" : "happy");
+  const mood = moodAt(level);
+  // Con una lesión, o sin entrenos que se puedan clasificar, no hay próxima sesión.
+  const hasNext = mood !== "injured" && learned !== null && whoseTurn(p.workouts, p.kinds, p.now) !== null;
+  const imagined = moodAt(imagining ? breakLevel(day!, simLimit!) : level);
   // El cielo cuenta cómo vas: sol, atardecer, lluvia, amanecer…
-  const sky = SKIES[mood === "happy" && look === "sunrise" ? "back" : mood];
+  const skyOf = (tab: Tab) => {
+    const shown = tab === "What if" ? imagined : mood;
+    return SKIES[shown === "happy" && look === "sunrise" ? "back" : shown];
+  };
+  const sky = skyOf(tab);
   useEffect(() => {
     if (!ready) return;
     document.documentElement.dataset.sky = sky;
@@ -415,11 +522,12 @@ export function Dashboard(p: Props) {
   const say = t.says;
   const last = t.last(p.days);
   const until = (key: string) => f.shortDay(new Date(`${key}T12:00`));
-  const usually = p.pace === null ? "" : say.usually(f.oneDecimal(p.pace));
+  const usually = p.pace !== null && known ? say.usually(f.oneDecimal(p.pace)) : learned ? say.aiming(learned.usual) : "";
 
   function message(): { title: string; text: string } {
+    if (healed) return say.healed;
     if (mood === "injured") return say.injured;
-    if (p.limit === null || p.pace === null) return { title: say.learning.title, text: `${last} ${say.learning.text}` };
+    if (!goal) return t.start;
     if (travelling) {
       const back = new Date(`${shiftDay(travelling.from, travelling.days)}T12:00`);
       return { title: say.holiday.title, text: say.holiday.text(f.longDay(back)) };
@@ -434,30 +542,28 @@ export function Dashboard(p: Props) {
       return { title: say.busy.title(active.days), text: `${say.busy.week(thisWeek, active.days)} ${say.busy.back(until(active.until!))}` };
     }
     if (counted < p.days) return { title: say.explained.title, text: `${last} ${say.explained.text}` };
-    if (active?.kind === "build") {
+    // Quien progresa con los días de siempre no va camino de ningún número nuevo.
+    if (active?.kind === "build" && active.days > active.before.usual) {
       return { title: thisWeek >= active.days ? say.build.done : say.build.title(active.days), text: `${say.build.week(thisWeek)} ${last}` };
     }
-    return { title: say.rhythm.title, text: `${last} ${say.rhythm.text(goal?.limit ?? p.limit)}` };
+    return { title: say.rhythm.title, text: `${last} ${say.rhythm.text(goal.limit)}` };
   }
   const { title, text } = message();
   const [why, setWhy] = useState(false);
-  const [phaseOpen, setPhaseOpen] = useState(p.open === "phase");
   function openPhase() {
     setTab("Calendar");
-    setPhaseOpen(true);
-    show("phase");
+    show("phase", "start");
   }
   const excuses = (
     <>
-      {!injured && mood !== "injured" && !draft && <button onClick={planTrip}>{upcoming ? t.replies.changeTrip : t.replies.away}</button>}
-      {travelling && !injured && !draft && <button onClick={() => backEarly(travelling)}>{t.replies.early}</button>}
-      {(injured || mood !== "injured") && (
-        <button onClick={() => (injured ? recovered() : changeInjured(true))}>{injured ? t.replies.cleared : t.replies.injured}</button>
-      )}
+      {!injured && mood !== "injured" && !draft && <Excuse icon="trip" onClick={planTrip}>{upcoming ? t.replies.changeTrip : t.replies.away}</Excuse>}
+      {travelling && !injured && !draft && <Excuse icon="back" onClick={() => backEarly(travelling)}>{t.replies.early}</Excuse>}
+      {injured ? <Excuse icon="check" onClick={recovered}>{t.replies.cleared}</Excuse> : mood !== "injured" && <Excuse icon="cross" onClick={() => changeInjured(true)}>{t.replies.injured}</Excuse>}
+      {healed && <Excuse icon="cross" onClick={stillInjured}>{t.replies.stillInjured}</Excuse>}
     </>
   );
   const count = `${streak.weeks}${streak.open && p.workouts.length >= MAX_WORKOUTS ? "+" : ""}`;
-  const card: Card = { look, pose, weeks: count, label: t.streak.weeks(streak.weeks), name: p.demo || !p.username ? "" : `@${p.username}`, nick, rarity };
+  const card: Card = { look, coat, pose, weeks: count, label: t.streak.weeks(streak.weeks), name: p.demo || !p.username ? "" : `@${p.username}`, nick, rarity };
 
   return (
     <>
@@ -468,14 +574,16 @@ export function Dashboard(p: Props) {
           earned={trophies}
           party
           again={seenTrophies[fresh[0]] !== undefined}
-          left={fresh.length - 1}
+          left={fresh.length - 1 + (rise ? 1 : 0)}
           onClose={() => setSeenTrophies({ ...seenTrophies, [fresh[0]]: trophies[fresh[0]] })}
           onSee={() => go("Trophies")}
-          onSkip={() => setSeenTrophies(trophies)}
+          onSkip={() => { setSeenTrophies(trophies); if (rise) endRise(); }}
         />
+      ) : seenTrophies && rise ? (
+        <LevelStage key={rise} rise={rise} progress={{ ...progress, coat }} onClose={endRise} onSee={touring ? undefined : () => go("Trophies")} />
       ) : touring && (
         <Tour
-          skip={p.demo || p.alerts ? [] : ["alerts"]}
+          skip={[...(p.demo || p.alerts ? [] : ["alerts" as const]), ...(hasNext ? [] : ["next" as const])]}
           letter={!note || another ? "write" : off ? "waiting" : "sealed"}
           onTab={(to) => {
             setTab(to);
@@ -489,7 +597,7 @@ export function Dashboard(p: Props) {
           }}
         />
       )}
-      {nickname && (openNick || (newNick && !touring && seenTrophies && !fresh[0])) && (
+      {nickname && (openNick || (newNick && !touring && seenTrophies && !fresh[0] && !rise)) && (
         <NicknameStage earned={{ nickname, streak: streak.weeks, day: nickDay, now: true }} party={newNick} onClose={closeNick} />
       )}
       {reading && (
@@ -511,13 +619,13 @@ export function Dashboard(p: Props) {
               <path d={icon} />
             </svg>
             {t.tabs[name]}
-            {ready && name === "Trophies" && newBand && tab !== "Trophies" && <i className="dot"><span className="sr-only">{t.band.fresh(t.band.names[band])}</span></i>}
+            {ready && name === "Trophies" && newBand && tab !== "Trophies" && <i className="dot"><span className="sr-only">{newCoat || risen?.coat ? t.band.newCoat : t.band.fresh(t.band.names[band])}</span></i>}
           </button>
         ))}
       </nav>
 
-      {tab === "Home" ? (
-        <>
+      <div className="pages">
+        <Page {...pages.of("Home")} room={ROOMS["Home"]} sky={skyOf("Home")}>
           <section className="scene">
             <div className="says">
               {ready && nick && (
@@ -529,6 +637,8 @@ export function Dashboard(p: Props) {
               )}
               <h1>{title}</h1>
               <p>{text}</p>
+              {ready && !goal && !injured && mood !== "injured" && <DaysPicker days={null} onDays={changeStart} />}
+              {ready && goal && !known && <Learning week={week} />}
               <div className="replies">
                 {off && !injured ? (
                   <>
@@ -537,8 +647,8 @@ export function Dashboard(p: Props) {
                   </>
                 ) : (
                   <>
-                    {ready && mood === "happy" && (!note || another) && !draft && <button onClick={() => show("note")}>{t.note.write}</button>}
                     {excuses}
+                    {ready && mood === "happy" && (!note || another) && !draft && <Excuse icon="pen" onClick={() => show("note")}>{t.note.write}</Excuse>}
                   </>
                 )}
                 {/* En iPhone el aviso no trae botones: quien llega desde uno puede apagarlos aquí mismo. */}
@@ -562,7 +672,7 @@ export function Dashboard(p: Props) {
               )}
             </div>
             <div className="cat">
-              <Mascot mood={mood} band={ready ? look : "white"} pose={ready ? pose : "press"} waiting={!ready} />
+              <Mascot mood={mood} band={ready ? look : "white"} coat={ready ? coat : "gray"} pose={ready ? pose : "press"} waiting={!ready} />
             </div>
           </section>
           {ready && (
@@ -573,56 +683,37 @@ export function Dashboard(p: Props) {
               ) : justKept && <p className="note-kept" role="status"><strong>{t.note.kept}</strong> {t.note.keptText}</p>}
             </div>
           )}
-          {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}
-        </>
-      ) : !ready ? (
-        <div className="card pad loading" role="status">{t.loading}</div>
-      ) : tab === "Calendar" ? (
-        <>
-          <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? p.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
+          {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note, start }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}
+        </Page>
+        {!ready && tab !== "Home" && <div className="card pad loading" role="status">{t.loading}</div>}
+        {ready && (
+          <>
+        <Page {...pages.of("Calendar")} room={ROOMS["Calendar"]} sky={skyOf("Calendar")}>
+          <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from, to) => targetForWeek(phase, from, to, goals.get(from) ?? learned?.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
           <div id="phase">
             {learned === null ? (
-              <p className="card pad">{t.phase.needWeeks}</p>
+              <AskDays onDays={changeStart} />
             ) : (
-              <>
-                <div className="line">
-                  <p><strong>{t.phase[active?.kind ?? "keep"].title}</strong> {goal!.usual === 0 ? t.calendar.noGoal : say.aiming(goal!.usual)}</p>
-                  <button className="button" aria-expanded={phaseOpen} aria-controls="phase-picker" onClick={() => setPhaseOpen(!phaseOpen)}>{phaseOpen ? t.trophies.close : t.more.change}</button>
-                </div>
-                {phaseOpen && (
-                  <div id="phase-picker" className="popped">
-                    <Beak of="phase-picker" />
-                    <PhasePicker
-                key={`${phase?.kind}-${phase?.from}-${phase?.until}`}
-                now={p.now}
-                phase={phase}
-                onPhase={changePhase}
-                learned={goal && !active ? goal : learned}
-                workouts={p.workouts}
-                assisted={p.assisted}
-                unit={unit}
-                onUnit={changeUnit}
-                    />
-                  </div>
-                )}
-              </>
+                <section id="next" className="card pad session next">
+                  <Goal now={p.now} phase={phase} onPhase={changePhase} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} />
+                  {hasNext && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
+                </section>
             )}
           </div>
           </Calendar>
-        </>
-      ) : tab === "Trophies" ? (
-        <>
-          <BandCard look={look} progress={progress} isNew={newBand} />
+        </Page>
+        <Page {...pages.of("Trophies")} room={ROOMS["Trophies"]} sky={skyOf("Trophies")}>
+          <BandCard look={look} progress={progress} isNew={newBand} newCoat={newCoat || risen?.coat === true} coat={coat} ask={learned === null} />
           <Trophies earned={trophies} nick={nick} rarity={rarity} />
           <NicknameWall list={wall} />
           <LetterBox letters={readLetters} onRemove={(letter) => (letter === note ? changeNote(null) : changeOldLetters(oldLetters.filter((l) => l !== letter)))} />
-        </>
-      ) : (
-        <>
+        </Page>
+        <Page {...pages.of("What if")} room={ROOMS["What if"]} sky={skyOf("What if")}>
           {simLimit === null ? (
-            <p className="card pad">{t.needWeeks}</p>
+            <AskDays onDays={changeStart} />
           ) : (
             <WhatIf
+              key={visit}
               now={p.now}
               daysOff={p.days}
               limit={simLimit}
@@ -632,16 +723,39 @@ export function Dashboard(p: Props) {
               unit={unit}
               onUnit={changeUnit}
               injured={injured}
-              onInjured={changeInjured}
+              onInjured={(yes) => {
+                if (!yes && healed) changeMarks(marks);
+                changeInjured(yes);
+              }}
               onDay={setSimulated}
-              cat={<Mascot mood={mood} band={look} />}
+              cat={<Mascot mood={imagined} band={look} coat={coat} />}
               demo={p.demo}
             />
           )}
           <Muscles muscles={p.muscles} />
-        </>
-      )}
+        </Page>
+          </>
+        )}
+      </div>
     </>
+  );
+}
+
+const ICONS = {
+  trip: "M5 8h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1ZM9 8V5h6v3M8.5 8v11M15.5 8v11",
+  cross: "M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z",
+  pen: "M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19ZM13.5 7l3.5 3.5",
+  check: "m5 12.5 4.5 4.5L19 7.5",
+  back: "M9 7 4 12l5 5M4 12h11a5 5 0 0 1 5 5v1",
+};
+
+/** Lo que se le cuenta a Rupert: un viaje, una lesión, que ya está todo bien. */
+function Excuse({ icon, onClick, children }: { icon: keyof typeof ICONS; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button className="excuse" onClick={onClick}>
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICONS[icon]} /></svg>
+      {children}
+    </button>
   );
 }
 

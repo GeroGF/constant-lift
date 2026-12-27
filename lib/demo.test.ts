@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { getStreak, lookFor } from "./band";
 import { demoView, SCENARIOS } from "./demo";
 import { LANGUAGES, type Lang } from "./i18n";
-import { readyToGoUp } from "./phase";
+import { planNext, tipFor, whoseTurn } from "./next";
 import { breakLevel } from "./rhythm";
 
 const now = Date.UTC(2027, 0, 20, 19);
@@ -28,7 +28,11 @@ test("la demo enseña algo en todas las pestañas", () => {
   assert.ok(v.muscles!.length >= 7);
   assert.ok(v.gaps.length >= 1);
   assert.ok(v.comeback.length >= 3);
-  assert.ok(readyToGoUp(v.workouts, v.assisted, "kg", now).length > 0);
+  const turn = whoseTurn(v.workouts, v.kinds, now)!;
+  const changes = turn.groups.flatMap(({ group }) => planNext(v, group, "build", "kg", now)!.exercises.map((e) => e.change));
+  assert.deepEqual(turn.groups.map((g) => g.group).sort(), ["legs", "pull", "push"]);
+  assert.equal(tipFor(v, "legs", "keep", "kg", now)?.muscle, "Glutes");
+  assert.ok(changes.includes("ready") && changes.includes("tough"), "se ve un peso que sube y otro que baja");
 });
 
 test("la demo tiene todos los nombres en cada idioma", () => {

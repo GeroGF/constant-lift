@@ -6,10 +6,11 @@ import type { HevyWorkout } from "@/lib/hevy";
 import type { Messages } from "@/lib/i18n";
 import { useLang } from "./lang";
 import { More } from "./more";
+import { useSave } from "./save";
 import { UnitToggle } from "./unit";
 
-const amount = (e: PlannedExercise, t: Messages) => {
-  const s = e.sets[0];
+/** Series por repeticiones, según la serie que se pida (la primera, si no se dice). */
+export const amount = (e: PlannedExercise, t: Messages, s = e.sets[0]) => {
   if (s.reps) return `${e.sets.length} × ${s.reps}`;
   if (s.duration_seconds) return `${e.sets.length} × ${s.duration_seconds} s`;
   if (s.distance_meters) return `${e.sets.length} × ${s.distance_meters} m`;
@@ -24,39 +25,11 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
   const errors: Record<string, string> = s.errors;
   const [workoutId, setWorkoutId] = useState(workouts[0].id);
   const [chosenCut, setCut] = useState<number | null>(null);
-  const [status, setStatus] = useState<{ kind: "idle" | "saving" | "saved" | "error"; error?: string }>({ kind: "idle" });
 
   const workout = workouts.find((w) => w.id === workoutId) ?? workouts[0];
   const cut = chosenCut ?? suggestedCut(day);
   const plan = planComeback(workout, cut, unit, new Set(assisted));
-  // Lo guardado deja de coincidir en cuanto se cambia algo.
-  const key = `${workoutId}-${cut}-${unit}-${lang}`;
-  const [savedKey, setSavedKey] = useState("");
-  const saved = status.kind === "saved" && savedKey === key;
-
-  async function save() {
-    if (demo) {
-      setSavedKey(key);
-      setStatus({ kind: "saved" });
-      return;
-    }
-    setStatus({ kind: "saving" });
-    try {
-      const res = await fetch("/api/comeback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ workoutId, cut, unit, lang }),
-      });
-      if (res.ok) {
-        setSavedKey(key);
-        setStatus({ kind: "saved" });
-      } else {
-        setStatus({ kind: "error", error: (await res.json().catch(() => ({}))).error });
-      }
-    } catch {
-      setStatus({ kind: "error" });
-    }
-  }
+  const { status, saved, save } = useSave("/api/comeback", { workoutId, cut, unit, lang }, demo);
 
   return (
     <div className="card pad session">

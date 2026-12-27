@@ -20,7 +20,7 @@ export type AlertsState = {
 };
 export const alertsOn = (a: AlertsState) => a.push || Boolean(a.email);
 
-type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null };
+type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null; start: number | null };
 type Problem = "invalid" | "limit" | "expired" | "failed" | "blocked" | "none";
 
 export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;

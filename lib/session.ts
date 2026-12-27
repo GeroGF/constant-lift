@@ -5,8 +5,10 @@ export const COOKIES = {
   access: "cb_access",
   refresh: "cb_refresh",
   username: "cb_username",
+  user: "cb_user",
   state: "cb_state",
   routine: "cb_routine",
+  next: "cb_next",
   alerts: "cb_alerts",
 } as const;
 
@@ -30,11 +32,14 @@ export function saveSession(res: NextResponse, tokens: HevyTokens) {
   if (tokens.username) {
     res.cookies.set(COOKIES.username, tokens.username, cookieOptions(60 * 60 * 24 * 30));
   }
+  if (tokens.user_id) res.cookies.set(COOKIES.user, tokens.user_id, cookieOptions(60 * 60 * 24 * 30));
 }
 
 export function clearSession(res: NextResponse) {
   res.cookies.delete(COOKIES.access);
   res.cookies.delete(COOKIES.refresh);
   res.cookies.delete(COOKIES.username);
+  res.cookies.delete(COOKIES.user);
   res.cookies.delete(COOKIES.routine);
+  res.cookies.delete(COOKIES.next);
 }

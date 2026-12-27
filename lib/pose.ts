@@ -1,4 +1,4 @@
-import type { Look } from "./band";
+import type { Coat, Look } from "./band";
 import type { Kind } from "./muscles";
 
 /** Lo que hace el gato cuando vas a buen ritmo. `press` es el dibujo de siempre. */
@@ -11,6 +11,9 @@ export function poseFor(last: Kind | undefined, met: boolean): Pose {
   return met ? "double" : ((last && OF_KIND[last]) ?? "press");
 }
 
+const suffix = (state: string) => (state === "happy" || state === "press" ? "" : `-${state}`);
+
 /** Cada cinta tiene su dibujo de cada estado y de cada postura; la blanca es el gato original. */
-export const catImage = (state: string, look: Look) =>
-  `${look === "white" ? "/mascot" : `/bands/${look}`}${state === "happy" || state === "press" ? "" : `-${state}`}.webp`;
+export const catImage = (state: string, look: Look) => `${look === "white" ? "/mascot" : `/bands/${look}`}${suffix(state)}.webp`;
+/** El pelo de otro color va en una capa encima, igual para todas las cintas. El gris no la necesita. */
+export const coatImage = (state: string, coat: Coat) => (coat === "gray" ? null : `/coats/${coat}${suffix(state)}.webp`);

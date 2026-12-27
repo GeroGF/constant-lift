@@ -2,6 +2,11 @@
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
 
+// Las páginas abiertas se ponen al día en cuanto se guarda un entreno.
+const tell = async (message) => {
+  for (const client of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) client.postMessage(message);
+};
+
 const show = (data, extra) =>
   self.registration.showNotification(data.title, { body: data.body, badge: "/push-badge.png", tag: "constant-lift", ...extra });
 
@@ -12,6 +17,7 @@ self.addEventListener("push", (event) => {
   } catch {
     return;
   }
+  if (data.workout) event.waitUntil(tell({ type: "workout" }));
   event.waitUntil(show(data, { icon: data.icon, lang: data.lang, actions: data.actions, data, renotify: true }));
 });
 

@@ -1,15 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import type { Look } from "@/lib/band";
-import { catImage, type Pose } from "@/lib/pose";
+import type { Coat, Look } from "@/lib/band";
+import { catImage, coatImage, type Pose } from "@/lib/pose";
 import { useLang } from "./lang";
 
 export type Mood = "happy" | "sad" | "very-sad" | "broken" | "injured" | "away";
 
 const MOODS: Mood[] = ["happy", "sad", "very-sad", "broken", "injured", "away"];
 
-export function Mascot({ mood = "happy", band = "white", pose = "press", waiting }: { mood?: Mood; band?: Look; pose?: Pose; waiting?: boolean }) {
+export function Mascot({ mood = "happy", band = "white", coat = "gray", pose = "press", waiting }: { mood?: Mood; band?: Look; coat?: Coat; pose?: Pose; waiting?: boolean }) {
   const { t } = useLang();
   const sad = mood !== "happy" && mood !== "away";
   const button = useRef<HTMLButtonElement>(null);
@@ -25,7 +25,7 @@ export function Mascot({ mood = "happy", band = "white", pose = "press", waiting
           { transform: "scale(1.04, 0.95)", offset: 0.82 },
           { transform: "none" },
         ];
-    button.current?.querySelector("[data-shown]")?.animate(frames, { duration: sad ? 900 : 620, easing: "ease-out" });
+    button.current?.querySelectorAll("[data-shown]").forEach((img) => img.animate(frames, { duration: sad ? 900 : 620, easing: "ease-out" }));
   }
 
   // Todas las imágenes de la cinta puesta se cargan a la vez para que el cambio sea instantáneo.
@@ -33,6 +33,9 @@ export function Mascot({ mood = "happy", band = "white", pose = "press", waiting
     <button ref={button} className="mascot" data-waiting={waiting ? "" : undefined} onClick={react} aria-label={sad ? t.mascot.comfort : t.mascot.rep}>
       {MOODS.map((m) => (
         <img key={m} src={catImage(m === "happy" ? pose : m, band)} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
+      ))}
+      {coat !== "gray" && MOODS.map((m) => (
+        <img key={`${m}-coat`} src={coatImage(m === "happy" ? pose : m, coat)!} alt="" width="720" height="650" data-shown={m === mood ? "" : undefined} />
       ))}
     </button>
   );

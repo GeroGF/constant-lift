@@ -8,6 +8,7 @@ import { COOKIES } from "@/lib/session";
 import { buildView } from "@/lib/view";
 import type { AlertsState } from "./alerts";
 import { Dashboard, type Saved } from "./dashboard";
+import { Fresh } from "./fresh";
 import { Footer, Header, Landing, NoWorkouts, type ErrorCode } from "./shell";
 
 const ERRORS: ErrorCode[] = ["config", "state", "denied", "token", "expired"];
@@ -37,7 +38,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   // Si fallan los ejercicios, el resto de la página sigue funcionando.
   const templates = await getExerciseTemplates(access).catch((e: Error) => (console.error("No se pudieron leer los ejercicios:", e.message), null));
   const username = jar.get(COOKIES.username)?.value;
-  const view = buildView(workouts, templates, Date.now());
+  const now = Date.now();
+  const view = buildView(workouts, templates, now);
 
   // Si la base de datos falla, la página se ve igual pero sin los avisos.
   let alerts: AlertsState | undefined;
@@ -47,7 +49,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
       const base = { push: false, publicKey: pushKeys().publicKey, mail: mailEnabled() };
       const sub = await findByCookie(jar.get(COOKIES.alerts)?.value);
       alerts = sub ? { ...base, push: sub.push !== null, email: sub.email, confirmed: sub.confirmed, pausedUntil: sub.pausedUntil?.toISOString() ?? null } : base;
-      if (sub) saved = { marks: sub.marks, phase: sub.phase, injured: sub.injured, note: sub.note ?? null };
+      // Sin un canal activo, los cambios ya no llegan al servidor: manda lo de este navegador.
+      if (sub && (sub.push || sub.email)) saved = { marks: sub.marks, phase: sub.phase, injured: sub.injured, note: sub.note ?? null, start: sub.start ?? null };
     } catch (e) {
       console.error("No se pudieron leer los avisos:", (e as Error).message);
     }
@@ -57,6 +60,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
     <main>
       <Header username={username} connected help={view !== null} />
       {view ? <Dashboard username={username ?? ""} alerts={alerts} saved={saved} open={isOpen(open) ? open : undefined} {...view} /> : <NoWorkouts />}
+      <Fresh known={workouts.map((w) => w.id)} now={now} />
       <Footer />
     </main>
   );

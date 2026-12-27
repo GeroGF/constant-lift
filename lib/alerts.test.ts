@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { linkToken, readLink, seal, unseal } from "./alerts/crypto";
-import { breakNow, dayIn, isTimeZone, markPlanned, nextStep, type State } from "./alerts/decide";
+import { breakNow, dayIn, isTimeZone, markPlanned, nextStep, type State, weekSoFar } from "./alerts/decide";
 import { buildMail } from "./alerts/mail";
 import { buildPush, readTarget } from "./alerts/push";
 import { setTrip } from "./marks";
@@ -113,4 +113,23 @@ test("el primer aviso dice que hay una carta, sin enseñarla", () => {
     assert.doesNotMatch(JSON.stringify(push), /No lo dejes/);
   }
   assert.equal(buildPush({ kind: "break", level: 1, days: 6 }, "es", "tok").body, MESSAGES.es.alerts.first);
+});
+
+test("al guardar un entreno, la semana se cuenta en la zona horaria de la persona", () => {
+  // Lunes 7 de diciembre, 23:30 en Nueva York: en el servidor ya es martes.
+  const monday = Date.UTC(2026, 11, 8, 4, 30);
+  const past = Array.from({ length: 10 }, (_, i) => [1, 3, 5].map((d) => new Date(monday - (i + 1) * 7 * 86_400_000 + (d - 1) * 86_400_000).toISOString())).flat();
+  const here: State = { marks: {}, phase: null, injured: false, tz: "America/New_York" };
+  assert.deepEqual(weekSoFar([new Date(monday).toISOString(), ...past], here, monday), { done: 1, target: 3 });
+  // El domingo anterior por la noche todavía es de la otra semana.
+  assert.equal(weekSoFar([new Date(monday - 86_400_000).toISOString(), ...past], here, monday)!.done, 0);
+  assert.equal(weekSoFar([new Date(monday).toISOString()], here, monday), null);
+});
+
+test("a quien empieza se le avisa según los días que eligió", () => {
+  const few = dates(12).slice(0, 2);
+  assert.equal(breakNow(few, state, now), null, "sin elegir, no se sabe");
+  assert.equal(breakNow(few, { ...state, start: 3 }, now)!.level, 2);
+  assert.equal(breakNow(dates(2).slice(0, 2), { ...state, start: 3 }, now)!.level, 0);
+  assert.equal(weekSoFar(few, { ...state, start: 3 }, now)!.target, 3);
 });

@@ -31,6 +31,8 @@ export type HevyTokens = {
   refresh_token: string;
   expires_in: number;
   username?: string;
+  /** Con él se identifica a la persona cuando Hevy avisa de un entreno nuevo. */
+  user_id?: string;
 };
 
 export class HevyError extends Error {
@@ -110,18 +112,19 @@ async function getAll<T>(token: string, path: string, pageSize: number, maxPages
 }
 
 /** Los 360 entrenos más recientes, del más nuevo al más antiguo. */
-export async function getWorkouts(token: string): Promise<HevyWorkout[]> {
-  const pages = await getAll<{ workouts: HevyWorkout[] }>(token, "/v1/workouts", 10, 36);
+export async function getWorkouts(token: string, maxPages = 36): Promise<HevyWorkout[]> {
+  const pages = await getAll<{ workouts: HevyWorkout[] }>(token, "/v1/workouts", 10, maxPages);
   return pages
     .flatMap((p) => p.workouts)
     .sort((a, b) => Date.parse(b.start_time) - Date.parse(a.start_time));
 }
 
-/** Solo las fechas de los últimos entrenos, que es lo único que necesita el aviso diario. */
-export async function getWorkoutDates(token: string, maxPages = 10): Promise<string[]> {
+/** De los últimos entrenos, solo cuáles son y cuándo fueron: es lo único que necesitan los avisos. */
+export async function getWorkoutTimes(token: string, maxPages = 10): Promise<{ id: string; start: string }[]> {
   const pages = await getAll<{ workouts: HevyWorkout[] }>(token, "/v1/workouts", 10, maxPages);
-  return pages.flatMap((p) => p.workouts.map((w) => w.start_time));
+  return pages.flatMap((p) => p.workouts.map((w) => ({ id: w.id, start: w.start_time })));
 }
+export const getWorkoutDates = async (token: string, maxPages?: number) => (await getWorkoutTimes(token, maxPages)).map((w) => w.start);
 
 /** Qué músculos trabaja cada ejercicio, incluidos los que haya creado el usuario. */
 export async function getExerciseTemplates(token: string): Promise<ExerciseTemplate[]> {

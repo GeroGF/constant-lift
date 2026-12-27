@@ -71,6 +71,19 @@ export function muscleStatus(workouts: HevyWorkout[], templates: ExerciseTemplat
     .sort((a, b) => Number(b.overdue) - Number(a.overdue) || b.days - a.days);
 }
 
+export type Worked = { main: string; also: string[] };
+
+/** Qué músculos trabaja cada ejercicio que se ha hecho, con el nombre que se enseña. El principal va aparte. */
+export function musclesWorked(workouts: HevyWorkout[], templates: ExerciseTemplate[]): Record<string, Worked> {
+  const used = new Set(workouts.flatMap((w) => w.exercises.map((e) => e.exercise_template_id)));
+  return Object.fromEntries(templates.flatMap((t) => {
+    const main = GROUPS[t.primary_muscle_group];
+    if (!used.has(t.id) || !main) return [];
+    const also = new Set((t.secondary_muscle_groups ?? []).map((m) => GROUPS[m]).filter((m) => m && m !== main));
+    return [[t.id, { main, also: [...also] }]];
+  }));
+}
+
 /** A qué parte cuenta cada músculo de Hevy. Los que no están (abdomen, cardio…) no deciden nada. */
 const PART_OF: Record<string, Part[]> = {
   chest: ["push"], shoulders: ["push"], triceps: ["push"],

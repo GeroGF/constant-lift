@@ -1,6 +1,6 @@
 // La imagen para compartir se dibuja en el navegador: no se sube a ningún sitio.
-import { catImage, type Pose } from "@/lib/pose";
-import type { Look } from "@/lib/band";
+import { catImage, coatImage, type Pose } from "@/lib/pose";
+import type { Coat, Look } from "@/lib/band";
 import type { Rarity } from "@/lib/nickname";
 
 // El tamaño de una historia de Instagram o un estado de WhatsApp.
@@ -57,12 +57,14 @@ function vertical(c: C, from: number, to: number, ...stops: string[]) {
   return g;
 }
 
-export type Card = { look: Look; pose?: Pose; weeks: string; label: string; name: string; nick: string; rarity?: Rarity };
+export type Card = { look: Look; coat?: Coat; pose?: Pose; weeks: string; label: string; name: string; nick: string; rarity?: Rarity };
 
-export async function drawCard({ look, pose = "press", weeks, label, name, nick, rarity = "legendary" }: Card): Promise<Blob> {
-  const [cat, wordmark] = await Promise.all([
+export async function drawCard({ look, coat = "gray", pose = "press", weeks, label, name, nick, rarity = "legendary" }: Card): Promise<Blob> {
+  const fur = coatImage(pose, coat);
+  const [cat, wordmark, layer] = await Promise.all([
     load(catImage(pose, look)),
     load("/wordmark.png"),
+    fur ? load(fur) : null,
     document.fonts.load('100px "Lilita One"'),
     document.fonts.load('600 40px "Rubik Variable"'),
   ]);
@@ -135,6 +137,7 @@ export async function drawCard({ look, pose = "press", weeks, label, name, nick,
   c.ellipse(cx, 1502, 260, 16, 0, 0, Math.PI * 2);
   c.fill();
   c.drawImage(cat, cx - 412, 768, 824, 743);
+  if (layer) c.drawImage(layer, cx - 412, 768, 824, 743);
 
   // La placa dorada, con su mote y su nombre grabados.
   const brass = c.createLinearGradient(200, 1582, 880, 1784);

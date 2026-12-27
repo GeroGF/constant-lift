@@ -8,7 +8,8 @@ import { useLang } from "./lang";
 /** El mote escrito: "Jefazo Patas de Jamón Madrugador". */
 export function useNickname(n: Nickname | null) {
   const s = useLang().t.nick;
-  return n ? [s.ranks[n.rank], s.bodies[n.body], n.habit && s.habits[n.habit][0]].filter(Boolean).join(" ") : "";
+  if (n?.secret) return s.secrets[n.secret][0];
+  return n ? [s.ranks[n.rank], s.bodies[n.body][n.name], n.habit && s.habits[n.habit][0]].filter(Boolean).join(" ") : "";
 }
 
 /** La etiqueta que cuelga del mote y se mueve, para que apetezca tocarla: abre el diploma. */
@@ -46,15 +47,16 @@ export function NicknameStage({ earned: { nickname, streak, day, now }, party = 
         <div className="diploma" data-tier={rarity} style={paper(rarity)}>
           <div>
             <h2 id="nick-name">{name}</h2>
-            <p className="tier"><strong>{s.rarity[rarity]}</strong> {f.month(new Date(`${nickname.month}-15T12:00`))}</p>
+            <p className="tier"><strong>{nickname.secret ? s.secret : s.rarity[rarity]}</strong> {f.month(new Date(`${nickname.month}-15T12:00`))}</p>
             <time dateTime={day}>{f.dayAndYear(new Date(`${day}T12:00`))}</time>
             <img className="signed" src={`/diploma/${rarity}-signature.webp`} alt="Rupert" width="560" height="256" />
           </div>
         </div>
         <ul className="facts">
+          {nickname.secret && <li>{s.secrets[nickname.secret][1]}</li>}
           {nickname.of > 0 && <li>{s.met(nickname.met, nickname.of)}</li>}
-          <li>{s.most(t.kinds[nickname.body])}</li>
-          {nickname.habit && <li>{s.habits[nickname.habit][1]}</li>}
+          <li>{(nickname.second ? s.also : s.most)(t.kinds[nickname.body])}</li>
+          {nickname.habit && !nickname.secret && <li>{s.habits[nickname.habit][1]}</li>}
           {now ? <li>{s.next}</li> : streak > 0 && <li>{streak} {t.streak.weeks(streak)}.</li>}
         </ul>
         <button className="button" autoFocus onClick={() => ref.current!.close()}>{t.trophies.close}</button>
@@ -92,7 +94,7 @@ function SmallDiploma({ earned: { nickname, streak }, onOpen }: { earned: Earned
     <button className="diploma small" data-tier={rarity} style={paper(rarity)} onClick={onOpen}>
       <span>
         <strong>{useNickname(nickname)}</strong>
-        <span className="sr-only">, {t.nick.rarity[rarity]}, </span>
+        <span className="sr-only">, {nickname.secret ? t.nick.secret : t.nick.rarity[rarity]}, </span>
         <span>{f.month(new Date(`${nickname.month}-15T12:00`))}</span>
         {streak > 0 && <span>{streak} {t.streak.weeks(streak)}</span>}
       </span>

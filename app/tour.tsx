@@ -4,13 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
 
 export type Tab = "Home" | "Calendar" | "Trophies" | "What if";
-type Step = { id: "hello" | "note" | "alerts" | "calendar" | "band" | "trophies" | "whatIf"; tab: Tab; at: string };
+type Step = { id: "hello" | "note" | "alerts" | "calendar" | "next" | "band" | "trophies" | "whatIf"; tab: Tab; at: string };
 
 const STEPS: Step[] = [
   { id: "hello", tab: "Home", at: ".scene" },
   { id: "note", tab: "Home", at: ".note-card, .envelope" },
   { id: "alerts", tab: "Home", at: ".alerts" },
   { id: "calendar", tab: "Calendar", at: ".calendar" },
+  { id: "next", tab: "Calendar", at: ".next" },
   { id: "band", tab: "Trophies", at: ".band-card" },
   { id: "trophies", tab: "Trophies", at: ".trophies" },
   { id: "whatIf", tab: "What if", at: ".what-if" },
@@ -63,7 +64,7 @@ export function Tour({ skip, letter, onTab, onClose }: {
     let frame = 0;
     let scrolled = false;
     const place = () => {
-      const target = document.querySelector(step.at);
+      const target = document.querySelector(".page[data-now]")?.querySelector(step.at);
       const g = guide.current!;
       if (!target) {
         hole.current!.dataset.off = "";

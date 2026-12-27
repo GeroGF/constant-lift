@@ -2,7 +2,7 @@ import { getConfig, HevyError, refreshTokens, type HevyTokens } from "../hevy";
 import { isLang, type Lang } from "../i18n";
 import { parseMarks, type Marks } from "../marks";
 import { parseNote, type Note } from "../note";
-import { parsePhase, type Phase } from "../phase";
+import { parsePhase, parseStart, type Phase } from "../phase";
 import { hash, isId, newSecret, same, seal, unseal } from "./crypto";
 import { db } from "./db";
 import { markPlanned, type State } from "./decide";
@@ -41,6 +41,7 @@ function toSubscriber(r: Record<string, unknown>): Subscriber {
     marks: parseMarks(JSON.stringify(r.marks)),
     phase: parsePhase(JSON.stringify(r.phase)),
     injured: r.injured as boolean,
+    start: r.start_days as number | null,
     note: parseNote(JSON.stringify(r.note)),
     sentFor: r.sent_for as string | null,
     sentLevel: r.sent_level as number,
@@ -66,13 +67,13 @@ export async function findById(id: string) {
 export type Details = State & { lang: Lang; email?: string };
 
 /** Da de alta a alguien, aún sin ningún canal activo. Devuelve el valor de su cookie. */
-export async function create(d: Details, username: string | undefined, refreshToken: string) {
+export async function create(d: Details, username: string | undefined, hevyUser: string | undefined, refreshToken: string) {
   const sql = await db();
   const secret = newSecret();
   const [row] = await sql`
-    insert into alerts (secret_hash, username, email, lang, tz, refresh_token, marks, phase, injured, note)
-    values (${hash(secret)}, ${username ?? null}, ${d.email ?? null}, ${d.lang}, ${d.tz}, ${seal(refreshToken)},
-            ${sql.json(d.marks)}, ${d.phase ? sql.json(d.phase) : null}, ${d.injured}, ${d.note ? sql.json(d.note) : null})
+    insert into alerts (secret_hash, username, hevy_user, email, lang, tz, refresh_token, marks, phase, injured, start_days, note)
+    values (${hash(secret)}, ${username ?? null}, ${hevyUser ?? null}, ${d.email ?? null}, ${d.lang}, ${d.tz}, ${seal(refreshToken)},
+            ${sql.json(d.marks)}, ${d.phase ? sql.json(d.phase) : null}, ${d.injured}, ${d.start ?? null}, ${d.note ? sql.json(d.note) : null})
     returning id`;
   return { id: row.id as string, cookie: `${row.id}.${secret}` };
 }
@@ -86,7 +87,7 @@ export async function saveState(id: string, s: State & { lang: Lang }) {
   const sql = await db();
   await sql`
     update alerts set marks = ${sql.json(s.marks)}, phase = ${s.phase ? sql.json(s.phase) : null},
-      injured = ${s.injured}, note = ${s.note ? sql.json(s.note) : null}, tz = ${s.tz}, lang = ${s.lang} where id = ${id}`;
+      injured = ${s.injured}, start_days = ${s.start ?? null}, note = ${s.note ? sql.json(s.note) : null}, tz = ${s.tz}, lang = ${s.lang} where id = ${id}`;
 }
 
 /** Activa los avisos en un dispositivo. Si ya estaba en otra alta, la nueva la sustituye. */
@@ -138,7 +139,7 @@ export async function saveTokens(id: string, tokens: HevyTokens) {
   const sql = await db();
   await sql`
     update alerts set refresh_token = ${seal(tokens.refresh_token)}, access_token = ${seal(tokens.access_token)},
-      access_until = ${until(tokens)} where id = ${id}`;
+      access_until = ${until(tokens)}, hevy_user = coalesce(${tokens.user_id ?? null}, hevy_user) where id = ${id}`;
 }
 
 const until = (tokens: HevyTokens) => new Date(Date.now() + tokens.expires_in * 1000);
@@ -173,7 +174,7 @@ export async function freshAccess(id: string): Promise<{ token: string; seconds:
   return result;
 }
 
-export function readState(body: Record<string, unknown>): { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null } {
+export function readState(body: Record<string, unknown>): { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null; start: number | null } {
   const marks = Object.entries(parseMarks(JSON.stringify(body.marks ?? {}))).slice(-1500);
-  return { marks: Object.fromEntries(marks), phase: parsePhase(JSON.stringify(body.phase ?? null)), injured: body.injured === true, note: parseNote(JSON.stringify(body.note ?? null)) };
+  return { marks: Object.fromEntries(marks), phase: parsePhase(JSON.stringify(body.phase ?? null)), injured: body.injured === true, start: parseStart(body.start), note: parseNote(JSON.stringify(body.note ?? null)) };
 }

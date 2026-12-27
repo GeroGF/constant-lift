@@ -10,25 +10,32 @@
 
 No account needed for the demo. Works on your phone and your computer.
 
-<img src="docs/break.png" alt="Rupert the cat crying after six days off, asking if it was rest or slipping, with a sealed letter from yourself and a 16-week streak" width="860">
+<img src="docs/break.png" alt="Rupert the cat crying after six days off, asking if it was rest or slipping, with a sealed letter from yourself and your streak still going" width="860">
 
 </div>
 
 ## What is it?
 
-A companion for [Hevy](https://www.hevyapp.com). Connect your account and Rupert, a very strong cat, answers three questions:
+A companion for [Hevy](https://www.hevyapp.com). Connect your account and Rupert, a very strong cat, answers four questions:
 
 1. **Am I showing up?**
 2. **Am I keeping up with my own goal?**
 3. **I've been away. How do I go back?**
+4. **What should I train next?**
 
-Four tabs, each with its own view (on your phone, swipe between them): his gym at home, a cork board for the calendar, the trophy corner, and the gym at sunset.
+Four tabs, each with its own view (on your phone, swipe between them and they follow your finger): his gym at home, a cork board for the calendar, the trophy corner, and the gym at sunset.
 
 <img src="docs/phone.png" alt="Four phone screens. Home: Rupert lifting two dumbbells in his gym, with a 16-week streak. Calendar: a cork board with coloured plates. Trophies: the headbands and a wooden showcase. What if: a kettlebell slider in the gym at sunset" width="860">
 
 ## Try it without an account
 
 Open the [demo](https://constant-lift-chi.vercel.app/demo). The workouts are made up, but the maths is the same one real accounts get. Slide from "in rhythm" to 24 days off and watch what Rupert does, and how the whole page changes colour with him. Go all the way to **Back again** to see him celebrate.
+
+## New to Hevy?
+
+You don't need a history to start. With no workouts yet, Rupert tells you what to do first. After your first one he asks **how many days a week you want to train**, and that's your goal from day one: the calendar, the headband and the notifications already work. About four weeks later he knows your real rhythm and goes by that instead.
+
+<img src="docs/new.png" alt="Three phone screens. Rupert says hello and explains three steps to start. Then he asks how many days a week you want to train, from 1 to 6. Then the home tab says Week 1 of 4, I'm learning your rhythm" width="720">
 
 ## Rest or slipping?
 
@@ -78,7 +85,7 @@ No app knows why you started. You do.
 
 ## A nudge on your phone, and an easy way out
 
-Press **Notify me** and Rupert checks once a day. He sends a notification when a break gets longer than **your** normal rest, once more if it doubles, and then he stops. He stays quiet while you're on holiday, injured, or busy with exams.
+Press **Notify me** and two things happen. When you save a workout in Hevy, you get a **Good job!** with how your week is going. And Rupert checks once a day. He sends a notification when a break gets longer than **your** normal rest, once more if it doubles, and then he stops. He stays quiet while you're on holiday, injured, or busy with exams.
 
 - **One tap to stop.** Every notification has a **Stop notifying me** button. It works without opening anything, and deletes everything that was stored.
 - **It was planned.** One tap, and Rupert goes back to sleep.
@@ -90,7 +97,7 @@ Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add
 
 <img src="public/rupert.webp" alt="Rupert, a grey and white cat with a white headband, talking" width="200" align="right">
 
-Rupert is the cat. The first time you open the page he shows you around in seven steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
+Rupert is the cat. The first time you open the page he shows you around in eight steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
 
 You can tell how you're doing by looking at him, and by the colour of the whole page: blue when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
 
@@ -147,12 +154,22 @@ Every week with at least one workout keeps your **streak** going, counted the sa
 
 </div>
 
-The **headband** works like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Gold takes 16 of those weeks, whether your goal is two workouts or six.
+The **headband** works like karate belts: white, yellow, orange, green, blue, brown, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Every week you meet it stacks one plate, and the dashed ones are the weeks you still need. The first colours take one week each, and it gets harder on the way up: gold takes 12 weeks, whether your goal is two workouts or six.
+
+Four weeks after that, **Rupert himself changes colour** and you start again from white: grey, orange, brown, cream, black and, for the few who get there, gold. A cat colour is yours for good. Every new headband and every new colour gets its own confetti.
+
+Been lifting for a while? Your Hevy history counts, so you start with the headband and the colour you've already earned.
+
+<div align="center">
+
+<img src="docs/coats.png" alt="Six Ruperts lifting two dumbbells: grey, orange, brown, cream, black and gold" width="860">
+
+</div>
 
 - Train less than usual and you stay where you are.
-- Miss a whole week and you drop one colour, never all the way to white.
-- **Come back after losing a streak and Rupert wears the sunrise that week**, because coming back is the hard part. Your own colour is back the week after.
-- **Holidays, sickness, injuries and exams never take anything away.**
+- Miss a whole week and you drop just one headband. You never lose your cat colour.
+- **Come back after losing a streak and Rupert wears the sunrise that week**, because coming back is the hard part. Your own headband is back the week after.
+- **Holidays, sickness, injuries and exams never take anything away.** An injury lasts until you say you're better. If you train before that, Rupert asks.
 
 <div align="center">
 
@@ -164,7 +181,7 @@ Proud of it? **Share my streak** makes a story-sized picture: Rupert on his own 
 
 <div align="center">
 
-<img src="docs/share.png" alt="Two pictures to share: 16 weeks in a row with the black headband, and 1 week in a row with the sunrise headband, both surrounded by fire" width="480">
+<img src="docs/share.png" alt="Two pictures to share: 16 weeks in a row with the gold headband, and 1 week in a row with the sunrise headband, both surrounded by fire" width="480">
 
 </div>
 
@@ -175,22 +192,24 @@ On the first visit of each month Rupert gets a nickname, made of three parts:
 | Part | Where it comes from | For example |
 | --- | --- | --- |
 | **Rank** | How many weeks you met your goal | Intern, Grafter, Beast, Big Boss, Legend |
-| **Body** | What you trained most | Chicken Breast, Wardrobe Back, Ham Legs |
-| **Habit** | When or how you usually train | the Early Bird, the Nap Skipper, the Endless |
+| **Body** | What you trained most, with three names each that take turns | Chicken Breast, Silverback, Oak Legs |
+| **Habit** | When or how you usually train | the Early Bird, the Nap Skipper, the Record Breaker |
 
-That's 175 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Nap Skipper*. The harder one is to get, the rarer it is: **common** (grey), **uncommon** (green), **rare** (blue), **epic** (purple) and **legendary** (gold), and the last two shine. The odds are our own estimate, and a slow month can still give you a legendary one. Tap it and you get a diploma in its colour, signed by Rupert and dated, and under it, where the name comes from.
+That's 900 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Nap Skipper*. The harder one is to get, the rarer it is: **common** (grey), **uncommon** (green), **rare** (blue), **epic** (purple) and **legendary** (gold), and the last two shine. The odds are our own estimate, and a slow month can still give you a legendary one. **You never get the same one twice** while there's another that fits your month. Tap it and you get a diploma in its colour, signed by Rupert and dated, and under it, where the name comes from.
 
 <div align="center">
 
-<img src="docs/diploma.png" alt="A green diploma with the nickname, its rarity, the date and his signature. Under it, how many weeks you met your goal, what you trained most and when" width="520">
+<img src="docs/diploma.png" alt="A purple diploma with the nickname, its rarity, the date and his signature. Under it, how many weeks you met your goal, what you trained most and when" width="520">
 
 </div>
+
+There are also **12 secret ones** that take over the whole name. Five are for training on a special day, such as Halloween or Valentine's. The other seven are poker hands, where every workout is a card and its suit is what you trained: do the same thing four times in a week and you get *Four of a Kind*. The rest are for you to find.
 
 The nickname is also on your showcase and on the picture you share. And every month you finish hangs on the wall of the Trophies tab, **rarest first**, with the streak you had back then:
 
 <div align="center">
 
-<img src="docs/nicknames.png" alt="Three small diplomas on the wall, one green and two grey, each with a nickname, its month and the streak at the time" width="700">
+<img src="docs/nicknames.png" alt="Three small diplomas on the wall, one purple and two blue, one of them a secret for Halloween, each with a nickname, its month and the streak at the time" width="700">
 
 </div>
 
@@ -206,15 +225,31 @@ A wooden showcase with twenty-five trophies on glass shelves and three framed me
 
 </div>
 
-## Pick your phase
+## Know what to train next
 
-Life changes, and your goal should too. Go to **Calendar**, press **Change** next to your goal and tell Rupert:
+Life changes, and your goal should too. At the bottom of the **Calendar** there's a note that asks what you want right now. Tap an answer and your next session changes with it:
 
-| Phase | What changes |
+| You tap | What changes |
 | --- | --- |
-| **I want to lift more** | You choose more days a week, and it lists the lifts you've held for two sessions and could take up |
-| **Keep my rhythm** | It follows what you usually do |
-| **I'm busy for a while** | You choose fewer days, or none, and a date to go back to normal. Exams don't count against you |
+| **Lift more** | Your session raises the weights you've held twice. Keep your days, or add some |
+| **Keep my rhythm** | The weights and days you're used to |
+| **I'm short on time** | Your three main exercises with fewer sets, fewer days a week or none, and a date to go back to normal. Exams don't count against you |
+
+Everything in it comes from things you already do:
+
+<div align="center">
+
+<img src="docs/next.png" alt="A note with three goals to tap, and below it your next session: push, pull and legs to choose from, a list of exercises with a green arrow on the weights that go up and a red one on the weight that goes down, and a recommended exercise that can be added or taken out" width="760">
+
+</div>
+
+- **It knows whose turn it is.** If you always go push, pull, legs, it follows your order. If not, or if you did that one yesterday, it picks what has rested longest. You can choose another one.
+- **It repeats your own workout.** If you alternate two leg days, you get the one you didn't do last time.
+- **The weights move for a reason.** A green arrow means you repeated that weight without losing reps. A red one means it was hard twice in a row, or you haven't done it in two weeks. One bad day changes nothing. Weights only go up when you choose **Lift more**.
+- **It spots what you leave behind.** If one muscle of that group gets far fewer sets than the rest, it recommends an exercise for it, always one you've done before. You decide whether to add it.
+- **Save to Hevy** puts it in your routines. It always updates the same one, so they don't pile up.
+
+If you're injured, it doesn't suggest anything.
 
 ## In your language
 
@@ -223,9 +258,10 @@ English, Spanish, French, German, Italian and Portuguese. It opens in English, a
 ## Good to know
 
 - **It never claims to measure your muscle.** It talks about general risk, based on research about [stopping](https://pubmed.ncbi.nlm.nih.gov/23529287/) and [maintaining](https://pubmed.ncbi.nlm.nih.gov/33629972/) training. It isn't medical advice.
-- **It asks for three permissions:** read your workouts, read your exercises, and manage routines. It only ever changes the one routine it made.
-- **It stores as little as it can.** Without notifications, nothing is saved on the server: the days you explain, your phase, your letters and your trophies stay in your browser. With them on, it keeps the address of your browser's notification service, your Hevy connection (encrypted), your phase, the days you explained, the letter that's waiting for you and the date of your last workout. Turn them off or disconnect, and it's all deleted. The [privacy page](https://constant-lift-chi.vercel.app/privacy) lists everything.
-- **It needs about four weeks of workouts** before it can tell a rest from a break.
+- **It asks for three permissions:** read your workouts, read your exercises, and manage routines. It only ever changes the two routines it makes: your way back and your next session.
+- **It keeps up with you.** Finish a workout in Hevy, come back to the page and it's already there, with nothing to reload. And if you change something with no connection, it isn't lost.
+- **It stores as little as it can.** Without notifications, nothing is saved on the server: the days you explain, the goals you choose, your letters and your trophies stay in your browser. With them on, it keeps the address of your browser's notification service, your Hevy connection (encrypted), your Hevy user number, the goals you choose, whether you're injured, the days you explained, the letter that's waiting for you and the date of your last workout. Turn them off or disconnect, and it's all deleted. The [privacy page](https://constant-lift-chi.vercel.app/privacy) lists everything.
+- **It takes about four weeks to know your rhythm.** Until then it goes by the days you said you wanted to train.
 
 ## Run it yourself
 
@@ -265,6 +301,8 @@ npm run dev
 | `BREVO_API_KEY` | Optional. An API key from [Brevo](https://www.brevo.com) |
 | `EMAIL_FROM` | Optional. The sender address you verified in Brevo |
 
+For the **Good job!** notification, add `https://your-site/api/hevy` as the webhook URL of your [Hevy OAuth app](https://developers.hevy.com/apps). Hevy signs each message with your client secret, and anything without that signature is turned away. People who connected before you added it need to disconnect and connect once.
+
 <details>
 <summary><b>For developers</b></summary>
 
@@ -281,7 +319,10 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `app/letter.tsx` | The envelope that opens and the letter inside |
 | `lib/note.ts` | The letter you write to yourself |
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
-| `lib/phase.ts` | Your goal for now, and the lifts ready to go up |
+| `lib/phase.ts` | What you want right now, and your goal for the week |
+| `app/level.tsx` | The moment you earn a headband or a cat colour |
+| `app/start.tsx` | How many days you want to train, while your rhythm is still unknown |
+| `lib/next.ts` | What to train next, and with how much weight |
 | `lib/band.ts` | The weekly streak, and the headband you earn by meeting your goal |
 | `lib/pose.ts` | What the cat is lifting, from your last workout |
 | `lib/comeback.ts` | Builds the easier session |
@@ -289,6 +330,8 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `app/calendar.tsx` | The cork board: the month, the day and your goal |
 | `app/tour.tsx` | Rupert's guided tour |
 | `app/share.ts` | Draws the picture of your streak, on your device |
+| `app/api/hevy/` | Where Hevy tells us that someone saved a workout |
+| `app/pages.tsx`, `app/swipe.ts` | The four tabs, and moving between them with a finger |
 | `public/sw.js` | Shows the notifications and answers their buttons |
 | `lib/i18n/` | All the texts, one file per language |
 | `lib/demo.ts` | The made-up lifter behind the demo |
@@ -300,7 +343,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 
 ## What's next
 
-Sync between devices. Your workouts, streak and headband come from Hevy, so they're the same everywhere, but the holidays, injuries, phase and letters you add stay in the browser where you wrote them.
+Sync between devices. Your workouts, streak and headband come from Hevy, so they're the same everywhere, but the holidays, injuries, goals and letters you add stay in the browser where you wrote them.
 
 Found something odd, or have an idea? [Open an issue](https://github.com/GeroGF/constant-lift/issues).
 

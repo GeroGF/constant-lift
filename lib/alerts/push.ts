@@ -6,7 +6,9 @@ import { linkToken } from "./crypto";
 import { siteUrl } from "./site";
 
 export type PushTarget = { endpoint: string; keys: { p256dh: string; auth: string } };
-export type PushKind = { kind: "welcome" } | { kind: "break"; level: 1 | 2; days: number } | { kind: "lost" };
+export type PushKind = { kind: "welcome" } | { kind: "break"; level: 1 | 2; days: number } | { kind: "lost" }
+  /** Un entreno recién guardado: lo que lleva esta semana y su objetivo, si se sabe. */
+  | { kind: "cheer"; week: { done: number; target: number } | null; injured: boolean };
 
 /** El navegador ya no quiere avisos: se quitaron desde los ajustes o caducaron. */
 export class GoneError extends Error {}
@@ -49,6 +51,11 @@ export function buildPush(what: PushKind, lang: Lang, token: string, note?: Note
   const base = { lang, token, stopped: { title: t.alerts.stoppedTitle, body: t.alerts.stopped }, planned: { title: t.link.planned.done, body: t.link.planned.after } };
   if (what.kind === "welcome") return { ...base, title: t.alerts.welcomeTitle, body: t.alerts.welcome, icon: "/push-happy.png", url: "/", actions: [stop] };
   if (what.kind === "lost") return { ...base, title: t.mail.lost.title, body: t.mail.lost.text, icon: "/push-sad.png", url: "/", actions: [stop] };
+  if (what.kind === "cheer") {
+    const c = t.alerts.cheer;
+    const body = what.injured ? c.injured : what.week ? c.week(what.week.done, what.week.target) : c.look;
+    return { ...base, title: c.title, body, icon: "/push-happy.png", url: "/", actions: [stop], workout: true };
+  }
   return {
     ...base,
     title: t.says.off.title[what.level - 1](what.days),

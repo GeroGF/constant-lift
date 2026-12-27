@@ -13,6 +13,9 @@ export const MOMENTS = [...SCENARIOS, "back"] as const;
 export type Moment = (typeof MOMENTS)[number];
 export const readMoment = (raw: string | undefined): Moment | undefined => MOMENTS.find((m) => String(m) === raw);
 
+/** Un ejercicio que hizo unas pocas veces y dejó: así hay algo que recomendar. */
+const DROPPED = { at: [30, 36, 42], lift: { id: "hipthrust", muscle: "glutes", also: ["hamstrings"], kg: 80, step: 5 } };
+
 type Lift = { id: string; muscle: string; also: string[]; kg: number; step: number };
 const DAYS: { id: "push" | "pull" | "legs"; lifts: Lift[] }[] = [
   { id: "push", lifts: [
@@ -33,12 +36,12 @@ const DAYS: { id: "push" | "pull" | "legs"; lifts: Lift[] }[] = [
 ];
 
 const NAMES: Record<Lang, Record<string, string>> = {
-  en: { push: "Push day", pull: "Pull day", legs: "Leg day", bench: "Bench Press (Barbell)", shoulder: "Shoulder Press (Dumbbell)", pushdown: "Triceps Pushdown", pulldown: "Lat Pulldown (Cable)", row: "Seated Row (Cable)", curl: "Bicep Curl (Dumbbell)", squat: "Squat (Barbell)", legcurl: "Lying Leg Curl (Machine)", calf: "Standing Calf Raise" },
-  es: { push: "Día de empuje", pull: "Día de tirón", legs: "Pierna", bench: "Press de banca (barra)", shoulder: "Press de hombros (mancuerna)", pushdown: "Extensión de tríceps en polea", pulldown: "Jalón al pecho", row: "Remo sentado en polea", curl: "Curl de bíceps (mancuerna)", squat: "Sentadilla (barra)", legcurl: "Curl femoral tumbado", calf: "Elevación de gemelos de pie" },
-  fr: { push: "Jour poussée", pull: "Jour tirage", legs: "Jambes", bench: "Développé couché (barre)", shoulder: "Développé épaules (haltères)", pushdown: "Extension triceps à la poulie", pulldown: "Tirage vertical", row: "Tirage horizontal à la poulie", curl: "Curl biceps (haltères)", squat: "Squat (barre)", legcurl: "Leg curl allongé", calf: "Mollets debout" },
-  de: { push: "Push-Tag", pull: "Pull-Tag", legs: "Beintag", bench: "Bankdrücken (Langhantel)", shoulder: "Schulterdrücken (Kurzhantel)", pushdown: "Trizepsdrücken am Kabel", pulldown: "Latzug", row: "Rudern am Kabel", curl: "Bizepscurl (Kurzhantel)", squat: "Kniebeuge (Langhantel)", legcurl: "Beinbeuger liegend", calf: "Wadenheben stehend" },
-  it: { push: "Giorno di spinta", pull: "Giorno di tirata", legs: "Gambe", bench: "Panca piana (bilanciere)", shoulder: "Spinte spalle (manubri)", pushdown: "Push down tricipiti", pulldown: "Lat machine", row: "Pulley basso", curl: "Curl bicipiti (manubri)", squat: "Squat (bilanciere)", legcurl: "Leg curl sdraiato", calf: "Calf in piedi" },
-  pt: { push: "Dia de empurrar", pull: "Dia de puxar", legs: "Pernas", bench: "Supino reto (barra)", shoulder: "Desenvolvimento (halteres)", pushdown: "Tríceps na polia", pulldown: "Puxada alta", row: "Remada baixa", curl: "Rosca direta (halteres)", squat: "Agachamento (barra)", legcurl: "Mesa flexora", calf: "Panturrilha em pé" },
+  en: { push: "Push day", pull: "Pull day", legs: "Leg day", bench: "Bench Press (Barbell)", shoulder: "Shoulder Press (Dumbbell)", pushdown: "Triceps Pushdown", pulldown: "Lat Pulldown (Cable)", row: "Seated Row (Cable)", curl: "Bicep Curl (Dumbbell)", squat: "Squat (Barbell)", legcurl: "Lying Leg Curl (Machine)", calf: "Standing Calf Raise", hipthrust: "Hip Thrust (Barbell)" },
+  es: { push: "Día de empuje", pull: "Día de tirón", legs: "Pierna", bench: "Press de banca (barra)", shoulder: "Press de hombros (mancuerna)", pushdown: "Extensión de tríceps en polea", pulldown: "Jalón al pecho", row: "Remo sentado en polea", curl: "Curl de bíceps (mancuerna)", squat: "Sentadilla (barra)", legcurl: "Curl femoral tumbado", calf: "Elevación de gemelos de pie", hipthrust: "Hip thrust (barra)" },
+  fr: { push: "Jour poussée", pull: "Jour tirage", legs: "Jambes", bench: "Développé couché (barre)", shoulder: "Développé épaules (haltères)", pushdown: "Extension triceps à la poulie", pulldown: "Tirage vertical", row: "Tirage horizontal à la poulie", curl: "Curl biceps (haltères)", squat: "Squat (barre)", legcurl: "Leg curl allongé", calf: "Mollets debout", hipthrust: "Hip thrust (barre)" },
+  de: { push: "Push-Tag", pull: "Pull-Tag", legs: "Beintag", bench: "Bankdrücken (Langhantel)", shoulder: "Schulterdrücken (Kurzhantel)", pushdown: "Trizepsdrücken am Kabel", pulldown: "Latzug", row: "Rudern am Kabel", curl: "Bizepscurl (Kurzhantel)", squat: "Kniebeuge (Langhantel)", legcurl: "Beinbeuger liegend", calf: "Wadenheben stehend", hipthrust: "Hip Thrust (Langhantel)" },
+  it: { push: "Giorno di spinta", pull: "Giorno di tirata", legs: "Gambe", bench: "Panca piana (bilanciere)", shoulder: "Spinte spalle (manubri)", pushdown: "Push down tricipiti", pulldown: "Lat machine", row: "Pulley basso", curl: "Curl bicipiti (manubri)", squat: "Squat (bilanciere)", legcurl: "Leg curl sdraiato", calf: "Calf in piedi", hipthrust: "Hip thrust (bilanciere)" },
+  pt: { push: "Dia de empurrar", pull: "Dia de puxar", legs: "Pernas", bench: "Supino reto (barra)", shoulder: "Desenvolvimento (halteres)", pushdown: "Tríceps na polia", pulldown: "Puxada alta", row: "Remada baixa", curl: "Rosca direta (halteres)", squat: "Agachamento (barra)", legcurl: "Mesa flexora", calf: "Panturrilha em pé", hipthrust: "Elevação pélvica (barra)" },
 };
 
 /** Descansos entre entrenos, de atrás hacia delante: cuatro por semana, con un parón antiguo. */
@@ -55,7 +58,7 @@ export function demoData(lang: Lang, moment: Moment, now: number) {
     // El peso sube un escalón cada seis semanas o así, y se repite entre medias.
     const steps = Math.floor(i / 19);
     // De vez en cuando se salta el último ejercicio, como cualquiera.
-    const lifts = i % 7 === 1 ? day.lifts.slice(0, -1) : day.lifts;
+    const lifts: Lift[] = i % 7 === 1 ? day.lifts.slice(0, -1) : DROPPED.at.includes(i) ? [...day.lifts, DROPPED.lift] : day.lifts;
     workouts.push({
       id: `demo-${i}`,
       title: name[day.id],
@@ -64,7 +67,8 @@ export function demoData(lang: Lang, moment: Moment, now: number) {
       end_time: new Date(start + (52 + ((i * 11) % 23)) * 60_000).toISOString(),
       exercises: lifts.map((lift, k) => {
         const kg = lift.kg - steps * lift.step;
-        const reps = [8, 8, (i + k) % 3 === 0 ? 7 : 8];
+        // Los dos últimos press de hombros costaron más de la cuenta: así se ve también un peso que baja.
+        const reps = lift.id === "shoulder" && i < DAYS.length * 2 ? [7, 6, 5] : [8, 8, (i + k) % 3 === 0 ? 7 : 8];
         return {
           title: name[lift.id],
           exercise_template_id: lift.id,
@@ -79,9 +83,7 @@ export function demoData(lang: Lang, moment: Moment, now: number) {
     if (i === 0 && moment === "back") ago += 24;
     else ago += i === PAST_BREAK.after ? PAST_BREAK.days : RESTS[i % RESTS.length];
   }
-  const templates: ExerciseTemplate[] = DAYS.flatMap((d) =>
-    d.lifts.map((l) => ({ id: l.id, primary_muscle_group: l.muscle, secondary_muscle_groups: l.also })),
-  );
+  const templates: ExerciseTemplate[] = [...DAYS.flatMap((d) => d.lifts), DROPPED.lift].map((l) => ({ id: l.id, primary_muscle_group: l.muscle, secondary_muscle_groups: l.also }));
   return { workouts, templates };
 }
 

@@ -1,6 +1,4 @@
 import { addDays, dayKey } from "./calendar";
-import type { Unit } from "./comeback";
-import type { HevyWorkout } from "./hevy";
 
 export type PhaseKind = "build" | "busy";
 
@@ -27,6 +25,10 @@ export function limitFor(days: number) {
   if (days <= 0) return Infinity;
   return [11, 6, 5, 5, 4, 4, 4][Math.min(days, 7) - 1];
 }
+
+/** Los días por semana que alguien nuevo dice que quiere entrenar. */
+export const STARTS = [1, 2, 3, 4, 5, 6];
+export const parseStart = (raw: unknown): number | null => STARTS.find((d) => String(d) === String(raw)) ?? null;
 
 export function parsePhase(raw: string | null): Phase | null {
   try {
@@ -68,7 +70,7 @@ export function plan(phase: Phase | null, today: string, learned: { usual: numbe
     const goal = limitFor(phase.days);
     return {
       usual: phase.days,
-      limit: phase.kind === "build" ? Math.min(phase.before.limit, goal) : Math.max(phase.before.limit, goal),
+      limit: phase.kind === "build" ? (phase.days > phase.before.usual ? Math.min(phase.before.limit, goal) : phase.before.limit) : Math.max(phase.before.limit, goal),
     };
   }
   return resting;
@@ -87,40 +89,4 @@ export function targetForWeek(phase: Phase | null, monday: string, sunday: strin
 /** Termina la fase hoy, recordando cómo entrenaba antes. */
 export function endPhase(phase: Phase, today: string): Phase | null {
   return phase.from >= today ? null : { ...phase, until: today };
-}
-
-export type StepUp = { title: string; now: number; next: number };
-
-/**
- * Ejercicios listos para subir: mismo peso máximo en las dos últimas sesiones
- * sin perder repeticiones ni series. Es una regla sencilla y visible, no una predicción.
- */
-export function readyToGoUp(workouts: HevyWorkout[], assisted: string[], unit: Unit, now = Date.now(), max = 6): StepUp[] {
-  const recent = workouts.filter((w) => now - Date.parse(w.start_time) < 35 * 86_400_000);
-  const sessions = new Map<string, { title: string; top: number; reps: number; sets: number }[]>();
-  for (const w of recent) {
-    // Un ejercicio puede salir dos veces en la misma sesión: cuenta como uno.
-    const merged = new Map<string, HevyWorkout["exercises"][number]>();
-    for (const e of w.exercises) {
-      const seen = merged.get(e.exercise_template_id);
-      merged.set(e.exercise_template_id, seen ? { ...seen, sets: [...seen.sets, ...e.sets] } : e);
-    }
-    for (const e of merged.values()) {
-      const working = e.sets.filter((s) => s.type !== "warmup" && s.weight_kg && s.reps);
-      if (working.length === 0 || assisted.includes(e.exercise_template_id)) continue;
-      const top = Math.max(...working.map((s) => s.weight_kg!));
-      const atTop = working.filter((s) => s.weight_kg === top);
-      const list = sessions.get(e.exercise_template_id) ?? [];
-      list.push({ title: e.title, top, reps: atTop.reduce((n, s) => n + s.reps!, 0), sets: atTop.length });
-      sessions.set(e.exercise_template_id, list);
-    }
-  }
-  return [...sessions.values()]
-    .filter(([last, prev]) => prev && last.top === prev.top && last.reps >= prev.reps && last.sets >= prev.sets && last.reps / last.sets >= 5)
-    .slice(0, max)
-    .map(([last]) => {
-      const value = unit === "lb" ? Math.round(last.top / 0.45359237) : last.top;
-      const step = unit === "lb" ? (value >= 40 ? 5 : 2) : value >= 20 ? 2.5 : 1;
-      return { title: last.title, now: value, next: Number((value + step).toFixed(2)) };
-    });
 }

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { HevyWorkout } from "./hevy";
-import { countedDays, endPhase, parsePhase, plan, readyToGoUp, targetForWeek, type Phase } from "./phase";
+import { countedDays, endPhase, parsePhase, plan, targetForWeek, type Phase } from "./phase";
 
 const learned = { usual: 4, limit: 5 };
 const exams: Phase = { kind: "busy", days: 1, from: "2027-01-06", until: "2027-01-25", before: learned };
@@ -48,21 +47,7 @@ test("ignora datos guardados estropeados", () => {
   assert.deepEqual(parsePhase(JSON.stringify(exams)), exams);
 });
 
-test("solo propone subir lo que se ha repetido sin perder repeticiones", () => {
-  const now = Date.UTC(2027, 0, 20);
-  const w = (ago: number, lifts: Record<string, [number, number[]]>): HevyWorkout => ({
-    id: String(ago), title: "", start_time: new Date(now - ago * 86_400_000).toISOString(), end_time: "",
-    exercises: Object.entries(lifts).map(([id, [kg, reps]]) => ({ title: id, exercise_template_id: id, sets: reps.map((r) => ({ type: "normal", weight_kg: kg, reps: r })) })),
-  });
-  const list = [
-    w(1, { squat: [90, [8, 8]], bench: [80, [6, 5]], curl: [14, [10, 10]], row: [60, [8, 8]], assisted: [30, [8, 8]] }),
-    w(5, { squat: [90, [8, 7]], bench: [80, [8, 8]], curl: [14, [10, 10]], row: [55, [8, 8]], assisted: [30, [8, 8]] }),
-  ];
-  assert.deepEqual(readyToGoUp(list, ["assisted"], "kg", now), [
-    { title: "squat", now: 90, next: 92.5 },
-    { title: "curl", now: 14, next: 15 },
-  ]);
-  const twice = w(1, { squat: [90, [8, 8]] });
-  twice.exercises.push(twice.exercises[0]);
-  assert.deepEqual(readyToGoUp([twice], [], "kg", now), []);
+test("se puede progresar con los días de siempre, sin más presión", () => {
+  const same: Phase = { ...build, days: 4 };
+  assert.deepEqual(plan(same, "2027-01-10", learned), learned);
 });

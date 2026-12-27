@@ -7,11 +7,19 @@ import { goalFrom, weeklyPace } from "./rhythm";
 
 export const BANDS = ["white", "yellow", "orange", "green", "blue", "brown", "black", "gold"] as const;
 export type Band = (typeof BANDS)[number];
-/** Semanas cumplidas que pide cada cinta. La dorada son unos cuatro meses. */
-export const WEEKS: Record<Band, number> = { white: 0, yellow: 1, orange: 2, green: 4, blue: 6, brown: 9, black: 12, gold: 16 };
+/** Semanas cumplidas que cuesta pasar de cada cinta a la siguiente: fácil al principio, más difícil al final. */
+export const COST: Record<Band, number> = { white: 1, yellow: 1, orange: 1, green: 2, blue: 2, brown: 2, black: 3, gold: 4 };
+const costs = Object.values(COST);
+/** Semanas cumplidas con las que empieza cada cinta. */
+const WEEKS = Object.fromEntries(BANDS.map((b, i) => [b, costs.slice(0, i).reduce((a, n) => a + n, 0)])) as Record<Band, number>;
+/** Al terminar la dorada, Rupert cambia de color y se empieza otra vez por la blanca. Un color no se pierde. */
+export const COATS = ["gray", "orange", "brown", "cream", "black", "gold"] as const;
+export type Coat = (typeof COATS)[number];
+const ROUND = costs.reduce((a, n) => a + n, 0);
+const roundOf = (weeks: number) => Math.min(COATS.length - 1, Math.floor(weeks / ROUND));
 
-export const bandFor = (weeks: number): Band => BANDS.findLast((b) => weeks >= WEEKS[b])!;
-export const nextBand = (band: Band): Band | null => BANDS[BANDS.indexOf(band) + 1] ?? null;
+export const coatFor = (weeks: number): Coat => COATS[roundOf(weeks)];
+export const bandFor = (weeks: number): Band => BANDS.findLast((b) => weeks - roundOf(weeks) * ROUND >= WEEKS[b])!;
 const below = (band: Band): Band => BANDS[Math.max(0, BANDS.indexOf(band) - 1)];
 
 const parse = (key: string) => {
@@ -87,18 +95,19 @@ export function getStreak(dates: string[], marks: Marks, phase: Phase | null, in
 /**
  * El objetivo que tenía la persona al empezar cada semana. Así, subir de 3 a 5 días no
  * convierte en fallos las semanas de 3. Las primeras, sin ritmo aún, usan el primero que hay.
+ * `start` es lo que alguien nuevo dijo que quería entrenar: vale mientras no se conoce su ritmo.
  */
-export function goalByWeek(dates: string[], now: number): Map<string, number> {
+export function goalByWeek(dates: string[], now: number, start: number | null = null): Map<string, number> {
   const overall = weeklyPace(dates);
-  if (overall === null) return new Map();
+  if (dates.length === 0 || (overall === null && start === null)) return new Map();
   const times = dates.map((d) => Date.parse(d));
   const first = dayKey(new Date(Math.min(...times)));
   const known = mondays(first, now).map((monday) => {
     const pace = weeklyPace(dates.filter((_, i) => times[i] < monday.getTime()));
     return [dayKey(monday), pace === null ? null : goalFrom(pace)] as const;
   });
-  const start = known.find(([, goal]) => goal !== null)?.[1] ?? goalFrom(overall);
-  return new Map(known.map(([key, goal]) => [key, goal ?? start]));
+  const early = start ?? known.find(([, goal]) => goal !== null)?.[1] ?? goalFrom(overall!);
+  return new Map(known.map(([key, goal]) => [key, goal ?? early]));
 }
 
 /** Lo que pasó en cada semana, de la más antigua a esta. */
@@ -110,12 +119,18 @@ export type Week = {
   excused: boolean;
   current: boolean;
   gold: boolean;
+  /** Las semanas cumplidas que se llevaban al acabar esa. */
+  weeks: number;
 };
+
+export type Known = { monday: string; weeks: number };
 
 export type Progress = {
   band: Band;
-  /** Semanas cumplidas que cuentan para la cinta de ahora. */
+  coat: Coat;
+  /** Todas las semanas cumplidas que cuentan, y cuántas de ellas son de la cinta de ahora. */
   weeks: number;
+  inBand: number;
   /** Entrenos de esta semana y los que pide el objetivo. */
   done: number;
   target: number;
@@ -124,9 +139,10 @@ export type Progress = {
 
 /**
  * Cumplir el objetivo suma una semana; entrenar menos ni suma ni resta; una semana entera
- * sin ir, y sin motivo, baja un color.
+ * sin ir, y sin motivo, baja una cinta, pero nunca el color de Rupert.
+ * `known` es una semana ya contada en otra visita: con años de entrenos, Hevy no los da todos.
  */
-export function getProgress(dates: string[], goals: Map<string, number>, marks: Marks, phase: Phase | null, injured: boolean, now: number): Progress {
+export function getProgress(dates: string[], goals: Map<string, number>, marks: Marks, phase: Phase | null, injured: boolean, now: number, known: Known | null = null): Progress {
   const today = dayKey(new Date(now));
   const trained = perDay(dates, marks, today);
   const last = [...trained.keys()].sort().at(-1) ?? today;
@@ -143,23 +159,27 @@ export function getProgress(dates: string[], goals: Map<string, number>, marks: 
     const met = done > 0 && done >= target;
     const reason = done === 0 && excused(week, marks, phase, injured, last);
     if (met) weeks++;
-    else if (done === 0 && monday < current && !reason) weeks = WEEKS[below(bandFor(weeks))];
-    history.push({ monday, last: week.findLast((d) => trained.has(d)) ?? null, met, excused: reason, current: monday === current, gold: weeks >= WEEKS.gold });
+    else if (done === 0 && monday < current && !reason) weeks = roundOf(weeks) * ROUND + WEEKS[below(bandFor(weeks))];
+    if (known?.monday === monday) weeks = Math.max(weeks, known.weeks);
+    history.push({ monday, last: week.findLast((d) => trained.has(d)) ?? null, met, excused: reason, current: monday === current, gold: bandFor(weeks) === "gold", weeks });
   }
-  return { band: bandFor(weeks), weeks, done, target, history };
+  const band = bandFor(weeks);
+  return { band, coat: coatFor(weeks), weeks, inBand: weeks - roundOf(weeks) * ROUND - WEEKS[band], done, target, history };
 }
 
 /** Lo que lleva el gato. La semana en que se vuelve tras perder la racha, lleva el amanecer. */
 export type Look = Band | "sunrise";
 export const lookFor = (band: Band, streak: Streak): Look => (streak.weeks === 1 && !streak.open && streak.best >= 2 ? "sunrise" : band);
 
-/** Lo que se recuerda en el navegador: el récord y la cinta de la última visita. */
-export type Seen = { best: number; band: Band };
+/** Lo que se recuerda en el navegador de la última visita: el récord, la cinta, el color y la última semana cerrada. */
+export type Seen = { best: number; band: Band; coat: Coat; known: Known | null };
 
 export function parseSeen(raw: string | null): Seen | null {
   try {
     const s = JSON.parse(raw ?? "null");
-    return s && Number.isInteger(s.best) && s.best >= 0 && BANDS.includes(s.band) ? { best: s.best, band: s.band } : null;
+    return s && Number.isInteger(s.best) && s.best >= 0 && BANDS.includes(s.band)
+      ? { best: s.best, band: s.band, coat: COATS.includes(s.coat) ? s.coat : "gray", known: typeof s.known?.monday === "string" && Number.isInteger(s.known.weeks) ? s.known : null }
+      : null;
   } catch {
     return null;
   }

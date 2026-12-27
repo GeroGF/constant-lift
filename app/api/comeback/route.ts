@@ -1,11 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { fail, saveFailed } from "@/lib/fail";
 import { assistedIds, CUTS, planComeback } from "@/lib/comeback";
-import { getExerciseTemplates, getWorkout, HevyError, saveRoutine } from "@/lib/hevy";
+import { getExerciseTemplates, getWorkout, saveRoutine } from "@/lib/hevy";
 import { isLang, MESSAGES } from "@/lib/i18n";
 import { sameOrigin } from "@/lib/origin";
 import { COOKIES, cookieOptions } from "@/lib/session";
-
-const fail = (error: string, status: number) => NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
   // Solo se aceptan peticiones hechas desde la propia web.
@@ -42,12 +41,6 @@ export async function POST(request: NextRequest) {
     if (id) res.cookies.set(COOKIES.routine, id, cookieOptions(60 * 60 * 24 * 365));
     return res;
   } catch (error) {
-    console.error("No se pudo guardar la sesión:", (error as Error).message);
-    if (error instanceof HevyError) {
-      if (error.status === 401) return fail("expired", 401);
-      if (error.code === "routine-limit-exceeded") return fail("limit", 409);
-      if (error.status === 403) return fail("scope", 403);
-    }
-    return fail("hevy", 502);
+    return saveFailed(error);
   }
 }

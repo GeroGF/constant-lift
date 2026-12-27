@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { BANDS } from "./band";
-import { catImage, poseFor } from "./pose";
+import { BANDS, COATS } from "./band";
+import { catImage, coatImage, poseFor } from "./pose";
 
 test("la postura sigue al último entreno", () => {
   assert.equal(poseFor("pull", false), "curl");
@@ -22,6 +22,7 @@ test("todas las cintas tienen todos los dibujos", () => {
   for (const look of [...BANDS, "sunrise"] as const) {
     for (const state of ["press", "curl", "deadlift", "double", "happy", "sad", "very-sad", "broken", "injured", "away"]) {
       assert.ok(existsSync(`public${catImage(state, look)}`), catImage(state, look));
+      for (const coat of COATS.slice(1)) assert.ok(existsSync(`public${coatImage(state, coat)}`), coatImage(state, coat)!);
     }
   }
 });

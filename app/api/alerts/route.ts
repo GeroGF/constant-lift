@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     // Las cookies se pueden inventar: antes de enviar nada, Hevy tiene que reconocerlas.
     await getWorkoutDates(access, 1);
 
-    const { id, cookie } = await create({ ...data, email: push ? undefined : email }, request.cookies.get(COOKIES.username)?.value, refresh);
+    const { id, cookie } = await create({ ...data, email: push ? undefined : email }, request.cookies.get(COOKIES.username)?.value, request.cookies.get(COOKIES.user)?.value, refresh);
     let state;
     try {
       state = await activate(id, false);

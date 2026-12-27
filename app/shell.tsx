@@ -2,7 +2,6 @@
 
 import type { Messages } from "@/lib/i18n";
 import { LangPicker, useLang } from "./lang";
-import { Mascot } from "./mascot";
 import { ThemeToggle } from "./theme";
 import { TOUR_EVENT } from "./tour";
 
@@ -94,15 +93,21 @@ export function Landing({ error }: { error?: ErrorCode }) {
   );
 }
 
+/** Quien acaba de llegar a Hevy: qué hace falta para empezar, y ánimo. */
 export function NoWorkouts() {
   const { t } = useLang();
+  const e = t.empty;
   return (
-    <section className="scene">
-      <div className="says">
-        <h1>{t.empty.title}</h1>
-        <p>{t.empty.text}</p>
+    <section className="lost hello">
+      <div className="next-room" data-sky="day" />
+      <img src="/rupert.webp" alt="" width="900" height="939" />
+      <div className="bubble">
+        <h1>{t.landing.hello}</h1>
+        <p>{e.text}</p>
+        <ol>{e.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+        <p><strong>{e.cheer}</strong></p>
+        <a className="button" href="/demo">{e.demo}</a>
       </div>
-      <Mascot />
     </section>
   );
 }
