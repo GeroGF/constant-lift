@@ -15,14 +15,14 @@ import { breakLevel } from "@/lib/rhythm";
 import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
 import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
-import { NicknameStage, useNickname } from "./nickname";
+import { NicknameStage, NicknameWall, Tag, useNickname } from "./nickname";
 import { Beak } from "./beak";
 import { More } from "./more";
 import { Envelope, LetterBox, LetterStage } from "./letter";
 import { NoteCard } from "./note";
 import type { Card } from "./share";
 import { poseFor } from "@/lib/pose";
-import { findNickname, nicknameId, rarityOf } from "@/lib/nickname";
+import { byRarity, findNickname, nicknameId, pastNicknames, rarityOf } from "@/lib/nickname";
 import { Tour, TOUR_EVENT, tourSeen, type Tab } from "./tour";
 import { Trophies, TrophyStage } from "./trophies";
 import { findTrophies, keep, parseEarned, toCelebrate, type Earned } from "@/lib/trophies";
@@ -30,6 +30,7 @@ import { LETTERS_MAX, parseLetters, parseNote, wantsAnother, type Note } from "@
 import { PhasePicker } from "./phase";
 import { Mascot, type Mood } from "./mascot";
 import { BandCard, StreakCard } from "./band";
+import { useSwipe } from "./swipe";
 import { WhatIf } from "./what-if";
 
 type Props = View & {
@@ -286,10 +287,8 @@ export function Dashboard(p: Props) {
   }, [p.demo, trophyKey, seenTrophies]);
 
   // El mote del mes. En la demo no se estrena: se toca para verlo.
-  const nickname = useMemo(
-    () => findNickname([...p.workouts].reverse().map((w) => ({ start: w.start_time, end: w.end_time, kind: p.kinds[w.id] })), progress.history, p.now),
-    [p.workouts, p.kinds, progress, p.now],
-  );
+  const sessions = useMemo(() => [...p.workouts].reverse().map((w) => ({ start: w.start_time, end: w.end_time, kind: p.kinds[w.id] })), [p.workouts, p.kinds]);
+  const nickname = useMemo(() => findNickname(sessions, progress.history, p.now), [sessions, progress.history, p.now]);
   const nick = useNickname(nickname);
   const rarity = nickname ? rarityOf(nickname) : undefined;
   const nickKey = `nickname:${p.username}`;
@@ -304,6 +303,18 @@ export function Dashboard(p: Props) {
     const [id, given] = (p.demo ? null : readRaw(`${nickKey}:day`))?.split(" ") ?? [];
     if (nickname && id === nicknameId(nickname) && /^\d{4}-\d\d-\d\d$/.test(given ?? "")) setNickDay(given);
   }
+  // Los de otros meses se recalculan con el historial de Hevy: no hace falta guardar nada.
+  const wall = useMemo(() => {
+    const months = pastNicknames(sessions, progress.history, p.now);
+    if (nickname && !months.some((n) => n.month === nickname.month)) months.push(nickname);
+    return byRarity(months.map((n) => {
+      const now = n.month === nickname?.month;
+      const [y, m] = n.month.split("-").map(Number);
+      const next = new Date(y, m, 1);
+      const end = Math.min(next.getTime() - 1, p.now);
+      return { nickname: n, now, day: now ? nickDay : dayKey(next), streak: getStreak(dates.filter((d) => Date.parse(d) <= end), marks, phase, false, end).weeks };
+    }));
+  }, [sessions, progress.history, p.now, nickname, nickDay, dates, marks, phase]);
   const closeNick = () => {
     setNewNick(false);
     setOpenNick(false);
@@ -338,6 +349,12 @@ export function Dashboard(p: Props) {
     setSimulated(simLimit);
     scrollTo({ top: 0, behavior: "instant" });
   }
+
+  useSwipe((step) => {
+    // Un viaje a medio elegir se perdería con un gesto sin querer.
+    const to = TABS[TABS.findIndex(({ name }) => name === tab) + step];
+    if (to && !draft) go(to.name);
+  }, tab);
 
   function planTrip() {
     setTab("Calendar");
@@ -420,7 +437,7 @@ export function Dashboard(p: Props) {
     if (active?.kind === "build") {
       return { title: thisWeek >= active.days ? say.build.done : say.build.title(active.days), text: `${say.build.week(thisWeek)} ${last}` };
     }
-    return { title: say.rhythm.title, text: `${last} ${usually} ${say.rhythm.text(goal?.limit ?? p.limit)}` };
+    return { title: say.rhythm.title, text: `${last} ${say.rhythm.text(goal?.limit ?? p.limit)}` };
   }
   const { title, text } = message();
   const [why, setWhy] = useState(false);
@@ -473,7 +490,7 @@ export function Dashboard(p: Props) {
         />
       )}
       {nickname && (openNick || (newNick && !touring && seenTrophies && !fresh[0])) && (
-        <NicknameStage nickname={nickname} day={nickDay} party={newNick} onClose={closeNick} />
+        <NicknameStage earned={{ nickname, streak: streak.weeks, day: nickDay, now: true }} party={newNick} onClose={closeNick} />
       )}
       {reading && (
         <LetterStage
@@ -503,6 +520,13 @@ export function Dashboard(p: Props) {
         <>
           <section className="scene">
             <div className="says">
+              {ready && nick && (
+                <button className="nick" data-tier={rarity} onClick={() => setOpenNick(true)}>
+                  <span className="sr-only">{t.nick.title}: </span>
+                  {/* La etiqueta va siempre pegada a la última palabra, aunque el mote ocupe dos líneas. */}
+                  {nick.replace(/\S+$/, "")}<span>{nick.match(/\S+$/)}<Tag /></span>
+                </button>
+              )}
               <h1>{title}</h1>
               <p>{text}</p>
               <div className="replies">
@@ -539,7 +563,6 @@ export function Dashboard(p: Props) {
             </div>
             <div className="cat">
               <Mascot mood={mood} band={ready ? look : "white"} pose={ready ? pose : "press"} waiting={!ready} />
-              {ready && nick && <button className="nick-tag" data-rarity={rarity} onClick={() => setOpenNick(true)}><span className="sr-only">{t.nick.title}: </span>{nick}</button>}
             </div>
           </section>
           {ready && (
@@ -591,6 +614,7 @@ export function Dashboard(p: Props) {
         <>
           <BandCard look={look} progress={progress} isNew={newBand} />
           <Trophies earned={trophies} nick={nick} rarity={rarity} />
+          <NicknameWall list={wall} />
           <LetterBox letters={readLetters} onRemove={(letter) => (letter === note ? changeNote(null) : changeOldLetters(oldLetters.filter((l) => l !== letter)))} />
         </>
       ) : (

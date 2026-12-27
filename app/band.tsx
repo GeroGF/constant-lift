@@ -47,7 +47,7 @@ export function StreakCard({ streak, best, count, card }: { streak: Streak; best
       <ol>
         {f.weekdays.map((d, i) => (
           <li key={d} data-done={streak.thisWeek[i] ? "" : undefined}>
-            <i aria-hidden="true">{streak.thisWeek[i] && <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg>}</i>
+            <i aria-hidden="true" />
             {d}{streak.thisWeek[i] && <span className="sr-only">, {s.trained}</span>}
           </li>
         ))}

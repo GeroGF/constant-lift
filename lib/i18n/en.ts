@@ -82,6 +82,7 @@ export const en = {
     older: "Remember how you walk out of the gym: in a better mood than you walked in.",
   },
   nick: {
+    box: "Your nicknames", all: "See all",
     title: "My nickname", fresh: "New nickname!", next: "A new one next month.",
     met: (n: number, of: number) => `Weeks you met your goal: ${n} of ${of}.`,
     most: (k: string) => `What you trained most: ${k}.`,
@@ -104,7 +105,7 @@ export const en = {
     waiting: ["There's a letter for you", "You wrote it yourself, when you were doing well. Open it when you need it."],
     sealed: ["A letter from you to you", "You already have one put away. I'll give it to you the day you start to slip."],
     steps: {
-      hello: ["Hi! I'm Rupert.", "Look at me and at the colours: when you train, the sun is out. When you're away too long, I get sad. Travelling or injured? Tell me here and it won't count."],
+      hello: ["Hi! I'm Rupert.", "Look at me and at the colours: blue when you train, and duller the longer you miss. When you're away too long, I get sad. Travelling or injured? Tell me here and it won't count."],
       note: ["A letter from you to you", "Write yourself something today, while you feel like it. I'll keep it, and give it back the day you start to slip."],
       alerts: ["I'll let you know", "If a break gets too long, I'll send a notification to your phone. You can turn it off with one tap."],
       calendar: ["Your calendar", "Every plate is a workout, and its colour tells you what you trained. Tap a day to see it. The bar on the right shows if you met your goal that week."],

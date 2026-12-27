@@ -22,9 +22,9 @@ A companion for [Hevy](https://www.hevyapp.com). Connect your account and Rupert
 2. **Am I keeping up with my own goal?**
 3. **I've been away. How do I go back?**
 
-Four tabs, each with its own view: the sky at home, the machines behind the calendar, the trophy corner, and the gym at sunset.
+Four tabs, each with its own view (on your phone, swipe between them): his gym at home, a cork board for the calendar, the trophy corner, and the gym at sunset.
 
-<img src="docs/phone.png" alt="Four phone screens. Home: Rupert lifting two dumbbells under a blue sky, with a 16-week streak. Calendar: a cork board with coloured plates. Trophies: the headbands and a wooden showcase. What if: a kettlebell slider in the gym at sunset" width="860">
+<img src="docs/phone.png" alt="Four phone screens. Home: Rupert lifting two dumbbells in his gym, with a 16-week streak. Calendar: a cork board with coloured plates. Trophies: the headbands and a wooden showcase. What if: a kettlebell slider in the gym at sunset" width="860">
 
 ## Try it without an account
 
@@ -92,7 +92,7 @@ Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add
 
 Rupert is the cat. The first time you open the page he shows you around in seven steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
 
-You can tell how you're doing by looking at him, and by the colour of the whole page: sunny when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
+You can tell how you're doing by looking at him, and by the colour of the whole page: blue when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
 
 | <img src="public/mascot.webp" alt="Cat lifting a dumbbell" width="170"> | <img src="public/mascot-sad.webp" alt="Sad cat sitting down" width="170"> | <img src="public/mascot-injured.webp" alt="Cat with his arm in a sling" width="170"> | <img src="public/mascot-away.webp" alt="Cat in sunglasses on a deck chair" width="170"> |
 | :---: | :---: | :---: | :---: |
@@ -178,15 +178,23 @@ On the first visit of each month Rupert gets a nickname, made of three parts:
 | **Body** | What you trained most | Chicken Breast, Wardrobe Back, Ham Legs |
 | **Habit** | When or how you usually train | the Early Bird, the Nap Skipper, the Endless |
 
-That's 175 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Nap Skipper*. The harder one is to get, the rarer it is: **common** (grey), **uncommon** (green), **rare** (blue), **epic** (purple) and **legendary** (gold), and the last two shine. The odds are our own estimate, and a slow month can still give you a legendary one. Tap it and you get a diploma in its colour, signed by Rupert, with the day you got it and where the name comes from.
+That's 175 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Nap Skipper*. The harder one is to get, the rarer it is: **common** (grey), **uncommon** (green), **rare** (blue), **epic** (purple) and **legendary** (gold), and the last two shine. The odds are our own estimate, and a slow month can still give you a legendary one. Tap it and you get a diploma in its colour, signed by Rupert and dated, and under it, where the name comes from.
 
 <div align="center">
 
-<img src="docs/diploma.png" alt="A blue diploma with the nickname, its rarity, how many weeks you met your goal, what you trained most, the date and his signature" width="520">
+<img src="docs/diploma.png" alt="A green diploma with the nickname, its rarity, the date and his signature. Under it, how many weeks you met your goal, what you trained most and when" width="520">
 
 </div>
 
-The nickname is also on your showcase and on the picture you share.
+The nickname is also on your showcase and on the picture you share. And every month you finish hangs on the wall of the Trophies tab, **rarest first**, with the streak you had back then:
+
+<div align="center">
+
+<img src="docs/nicknames.png" alt="Three small diplomas on the wall, one green and two grey, each with a nickname, its month and the streak at the time" width="700">
+
+</div>
+
+They're worked out from your Hevy history, so your old months are there from the first day. Months with fewer than four workouts are left out.
 
 ## Trophies for showing up
 

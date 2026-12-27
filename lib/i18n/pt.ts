@@ -83,6 +83,7 @@ export const pt: Messages = {
     older: "Lembre como você sai da academia: com humor melhor do que entrou.",
   },
   nick: {
+    box: "Seus apelidos", all: "Ver todos",
     title: "Meu apelido", fresh: "Apelido novo!", next: "Mês que vem tem outro.",
     met: (n, of) => `Semanas cumpridas: ${n} de ${of}.`,
     most: (k) => `O que você mais treinou: ${k}.`,
@@ -105,7 +106,7 @@ export const pt: Messages = {
     waiting: ["Você tem uma carta", "Você mesmo a escreveu, quando estava indo bem. Abra quando precisar."],
     sealed: ["Uma carta de você para você", "Você já tem uma guardada. Eu entrego no dia em que você começar a faltar."],
     steps: {
-      hello: ["Oi! Eu sou o Rupert.", "Olhe para mim e para as cores: se você treina, faz sol. Se falta demais, eu fico triste. Viagem ou lesão? Me conte aqui e não conta."],
+      hello: ["Oi! Eu sou o Rupert.", "Olhe para mim e para as cores: azul se você treina, e mais apagado quanto mais você falta. Se falta demais, eu fico triste. Viagem ou lesão? Me conte aqui e não conta."],
       note: ["Uma carta de você para você", "Escreva algo para você hoje, enquanto está com vontade. Eu guardo e devolvo no dia em que você começar a faltar."],
       alerts: ["Eu aviso você", "Se uma parada ficar longa, eu mando um aviso no seu celular. Você desliga com um toque quando quiser."],
       calendar: ["Seu calendário", "Cada anilha é um treino, e a cor mostra o que você treinou. Toque em um dia para ver. A barra à direita mostra se você cumpriu sua meta naquela semana."],

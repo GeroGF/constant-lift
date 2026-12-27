@@ -83,6 +83,7 @@ export const fr: Messages = {
     older: "Souviens-toi de comment tu sors de la salle\u00a0: de meilleure humeur qu'en entrant.",
   },
   nick: {
+    box: "Tes surnoms", all: "Tout voir",
     title: "Mon surnom", fresh: "Nouveau surnom !", next: "Un autre le mois prochain.",
     met: (n, of) => `Semaines réussies : ${n} sur ${of}.`,
     most: (k) => `Ce que tu as le plus travaillé : ${k}.`,
@@ -105,7 +106,7 @@ export const fr: Messages = {
     waiting: ["Tu as une lettre", "Tu te l'es écrite quand tout allait bien. Ouvre-la quand tu en auras besoin."],
     sealed: ["Une lettre de toi à toi", "Tu en as déjà une de côté. Je te la donnerai le jour où tu commenceras à décrocher."],
     steps: {
-      hello: ["Salut ! Moi, c'est Rupert.", "Regarde-moi, et regarde les couleurs : quand tu t'entraînes, il fait soleil. Quand tu t'absentes trop, je deviens triste. Un voyage ou une blessure ? Dis-le-moi ici et ça ne compte pas."],
+      hello: ["Salut ! Moi, c'est Rupert.", "Regarde-moi, et regarde les couleurs : bleu quand tu t'entraînes, et plus terne quand tu manques. Quand tu t'absentes trop, je deviens triste. Un voyage ou une blessure ? Dis-le-moi ici et ça ne compte pas."],
       note: ["Une lettre de toi à toi", "Écris-toi quelque chose aujourd'hui, tant que tu es motivé. Je le garde et je te le rends le jour où tu commences à décrocher."],
       alerts: ["Je te préviens", "Si une pause s'allonge, je t'envoie une notification sur ton téléphone. Tu la désactives d'une touche, quand tu veux."],
       calendar: ["Ton calendrier", "Chaque disque est une séance, et sa couleur dit ce que tu as travaillé. Touche un jour pour la voir. La barre à droite indique si tu as atteint ton objectif de la semaine."],

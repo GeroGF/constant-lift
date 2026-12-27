@@ -22,13 +22,29 @@ export type Nickname = {
 /** Una costumbre es algo que pasa al menos la mitad de las veces. */
 const OFTEN = 0.5;
 
+type Session = { start: string; end?: string; kind?: Kind };
+const monthOf = (w: { start: string }) => dayKey(new Date(w.start)).slice(0, 7);
+
 /** `workouts` va del más antiguo al más nuevo. */
-export function findNickname(workouts: { start: string; end?: string; kind?: Kind }[], history: Week[], now: number): Nickname | null {
+export function findNickname(workouts: Session[], history: Week[], now: number): Nickname | null {
   const current = dayKey(new Date(now)).slice(0, 7);
-  const monthOf = (w: { start: string }) => dayKey(new Date(w.start)).slice(0, 7);
   // El último mes completo con entrenos. Quien acaba de empezar usa el que está en marcha.
   const month = workouts.map(monthOf).findLast((m) => m < current) ?? workouts.map(monthOf).at(-1);
-  if (!month) return null;
+  return month ? nicknameFor(month, workouts, history, current) : null;
+}
+
+/** Con menos entrenos, un mes no dice gran cosa. */
+export const ENOUGH = 4;
+
+/** El mote de cada mes ya terminado, del más antiguo al más nuevo. */
+export function pastNicknames(workouts: Session[], history: Week[], now: number): Nickname[] {
+  const current = dayKey(new Date(now)).slice(0, 7);
+  const count = new Map<string, number>();
+  for (const w of workouts) count.set(monthOf(w), (count.get(monthOf(w)) ?? 0) + 1);
+  return [...count].filter(([month, n]) => month < current && n >= ENOUGH).map(([month]) => nicknameFor(month, workouts, history, current));
+}
+
+function nicknameFor(month: string, workouts: Session[], history: Week[], current: string): Nickname {
   const list = workouts.filter((w) => monthOf(w) === month);
 
   const weeks = history.filter((w) => w.monday.startsWith(month) && !w.excused && (!w.current || w.met));
@@ -84,3 +100,7 @@ const LEVELS = new Map<string, Rarity>();
 
 /** Lo difícil que es que salga este mote. */
 export const rarityOf = (n: Mix): Rarity => LEVELS.get(keyOf(n))!;
+
+/** De más raro a más común; con la misma rareza, primero la racha más larga y después el más nuevo. */
+export const byRarity = <T extends { nickname: Nickname; streak: number }>(list: T[]): T[] =>
+  [...list].sort((a, b) => RARITIES.indexOf(rarityOf(b.nickname)) - RARITIES.indexOf(rarityOf(a.nickname)) || b.streak - a.streak || b.nickname.month.localeCompare(a.nickname.month));

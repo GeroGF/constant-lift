@@ -85,6 +85,7 @@ export const de: Messages = {
     older: "Denk daran, wie du aus dem Gym kommst: besser gelaunt als vorher.",
   },
   nick: {
+    box: "Deine Spitznamen", all: "Alle anzeigen",
     title: "Mein Spitzname", fresh: "Neuer Spitzname!", next: "Nächsten Monat gibt es einen neuen.",
     met: (n, of) => `Wochen mit erreichtem Ziel: ${n} von ${of}.`,
     most: (k) => `Am meisten trainiert: ${k}.`,
@@ -107,7 +108,7 @@ export const de: Messages = {
     waiting: ["Du hast einen Brief", "Du hast ihn dir selbst geschrieben, als es gut lief. Öffne ihn, wenn du ihn brauchst."],
     sealed: ["Ein Brief von dir an dich", "Einer liegt schon bereit. Du bekommst ihn an dem Tag, an dem du nachlässt."],
     steps: {
-      hello: ["Hallo! Ich bin Rupert.", "Schau auf mich und auf die Farben: Wenn du trainierst, scheint die Sonne. Fehlst du zu lange, werde ich traurig. Reise oder Verletzung? Sag es mir hier, dann zählt es nicht."],
+      hello: ["Hallo! Ich bin Rupert.", "Schau auf mich und auf die Farben: Blau, wenn du trainierst, und trüber, je länger du fehlst. Fehlst du zu lange, werde ich traurig. Reise oder Verletzung? Sag es mir hier, dann zählt es nicht."],
       note: ["Ein Brief von dir an dich", "Schreib dir heute etwas, solange du Lust hast. Ich bewahre es auf und gebe es dir an dem Tag zurück, an dem du nachlässt."],
       alerts: ["Ich melde mich", "Wird eine Pause zu lang, schicke ich dir eine Mitteilung aufs Handy. Du schaltest sie jederzeit mit einem Tippen aus."],
       calendar: ["Dein Kalender", "Jede Scheibe ist ein Training, und die Farbe zeigt, was du trainiert hast. Tippe auf einen Tag, um es zu sehen. Die Hantel rechts zeigt, ob du dein Wochenziel erreicht hast."],

@@ -83,6 +83,7 @@ export const it: Messages = {
     older: "Ricordati come esci dalla palestra: di umore migliore di quando entri.",
   },
   nick: {
+    box: "I tuoi soprannomi", all: "Vedi tutti",
     title: "Il mio soprannome", fresh: "Nuovo soprannome!", next: "Il mese prossimo, un altro.",
     met: (n, of) => `Settimane riuscite: ${n} su ${of}.`,
     most: (k) => `Quello che hai allenato di più: ${k}.`,
@@ -105,7 +106,7 @@ export const it: Messages = {
     waiting: ["Hai una lettera", "Te la sei scritta tu, quando andava bene. Aprila quando ne hai bisogno."],
     sealed: ["Una lettera da te a te", "Ne hai già una da parte. Te la darò il giorno in cui inizi a mancare."],
     steps: {
-      hello: ["Ciao! Sono Rupert.", "Guarda me e guarda i colori: se ti alleni, c'è il sole. Se manchi troppo, divento triste. Viaggio o infortunio? Dimmelo qui e non conta."],
+      hello: ["Ciao! Sono Rupert.", "Guarda me e guarda i colori: blu se ti alleni, e più spento quanto più manchi. Se manchi troppo, divento triste. Viaggio o infortunio? Dimmelo qui e non conta."],
       note: ["Una lettera da te a te", "Scriviti qualcosa oggi, che hai voglia. Io lo conservo e te lo restituisco il giorno in cui inizi a mancare."],
       alerts: ["Ti avviso io", "Se uno stop si allunga, ti mando una notifica sul telefono. La spegni con un tocco quando vuoi."],
       calendar: ["Il tuo calendario", "Ogni disco è un allenamento, e il colore dice cosa hai allenato. Tocca un giorno per vederlo. La barra a destra dice se hai raggiunto il tuo obiettivo quella settimana."],

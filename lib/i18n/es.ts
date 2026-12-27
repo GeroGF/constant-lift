@@ -83,6 +83,7 @@ export const es: Messages = {
     older: "Acuérdate de cómo sales del gimnasio: de mejor humor que cuando entras.",
   },
   nick: {
+    box: "Tus motes", all: "Ver todos",
     title: "Mi mote", fresh: "¡Estreno mote!", next: "El mes que viene, otro.",
     met: (n, of) => `Semanas cumplidas: ${n} de ${of}.`,
     most: (k) => `Lo que más entrenaste: ${k}.`,
@@ -105,7 +106,7 @@ export const es: Messages = {
     waiting: ["Tienes una carta", "Te la escribiste tú, cuando ibas bien. Ábrela cuando la necesites."],
     sealed: ["Una carta de ti para ti", "Ya tienes una guardada. Te la daré el día que empieces a faltar."],
     steps: {
-      hello: ["¡Hola! Soy Rupert.", "Mírame a mí y mira los colores: si entrenas, hace sol. Si faltas demasiado, me pongo triste. ¿Viaje o lesión? Dímelo aquí y no cuenta."],
+      hello: ["¡Hola! Soy Rupert.", "Mírame a mí y mira los colores: azul si entrenas, y más apagado cuanto más faltas. Si faltas demasiado, me pongo triste. ¿Viaje o lesión? Dímelo aquí y no cuenta."],
       note: ["Una carta de ti para ti", "Escríbete algo hoy, que tienes ganas. Yo lo guardo y te lo devuelvo el día que empieces a faltar."],
       alerts: ["Te aviso yo", "Si un parón se alarga, te mando un aviso al móvil. Lo apagas con un toque cuando quieras."],
       calendar: ["Tu calendario", "Cada disco es un entreno, y el color dice qué entrenaste. Toca un día para verlo. La barra de la derecha dice si llegaste a tu objetivo esa semana."],

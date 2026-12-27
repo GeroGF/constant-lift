@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Week } from "./band";
 import { MESSAGES } from "./i18n";
 import type { Kind } from "./muscles";
-import { BODIES, findNickname, HABITS, nicknameId, RARITIES, rarityOf, type Nickname } from "./nickname";
+import { BODIES, byRarity, findNickname, HABITS, nicknameId, pastNicknames, RARITIES, rarityOf, type Nickname } from "./nickname";
 
 const NOW = new Date(2026, 11, 10, 12).getTime();
 const at = (month: number, day: number, hour = 18, kind: Kind = "legs", minutes = 60) => {
@@ -56,4 +56,22 @@ test("la rareza va por lo difícil que es que salga, no por entrenar más", () =
   assert.equal(rarity(0, "full", "nap"), "legendary", "un mes flojo también puede dar uno rarísimo");
   const all = [0, 1, 2, 3, 4].flatMap((r) => BODIES.flatMap((b) => [null, ...HABITS].map((h) => rarity(r, b, h))));
   for (const level of RARITIES) assert.ok(all.includes(level), level);
+});
+
+test("la colección lleva un mote por mes terminado con entrenos de sobra", () => {
+  const four = (month: number, kind: Kind) => [3, 5, 10, 12].map((d) => at(month, d, 18, kind));
+  const sessions = [...four(8, "push"), at(9, 3), ...four(10, "legs"), ...four(11, "pull").slice(0, 2)];
+  const list = pastNicknames(sessions, NOVEMBER.map((m) => week(m, true)), NOW);
+  assert.deepEqual(list.map((n) => [n.month, n.body, n.soFar]), [["2026-09", "push", false], ["2026-11", "legs", false]]);
+  // El de ahora es exactamente el mismo que sale en el inicio.
+  assert.deepEqual(list.at(-1), findNickname(sessions, NOVEMBER.map((m) => week(m, true)), NOW));
+});
+
+test("la colección va del más raro al más común, y luego por racha", () => {
+  const mix = (month: string, body: Nickname["body"], habit: Nickname["habit"]): Nickname => ({ month, soFar: false, rank: 2, met: 2, of: 4, body, habit });
+  const common = mix("2026-08", "push", null);
+  const rare = mix("2026-07", "full", "nap");
+  assert.notEqual(rarityOf(common), rarityOf(rare));
+  const list = byRarity([{ nickname: common, streak: 3 }, { nickname: { ...common, month: "2026-09" }, streak: 9 }, { nickname: rare, streak: 1 }]);
+  assert.deepEqual(list.map((e) => e.nickname.month), ["2026-07", "2026-09", "2026-08"]);
 });
