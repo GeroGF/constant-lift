@@ -4,7 +4,7 @@
 
 ### Don't drop it.
 
-**Hevy remembers the workouts you do. Constant Lift notices the ones you stop doing, and helps you go back.**
+**Hevy remembers your workouts. Constant Lift plans the next one around your situation, and helps you get back in rhythm when you stop.**
 
 ### [Try the demo](https://constant-lift-chi.vercel.app/demo) &nbsp;|&nbsp; [Connect your Hevy](https://constant-lift-chi.vercel.app)
 
@@ -97,7 +97,7 @@ Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add
 
 <img src="public/rupert.webp" alt="Rupert, a grey and white cat with a white headband, talking" width="200" align="right">
 
-Rupert is the cat. The first time you open the page he shows you around in eight steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
+Rupert is the cat. The first time you open the page he shows you around in nine steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
 
 You can tell how you're doing by looking at him, and by the colour of the whole page: blue when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
 
@@ -231,8 +231,8 @@ Life changes, and your goal should too. At the bottom of the **Calendar** there'
 
 | You tap | What changes |
 | --- | --- |
-| **Lift more** | Your session raises the weights you've held twice. Keep your days, or add some |
-| **Keep my rhythm** | The weights and days you're used to |
+| **Lift more** | You go up as soon as you manage it. Keep your days, or add some |
+| **Keep my rhythm** | The days you're used to, going up little by little: only after doing the same twice |
 | **I'm short on time** | Your three main exercises with fewer sets, fewer days a week or none, and a date to go back to normal. Exams don't count against you |
 
 A new goal counts from the next Monday, so changing your mind never touches the weeks you've already earned.
@@ -241,14 +241,16 @@ Everything in it comes from things you already do:
 
 <div align="center">
 
-<img src="docs/next.png" alt="A note with three goals to tap, and below it your next session: push, pull and legs to choose from, a list of exercises with a green arrow on the weights that go up and a red one on the weight that goes down, and a recommended exercise that can be added or taken out" width="760">
+<img src="docs/next.png" alt="A note with three goals to tap, and below it your next session: push, pull and legs to choose from, a list of exercises with green arrows on the reps and weights that go up and red ones on what goes down, and a recommended exercise that can be added or taken out" width="760">
 
 </div>
 
 - **It knows whose turn it is.** If you always go push, pull, legs, it follows your order. If not, or if you did that one yesterday, it picks what has rested longest. You can choose another one.
 - **It repeats your own workout.** If you alternate two leg days, you get the one you didn't do last time.
-- **The weights move for a reason.** A green arrow means you repeated that weight without losing reps. A red one means it was hard twice in a row, or you haven't done it in two weeks. One bad day changes nothing. Weights only go up when you choose **Lift more**.
-- **It spots what you leave behind.** If one muscle of that group gets far fewer sets than the rest, it recommends an exercise for it, always one you've done before. You decide whether to add it.
+- **It goes up step by step.** First one more rep. Once you're a few reps above where you started, a bit more weight, and back to the first number.
+- **It only goes down for a reason.** A red arrow means it was hard twice in a row, or you haven't done it in two weeks. One bad day changes nothing.
+- **It notices when you're stuck.** If an exercise hasn't improved in four weeks, it offers an easier week, with less weight and more reps, so you can go up again. You decide whether to use it.
+- **It spots what you leave behind.** If one muscle of that group gets far fewer sets than the rest, it recommends an exercise for it, one you've done before. If you've never trained that muscle, it picks a well-known one from Hevy's library, with no weight, so you start light. You decide whether to add it.
 - **Save to Hevy** puts it in your routines. It always updates the same one, so they don't pile up.
 
 If you're injured, it doesn't suggest anything.

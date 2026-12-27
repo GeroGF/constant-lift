@@ -1,6 +1,7 @@
 // La próxima sesión: qué grupo toca, con qué ejercicios y con cuánto peso. Todo sale de los
-// entrenos de la persona; no se inventa ningún ejercicio que no haga ya.
+// entrenos de la persona. Solo se propone algo nuevo si no tiene nada para un músculo, y ella decide.
 import { lighter, type PlannedExercise, type PlannedSet, type Unit } from "./comeback";
+import type { Fresh } from "./fresh";
 import type { HevyWorkout } from "./hevy";
 import type { Kind, Worked } from "./muscles";
 import type { PhaseKind } from "./phase";
@@ -92,18 +93,40 @@ export function heavier(kg: number, unit: Unit) {
   return Number(((lb + (lb >= 40 ? 5 : 2)) * LB).toFixed(2));
 }
 
-/** Por qué cambia un peso: se domina, hace mucho que no se hace o costó dos veces seguidas. Si costó solo una, se repite. */
-export type Change = "ready" | "rusty" | "tough" | "repeat";
+/**
+ * Qué cambia y por qué. Se avanza primero en repeticiones (`more`, o `weak` si solo falta la serie más
+ * floja) y, al llegar arriba, en peso (`ready`). Baja si hace mucho que no se hace (`rusty`) o costó dos
+ * veces seguidas (`tough`); si costó solo una, se repite. `reset` es la semana suave de lo que está atascado
+ * y `new`, un ejercicio que no ha hecho nunca.
+ */
+export type Change = "ready" | "more" | "weak" | "rusty" | "tough" | "repeat" | "reset" | "new";
+
+const topReps = (d: Done) => d.sets.filter((s) => (s.weight_kg ?? 0) === d.top).map((s) => s.reps ?? 0);
+const lowest = (d: Done) => Math.min(...topReps(d));
+/** Hasta dónde subir las repeticiones antes de poner más peso, según con cuántas se empezó. */
+const goalFor = (from: number, bodyweight: boolean) => (bodyweight ? 20 : Math.max(from, Math.min(15, from + (from <= 5 ? 1 : from < 10 ? 2 : 3))));
 
 /** Reglas sencillas y a la vista, no una predicción. */
-function changeOf([last, prev, older]: Done[], mode: Mode): Change | null {
-  if (last.top === 0) return null;
-  if (last.days >= 14) return "rusty";
-  if (!prev || last.top !== prev.top || last.reps === 0) return null;
-  // Un mal día lo tiene cualquiera: para bajar hacen falta dos seguidos.
-  if (older?.top === last.top && prev.reps <= older.reps * 0.8 && last.reps <= older.reps * 0.8) return "tough";
-  if (last.reps <= prev.reps * 0.8) return "repeat";
-  return mode === "build" && last.reps >= prev.reps && last.reps >= 5 && last.sets.length >= prev.sets.length ? "ready" : null;
+function changeOf(done: Done[], mode: Mode, assisted: boolean): { change: Change; from: number } | null {
+  const [last, prev, older] = done;
+  const low = lowest(last);
+  const same = done.findIndex((d) => d.top !== last.top);
+  const run = same === -1 ? done : done.slice(0, same);
+  const from = Math.min(lowest(run.at(-1)!), low);
+  const say = (change: Change) => ({ change, from });
+  if (last.top > 0 && !assisted) {
+    if (last.days >= 14) return say("rusty");
+    // Un mal día lo tiene cualquiera: para bajar hacen falta dos seguidos.
+    if (older && last.top === prev.top && older.top === last.top && last.reps > 0 && prev.reps <= older.reps * 0.8 && last.reps <= older.reps * 0.8) return { change: "tough", from: Math.round(older.reps) };
+    if (prev && last.top === prev.top && last.reps > 0 && last.reps <= prev.reps * 0.8) return say("repeat");
+  }
+  if (mode === "busy" || low < 3 || last.days >= 14) return null;
+  // Sin prisa hacen falta dos veces iguales; para progresar, con la última basta.
+  const held = prev && prev.top === last.top;
+  if (held && (last.reps < prev.reps - 0.4 || last.sets.length < prev.sets.length)) return null;
+  if (mode === "keep" && (!held || last.reps > prev.reps + 0.4)) return null;
+  if (low >= goalFor(from, last.top === 0)) return last.top > 0 && !assisted ? say("ready") : null;
+  return say(topReps(last).every((r) => r === low) ? "more" : "weak");
 }
 
 export type NextExercise = PlannedExercise & { change: Change | null; days: number };
@@ -113,35 +136,75 @@ export type NextSession = {
   /** Cuándo hizo por última vez este entreno, y si va alternando varios del mismo grupo. */
   from: string;
   alternates: boolean;
+  /** El ejercicio que más tiempo lleva sin mejorar, y la semana suave que se propone. */
+  stuck: Stuck | null;
 };
+export type Stuck = { id: string; title: string; weeks: number; kg: number; reps: number };
 
 type Data = { workouts: HevyWorkout[]; kinds: Record<string, Kind>; assisted: string[] };
 
-/** Un ejercicio listo para la próxima vez: las series de la última, con el peso que toca. */
+/** Un ejercicio listo para la próxima vez: las series de la última, con las repeticiones y el peso que tocan. */
 function prepare(e: HevyWorkout["exercises"][number], done: Done[], mode: Mode, unit: Unit, assisted: string[], most?: number): NextExercise {
   const id = e.exercise_template_id;
   const [last] = done;
   // En los asistidos el peso es ayuda, y cambiarlo haría lo contrario.
-  let change = assisted.includes(id) ? null : changeOf(done, mode);
+  const next = changeOf(done, mode, assisted.includes(id));
+  let change = next?.change ?? null;
   const cut = change === "tough" ? 5 : last.days >= 90 ? 30 : last.days >= 28 ? 20 : 10;
-  const weigh = (kg: number | null) =>
-    !kg || !change || change === "repeat" ? kg : change === "ready" ? (kg === last.top ? heavier(kg, unit) : kg) : lighter(kg, cut, unit);
-  const sets: PlannedSet[] = last.sets.slice(0, most).map((s) => ({
+  const weigh = (kg: number | null) => {
+    if (!kg) return kg;
+    if (change === "ready") return kg === last.top ? heavier(kg, unit) : kg;
+    return change === "tough" || change === "rusty" ? lighter(kg, cut, unit) : kg;
+  };
+  const low = lowest(last);
+  const weak = last.sets.findIndex((s) => (s.weight_kg ?? 0) === last.top && s.reps === low);
+  const count = (s: Done["sets"][number], i: number) => {
+    if (!s.reps || (s.weight_kg ?? 0) !== last.top) return s.reps;
+    if (change === "more" || (change === "weak" && i === weak)) return s.reps + 1;
+    // Con más peso se vuelve a las repeticiones del principio; con menos, a las de antes de atascarse.
+    if (change === "ready") return next!.from;
+    return change === "tough" ? Math.max(s.reps, next!.from) : s.reps;
+  };
+  const kept = last.sets.slice(0, most);
+  if (change === "weak" && weak >= kept.length) change = null;
+  const sets: PlannedSet[] = kept.map((s, i) => ({
     type: s.type,
     weight_kg: weigh(s.weight_kg),
-    reps: s.reps,
+    reps: count(s, i),
     distance_meters: s.distance_meters == null ? null : Math.round(s.distance_meters),
     duration_seconds: s.duration_seconds == null ? null : Math.round(s.duration_seconds),
   }));
   // Con pesos muy bajos no hay escalón más pequeño: entonces no baja.
-  if (change && change !== "repeat" && Math.max(...sets.map((s) => s.weight_kg ?? 0)) === last.top) change = null;
+  if ((change === "tough" || change === "rusty") && Math.max(...sets.map((s) => s.weight_kg ?? 0)) === last.top) change = null;
   return { title: e.title, exercise_template_id: id, superset_id: e.superset_id ?? null, setsBefore: last.sets.length, weightBefore: last.top || null, sets, change, days: last.days };
 }
 
-/** `tip` es el ejercicio recomendado, si se ha añadido. */
+/** Semanas sin mejorar a partir de las cuales un ejercicio está atascado, y veces que se ha intentado. */
+const STUCK_DAYS = 28;
+const TRIES = 4;
+/** Peso y repeticiones en un solo número, para saber si una sesión fue mejor que otra. */
+const strength = (d: Done) => d.top * (1 + Math.max(...topReps(d)) / 30);
+
+/** Cuántas semanas lleva sin mejorar, o nada si va bien. */
+function stuckFor(done: Done[]) {
+  const [last] = done;
+  if (last.top === 0 || last.reps === 0 || last.days >= 14) return 0;
+  // La última vez que se superó todo lo anterior. Si nunca, desde la primera que se conoce.
+  let since = done.length - 1;
+  for (let i = done.length - 2, best = strength(done.at(-1)!); i >= 0; i--) {
+    if (strength(done[i]) > best * 1.005) {
+      best = strength(done[i]);
+      since = i;
+    }
+  }
+  const lower = strength(last) < strength(done[since]) * 0.9;
+  return !lower && since >= TRIES && done[since].days >= STUCK_DAYS ? Math.floor(done[since].days / 7) : 0;
+}
+
+/** `tip` es el ejercicio recomendado, si se ha añadido. `reset`, si se quiere la semana suave del atascado. */
 export function planNext(
   { workouts, kinds, assisted }: Data,
-  group: Group, mode: Mode, unit: Unit, now: number, tip?: Tip | null,
+  group: Group, mode: Mode, unit: Unit, now: number, tip?: Tip | null, reset = false,
 ): NextSession | null {
   const all = recent(workouts, now);
   const mine = all.filter((w) => kinds[w.id] === group);
@@ -155,6 +218,7 @@ export function planNext(
   }
 
   const exercises: NextExercise[] = [];
+  let stuck = null as Stuck | null;
   let before = 0;
   const seen = new Set<string>();
   for (const e of list) {
@@ -168,15 +232,34 @@ export function planNext(
     before += last.sets.length;
     if (mode === "busy" && exercises.length === 3) continue;
     const ready = prepare(e, done, mode, unit, assisted, mode === "busy" ? Math.max(2, Math.ceil(last.sets.length / 2)) : undefined);
+    const weeks = mode === "busy" || assisted.includes(id) || ready.change === "tough" ? 0 : stuckFor(done);
+    if (weeks > (stuck?.weeks ?? 0)) stuck = { id, title: e.title, weeks, kg: lighter(last.top, 10, unit), reps: lowest(last) + 2 };
     exercises.push(mode === "busy" ? { ...ready, superset_id: null } : ready);
   }
   if (exercises.length === 0) return null;
+  if (stuck) {
+    const { id, kg, reps } = stuck;
+    const at = exercises.findIndex((e) => e.exercise_template_id === id);
+    const old = exercises[at];
+    const [last] = history(all, id, now);
+    // Con pesos muy bajos no hay escalón más pequeño: no hay semana suave que proponer.
+    if (kg >= last.top) stuck = null;
+    else if (reset) {
+      exercises[at] = {
+        ...old, change: "reset",
+        sets: old.sets.map((s, k) => {
+          const was = last.sets[k];
+          return (was.weight_kg ?? 0) === last.top ? { ...s, weight_kg: kg, reps } : { ...s, weight_kg: was.weight_kg ? Math.min(was.weight_kg, kg) : was.weight_kg, reps: was.reps };
+        }),
+      };
+    }
+  }
   if (tip) exercises.push(tip.exercise);
 
   const lengths = family.map((w) => (Date.parse(w.end_time) - Date.parse(w.start_time)) / 60_000).filter((m) => m >= 10 && m <= 240).sort((a, b) => a - b);
   const usual = lengths.length ? lengths[Math.floor(lengths.length / 2)] : 0;
   const planned = exercises.reduce((n, e) => n + e.sets.length, 0);
-  return { exercises, minutes: Math.round((usual * planned) / before / 5) * 5, from: family[0].start_time, alternates };
+  return { exercises, minutes: Math.round((usual * planned) / before / 5) * 5, from: family[0].start_time, alternates, stuck };
 }
 
 const TRAINS: Record<Group, string[]> = {
@@ -193,10 +276,10 @@ const LITTLE = 0.6;
 export type Tip = { exercise: NextExercise; muscle: string; sets: number; top: string; topSets: number };
 
 /**
- * Un ejercicio para el músculo de ese grupo que se está quedando atrás. Solo recomienda los que
- * la persona ya ha hecho alguna vez, y se compara con ella misma, no con una tabla.
+ * Un ejercicio para el músculo de ese grupo que se está quedando atrás, comparado con ella misma y no
+ * con una tabla. Recomienda uno que ya haya hecho y, si no tiene ninguno de ese músculo, uno nuevo.
  */
-export function tipFor({ workouts, kinds, assisted, worked }: Data & { worked: Record<string, Worked> }, group: Group, mode: Mode, unit: Unit, now: number): Tip | null {
+export function tipFor({ workouts, kinds, assisted, worked, fresh }: Data & { worked: Record<string, Worked>; fresh: Fresh }, group: Group, mode: Mode, unit: Unit, now: number): Tip | null {
   const plan = planNext({ workouts, kinds, assisted }, group, mode, unit, now);
   // Con poco tiempo no se añade nada, y después de un parón primero hay que volver.
   if (!plan || mode === "busy" || daysSince(workouts[0].start_time, now) >= 14) return null;
@@ -233,6 +316,12 @@ export function tipFor({ workouts, kinds, assisted, worked }: Data & { worked: R
       const done = history(workouts, exercise.exercise_template_id, now);
       if (done.length === 0 || done.filter((d) => d.days < LATELY).length > 2) continue;
       return { exercise: { ...prepare(exercise, done, mode, unit, assisted, 3), superset_id: null }, muscle, sets: n(direct, muscle), top, topSets: n(direct, top) };
+    }
+    // Sin saber cuánto levanta no se inventa un peso: lo pone ella en Hevy.
+    const start = fresh[muscle];
+    if (start) {
+      const sets = Array.from({ length: 3 }, () => ({ type: "normal", weight_kg: null, reps: 10, distance_meters: null, duration_seconds: null }));
+      return { exercise: { title: start.title, exercise_template_id: start.id, superset_id: null, setsBefore: 3, weightBefore: null, sets, change: "new", days: 0 }, muscle, sets: n(direct, muscle), top, topSets: n(direct, top) };
     }
   }
   return null;

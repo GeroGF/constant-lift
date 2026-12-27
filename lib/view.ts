@@ -1,3 +1,4 @@
+import { freshFor, type Fresh } from "./fresh";
 import { assistedIds, recentDistinct } from "./comeback";
 import type { ExerciseTemplate, HevyWorkout } from "./hevy";
 import { musclesWorked, muscleStatus, sortWorkouts, type Kind, type MuscleStatus, type Part, type Worked } from "./muscles";
@@ -20,6 +21,7 @@ export type View = {
   muscles: MuscleStatus[] | null;
   /** Qué músculos trabaja cada ejercicio. */
   worked: Record<string, Worked>;
+  fresh: Fresh;
   comeback: HevyWorkout[];
   assisted: string[];
 };
@@ -55,6 +57,7 @@ export function buildView(
     ...(templates ? sortWorkouts(workouts, templates) : { kinds: {}, parts: {} }),
     muscles: templates && muscleStatus(workouts, templates, now),
     worked: templates ? musclesWorked(workouts, templates) : {},
+    fresh: templates ? freshFor(workouts, templates) : {},
     comeback: templates ? recentDistinct(workouts).map(slim) : [],
     assisted: templates ? [...assistedIds(templates)] : [],
   };

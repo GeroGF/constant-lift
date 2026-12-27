@@ -32,7 +32,9 @@ test("la demo enseña algo en todas las pestañas", () => {
   const changes = turn.groups.flatMap(({ group }) => planNext(v, group, "build", "kg", now)!.exercises.map((e) => e.change));
   assert.deepEqual(turn.groups.map((g) => g.group).sort(), ["legs", "pull", "push"]);
   assert.equal(tipFor(v, "legs", "keep", "kg", now)?.muscle, "Glutes");
-  assert.ok(changes.includes("ready") && changes.includes("tough"), "se ve un peso que sube y otro que baja");
+  assert.ok(["ready", "more", "tough"].every((c) => changes.includes(c as "ready")), `se ve algo que sube y algo que baja: ${changes}`);
+  assert.equal(planNext(v, "push", "keep", "kg", now)!.stuck?.id, "bench");
+  assert.equal(planNext(v, "legs", "keep", "kg", now)!.stuck, null, "en pierna se recomienda el músculo olvidado");
 });
 
 test("la demo tiene todos los nombres en cada idioma", () => {

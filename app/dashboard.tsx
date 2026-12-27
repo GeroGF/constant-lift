@@ -697,7 +697,7 @@ function Content(p: Props & { unsent: boolean }) {
             ) : (
                 <section id="next" className="card pad session next">
                   <Goal now={p.now} phase={phase} onPhase={changePhase} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} />
-                  {hasNext && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
+                  {hasNext && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
                 </section>
             )}
           </div>

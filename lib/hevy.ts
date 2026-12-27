@@ -21,6 +21,7 @@ export type HevyWorkout = {
 
 export type ExerciseTemplate = {
   id: string;
+  title?: string;
   type?: string;
   primary_muscle_group: string;
   secondary_muscle_groups: string[];

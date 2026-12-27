@@ -6,7 +6,7 @@ const sets = (n: number) => `${n} ${n < 2 ? "série" : "séries"}`;
 export const fr: Messages = {
   meta: {
     title: "Constant Lift. Don't drop it.",
-    description: "Te dit si tu atteins ton propre objectif et te demande des nouvelles quand tu commences à sauter des séances.",
+    description: "Apprend ton rythme dans Hevy, planifie ta prochaine séance et t'aide à revenir quand tu t'arrêtes. Avec un chat très costaud.",
   },
   errors: {
     config: "Il manque la configuration Hevy sur le serveur. Vérifie le fichier .env et redémarre.",
@@ -19,8 +19,8 @@ export const fr: Messages = {
   header: { disconnect: "Déconnecter", dark: "Passer en mode sombre", light: "Passer en mode clair", language: "Langue" },
   landing: {
     hello: "Salut ! Moi, c'est Rupert.",
-    text: "Restons réguliers dans les moments difficiles, lisons ton historique, découvrons les scénarios possibles et gagnons des trophées. Atteignons tes objectifs !",
-    what: "Remarque quand un repos s'éternise et t'aide à revenir.",
+    text: "Je suis ton partenaire de salle. Je prépare tes séances selon ton historique, je fête chacune d'elles, je garde tes trophées et tu me manques quand tu ne viens pas.",
+    what: "Planifie tes séances selon ta situation et t'aide à retrouver le rythme quand tu t'arrêtes.",
     connect: "Connecter Hevy",
     disclaimer: "Un compagnon indépendant pour Hevy. Sans affiliation ni approbation de Hevy.",
   },
@@ -137,10 +137,11 @@ export const fr: Messages = {
       note: ["Une lettre de toi à toi", "Écris-toi quelque chose aujourd'hui, tant que tu es motivé. Je le garde et je te le rends le jour où tu commences à décrocher."],
       alerts: ["Je te préviens", "Quand tu enregistres une séance, je te félicite. Si une pause s'allonge, je te préviens. Tu désactives d'une touche, quand tu veux."],
       calendar: ["Ton calendrier", "Chaque disque est une séance, et sa couleur dit ce que tu as travaillé. Touche un jour pour la voir. La barre à droite indique si tu as atteint ton objectif de la semaine."],
-      next: ["Ta prochaine séance", "Dis-moi ce que tu veux et je te dis quoi travailler, avec tes propres exercices. Vert : plus lourd. Rouge : plus léger."],
+      next: ["Ta prochaine séance", "Dis-moi ce que tu veux et je te dis quoi travailler, avec tes propres exercices. Vert : ça monte. Rouge : ça baisse."],
       band: ["Mon bandeau", "Chaque semaine où tu atteins ton objectif ajoute un disque et te rapproche du suivant. Et quand tu auras complété le dernier… surprise !"],
       trophies: ["Ta vitrine", "Je garde tes trophées ici. Ceux dans l'ombre restent à découvrir : touches-en un et je te donne un indice. En dessous, je garde les lettres que tu as ouvertes."],
-      whatIf: ["Et si tu arrêtais ?", "Déplace les jours et regarde ce qui pourrait se passer. Je te prépare aussi une séance facile pour reprendre. Si tu oublies quelque chose, appuie sur le bouton ? en haut."],
+      whatIf: ["Et si tu arrêtais ?", "Déplace les jours et regarde ce qui pourrait se passer. Je te prépare aussi une séance facile pour reprendre."],
+      again: ["Envie de revoir ça ?", "Appuie sur ce bouton ? quand tu veux et je te réexplique tout."],
     },
   },
   trophies: {
@@ -337,8 +338,8 @@ export const fr: Messages = {
   },
   phase: {
     question: "Tu veux quoi en ce moment ?",
-    build: { title: "Progresser", text: "Plus lourd, et plus de jours si tu veux." },
-    keep: { title: "Garder mon rythme", text: "Tes charges et tes jours habituels." },
+    build: { title: "Progresser", text: "Tu avances plus vite, et plus de jours si tu veux." },
+    keep: { title: "Garder mon rythme", text: "Tes jours habituels, en montant petit à petit." },
     busy: { title: "J'ai peu de temps", text: "Séance courte, moins de jours, sans culpabilité." },
     days: "Jours par semaine", none: "Aucun", until: "Retour à la normale le",
     explainBuild: "Ta barre demandera le nouveau nombre dès lundi prochain, et je prendrai de tes nouvelles un peu plus tôt.",
@@ -354,8 +355,11 @@ export const fr: Messages = {
     rotate: (d) => `Tu alternes plusieurs séances. Voici celle du ${d}, que tu n'as pas refaite depuis le plus longtemps.`,
     short: "Version courte : tes exercices principaux, avec moins de séries.",
     same: "comme la dernière fois", was: (w) => `avant ${w}`, fewer: (n) => `avant ${n} séries`,
-    ready: "tu la maîtrises", rusty: (d) => `pas fait depuis ${d}`, tough: "dur deux fois de suite", repeat: "c'était dur la dernière fois, garde la même charge",
+    fresh: "nouveau pour toi, commence léger", ready: "tu la maîtrises", rusty: (d) => `pas fait depuis ${d}`, tough: "dur deux fois de suite", repeat: "c'était dur la dernière fois, garde la même charge",
     up: "Monte", down: "Baisse",
+    more: "une répétition de plus que la dernière fois", weak: "une répétition de plus dans ta série la plus faible", reset: "une semaine légère pour mieux remonter",
+    stuck: (weeks) => `${weeks} semaines sans progresser.`, stuckWhat: "Que faire ?", use: "Semaine légère", undo: "Annuler", tipWhat: "Pourquoi ?",
+    stuckHow: (weight, reps) => `Essaie une semaine avec ${weight} et ${reps} répétitions. Puis reprends ta charge et continue de monter.`,
     tip: "Bon à ajouter :", tipWhy: (least, most) => `Tes séries des 4 dernières semaines : ${least}, ${most}.`, add: "L'ajouter", remove: "Le retirer",
     note: "C'est une proposition tirée de tes séances, alors écoute ton corps. L'enregistrer ajoute une routine à ton Hevy, ou met à jour celle de la dernière fois.",
     routineTitle: (k) => `Prochaine séance : ${k}`,

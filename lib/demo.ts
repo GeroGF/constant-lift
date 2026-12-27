@@ -68,7 +68,9 @@ export function demoData(lang: Lang, moment: Moment, now: number) {
       exercises: lifts.map((lift, k) => {
         const kg = lift.kg - steps * lift.step;
         // Los dos últimos press de hombros costaron más de la cuenta: así se ve también un peso que baja.
-        const reps = lift.id === "shoulder" && i < DAYS.length * 2 ? [7, 6, 5] : [8, 8, (i + k) % 3 === 0 ? 7 : 8];
+        // El press de banca lleva semanas igual; en los demás, las repeticiones suben poco a poco hasta el siguiente peso.
+        const more = lift.id === "bench" ? 0 : Math.floor((18 - (i % 19)) / (k === 1 ? 12 : 9));
+        const reps = lift.id === "shoulder" && i < DAYS.length * 2 ? [7, 6, 5] : [8 + more, 8 + more, (i + k) % 4 === 1 ? 7 + more : 8 + more];
         return {
           title: name[lift.id],
           exercise_template_id: lift.id,

@@ -18,6 +18,9 @@ const GROUPS: Record<string, string> = {
   abdominals: "Abs",
 };
 
+/** El músculo principal de un ejercicio, con el nombre que se enseña. */
+export const mainMuscle = (t?: ExerciseTemplate): string | undefined => (t ? GROUPS[t.primary_muscle_group] : undefined);
+
 export type Part = "push" | "pull" | "legs";
 /** `upper` es empuje con tirón, `full` lleva también pierna y `mixed` es lo que no se puede clasificar. */
 export type Kind = Part | "upper" | "full" | "mixed";

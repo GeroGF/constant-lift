@@ -67,7 +67,7 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
                 <span className="muted">
                   {s.was(e.setsBefore, e.weightBefore ? f.weight(e.weightBefore, unit) : null)}
                 </span>
-                <Dose sets={e.sets.length} set={e.sets[0]} unit={unit} />
+                <Dose sets={e.sets} unit={unit} />
               </li>
             ))}
           </ul>

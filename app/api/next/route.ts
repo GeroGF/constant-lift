@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { assistedIds } from "@/lib/comeback";
 import { fail, saveFailed } from "@/lib/fail";
+import { freshFor } from "@/lib/fresh";
 import { getExerciseTemplates, getWorkouts, saveRoutine } from "@/lib/hevy";
 import { isLang, MESSAGES } from "@/lib/i18n";
 import { musclesWorked, sortWorkouts } from "@/lib/muscles";
@@ -14,7 +15,7 @@ export async function POST(request: NextRequest) {
   const token = request.cookies.get(COOKIES.access)?.value;
   if (!token) return fail("expired", 401);
 
-  const { group, mode, unit, lang, tip } = (await request.json().catch(() => null)) ?? {};
+  const { group, mode, unit, lang, tip, reset } = (await request.json().catch(() => null)) ?? {};
   if (!GROUPS.includes(group) || !MODES.includes(mode) || !["kg", "lb"].includes(unit)) return fail("invalid", 400);
   const t = MESSAGES[isLang(lang) ? lang : "en"];
 
@@ -22,9 +23,9 @@ export async function POST(request: NextRequest) {
     // El plan se calcula aquí de nuevo: nunca se guarda lo que mande el navegador.
     const [workouts, templates] = await Promise.all([getWorkouts(token, tip === true ? undefined : RECENT / 10), getExerciseTemplates(token)]);
     const { kinds } = sortWorkouts(workouts, templates);
-    const data = { workouts, kinds, assisted: [...assistedIds(templates)], worked: musclesWorked(workouts, templates) };
+    const data = { workouts, kinds, assisted: [...assistedIds(templates)], worked: musclesWorked(workouts, templates), fresh: freshFor(workouts, templates) };
     const now = Date.now();
-    const plan = planNext(data, group, mode, unit, now, tip === true ? tipFor(data, group, mode, unit, now) : null);
+    const plan = planNext(data, group, mode, unit, now, tip === true ? tipFor(data, group, mode, unit, now) : null, reset === true);
     if (!plan) return fail("invalid", 400);
 
     const id = await saveRoutine(token, request.cookies.get(COOKIES.next)?.value, {

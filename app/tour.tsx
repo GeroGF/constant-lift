@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
 
 export type Tab = "Home" | "Calendar" | "Trophies" | "What if";
-type Step = { id: "hello" | "note" | "alerts" | "calendar" | "next" | "band" | "trophies" | "whatIf"; tab: Tab; at: string };
+type Step = { id: "hello" | "note" | "alerts" | "calendar" | "next" | "band" | "trophies" | "whatIf" | "again"; tab: Tab; at: string };
 
 const STEPS: Step[] = [
   { id: "hello", tab: "Home", at: ".scene" },
@@ -15,6 +15,7 @@ const STEPS: Step[] = [
   { id: "band", tab: "Trophies", at: ".band-card" },
   { id: "trophies", tab: "Trophies", at: ".trophies" },
   { id: "whatIf", tab: "What if", at: ".what-if" },
+  { id: "again", tab: "Home", at: ".help" },
 ];
 
 /** El botón de la cabecera avisa a la página con esto. */
@@ -64,7 +65,8 @@ export function Tour({ skip, letter, onTab, onClose }: {
     let frame = 0;
     let scrolled = false;
     const place = () => {
-      const target = document.querySelector(".page[data-now]")?.querySelector(step.at);
+      // El botón «?» está en la cabecera, fuera de las pestañas.
+      const target = step.id === "again" ? document.querySelector(step.at) : document.querySelector(".page[data-now]")?.querySelector(step.at);
       const g = guide.current!;
       if (!target) {
         hole.current!.dataset.off = "";

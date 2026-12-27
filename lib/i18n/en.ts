@@ -5,7 +5,7 @@ const sets = (n: number) => `${n} ${n === 1 ? "set" : "sets"}`;
 export const en = {
   meta: {
     title: "Constant Lift. Don't drop it.",
-    description: "Tells you if you're keeping up with your own goal, and checks in when you start missing sessions.",
+    description: "Learns your rhythm from Hevy, plans your next workout and helps you come back when you stop. With one very strong cat.",
   },
   errors: {
     config: "The server is missing its Hevy settings. Check the .env file and restart.",
@@ -18,8 +18,8 @@ export const en = {
   header: { disconnect: "Disconnect", dark: "Switch to dark mode", light: "Switch to light mode", language: "Language" },
   landing: {
     hello: "Hi! I'm Rupert.",
-    text: "Let's stay consistent when times get tough, read your history, discover what could happen next and win trophies. Let's reach your goals!",
-    what: "Notices when a rest is turning into a break, and helps you get back.",
+    text: "I'm your gym buddy. I plan your workouts from your history, cheer for every one, keep your trophies and miss you when you skip.",
+    what: "Plans your workouts around your situation, and helps you get back in rhythm when you stop.",
     connect: "Connect with Hevy",
     disclaimer: "An independent companion for Hevy. Not affiliated with or endorsed by Hevy.",
   },
@@ -136,10 +136,11 @@ export const en = {
       note: ["A letter from you to you", "Write yourself something today, while you feel like it. I'll keep it, and give it back the day you start to slip."],
       alerts: ["I'll let you know", "When you save a workout, I'll cheer. If a break gets too long, I'll nudge you. You can turn it off with one tap."],
       calendar: ["Your calendar", "Every plate is a workout, and its colour tells you what you trained. Tap a day to see it. The bar on the right shows if you met your goal that week."],
-      next: ["Your next session", "Tell me what you want and I'll tell you what to train, with your own exercises. Green means more weight, red means less."],
+      next: ["Your next session", "Tell me what you want and I'll tell you what to train, with your own exercises. Green goes up, red goes down."],
       band: ["My headband", "Every week you meet your goal adds a plate and gets you closer to the next colour. And when you complete the last one… surprise!"],
       trophies: ["Your showcase", "I keep your trophies here. The dark ones are still to be discovered: tap one and I'll give you a hint. Below it I keep the letters you've opened."],
-      whatIf: ["What if you stop?", "Move the days and see what could happen. I'll also prepare an easy session to go back. If you forget something, press the ? button at the top."],
+      whatIf: ["What if you stop?", "Move the days and see what could happen. I'll also prepare an easy session to go back."],
+      again: ["Want to see this again?", "Press this ? button whenever you like and I'll show you around again."],
     },
   },
   trophies: {
@@ -336,8 +337,8 @@ export const en = {
   },
   phase: {
     question: "What do you want right now?",
-    build: { title: "Lift more", text: "More weight, and more days if you like." },
-    keep: { title: "Keep my rhythm", text: "The weights and days you're used to." },
+    build: { title: "Lift more", text: "Faster progress, and more days if you like." },
+    keep: { title: "Keep my rhythm", text: "Your usual days, moving up little by little." },
     busy: { title: "I'm short on time", text: "A short session, fewer days, no guilt." },
     days: "Days a week", none: "None", until: "Back to normal on",
     explainBuild: "Your bar asks for the new number from next Monday, and I'll check on you a little sooner.",
@@ -353,8 +354,11 @@ export const en = {
     rotate: (d: string) => `You switch between workouts. This is the one from ${d}, the one you've gone longest without doing.`,
     short: "Short version: your main exercises, with fewer sets.",
     same: "same as last time", was: (w: string) => `was ${w}`, fewer: (n: number) => `was ${n} sets`,
-    ready: "you've got it under control", rusty: (d: string) => `${d} without doing it`, tough: "hard two times in a row", repeat: "last time it was hard, so repeat the weight",
+    fresh: "new for you, start light", ready: "you've got it under control", rusty: (d: string) => `${d} without doing it`, tough: "hard two times in a row", repeat: "last time it was hard, so repeat the weight",
     up: "Goes up", down: "Goes down",
+    more: "one more rep than last time", weak: "one more rep in your weakest set", reset: "an easier week to go up again",
+    stuck: (weeks: number) => `${weeks} weeks without going up.`, stuckWhat: "What do I do?", use: "Easy week", undo: "Undo", tipWhat: "Why?",
+    stuckHow: (weight: string, reps: number) => `Try one week with ${weight} and ${reps} reps. Then go back to your weight and keep going up.`,
     tip: "Worth adding:", tipWhy: (least: string, most: string) => `Your sets in the last 4 weeks: ${least}, ${most}.`, add: "Add it", remove: "Take it out",
     note: "It's a suggestion taken from your own workouts, so go by how you feel. Saving it adds one routine to your Hevy, or updates the one from last time.",
     routineTitle: (k: string) => `Next session: ${k}`,
