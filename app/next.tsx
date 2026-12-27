@@ -25,7 +25,6 @@ const Marker = () => (
   <svg className="marker" viewBox="0 0 120 112" width="76" height="71" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path pathLength="1" strokeWidth="7" d="M101 7c3 13 4 27 1 40-5 22-27 34-52 37-10 1.3-20 1.2-31 .4" />
     <path pathLength="1" strokeWidth="7" d="M41 62C33 70 25 77 16 84c10 5 20 10 28 18" />
-    <path pathLength="1" strokeWidth="2.5" opacity=".45" d="M103 9c1 12 3 24 0 36M60 89c-13 2-25 2-37 1" />
   </svg>
 );
 
