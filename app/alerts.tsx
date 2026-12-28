@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import type { Note } from "@/lib/note";
 import type { Marks } from "@/lib/marks";
 import type { Phase } from "@/lib/phase";
-import { Install } from "./install";
 import { useLang } from "./lang";
 import { More } from "./more";
 import { pushSupport, stillSubscribed, stopAlerts, subscribe } from "./push";
@@ -138,7 +137,6 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
             <ol>{a.ios.steps.map((s) => <li key={s}>{s}</li>)}</ol>
           </div>
         )}
-        {!demo && <Install place="card" />}
       <More label={on || demo ? t.more.example : t.more.stored}>
       {!on && !demo && <p className="muted small">{a.privacy}</p>}
       <figure className="phone" aria-label={a.example}>
