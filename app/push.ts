@@ -1,10 +1,12 @@
 // Activar y apagar los avisos en este dispositivo.
 export type PushSupport = "ok" | "ios" | "blocked" | "none";
 
+export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+/** Abierta desde su icono, no desde el navegador. */
+export const isInstalled = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+
 export function pushSupport(): PushSupport {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const installed = window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
-  if (ios && !installed) return "ios";
+  if (isIos() && !isInstalled()) return "ios";
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "none";
   return Notification.permission === "denied" ? "blocked" : "ok";
 }

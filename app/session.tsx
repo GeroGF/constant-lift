@@ -1,17 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CUTS, planComeback, suggestedCut, type Unit } from "@/lib/comeback";
+import { learnGym } from "@/lib/gym";
 import type { HevyWorkout } from "@/lib/hevy";
-import { Dose } from "./dose";
+import { RECENT } from "@/lib/next";
+import { Line } from "./dose";
 import { useLang } from "./lang";
 import { More } from "./more";
 import { useSave } from "./save";
 import { UnitToggle } from "./unit";
 
-type Props = { day: number; workouts: HevyWorkout[]; assisted: string[]; unit: Unit; onUnit: (unit: Unit) => void; hurt: boolean; onHurt: (hurt: boolean) => void; demo?: boolean };
+type Props = { day: number; workouts: HevyWorkout[]; history: HevyWorkout[]; assisted: string[]; unit: Unit; onUnit: (unit: Unit) => void; hurt: boolean; onHurt: (hurt: boolean) => void; demo?: boolean };
 
-export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, demo }: Props) {
+export function Session({ day, workouts, history, assisted, unit, onUnit, hurt, onHurt, demo }: Props) {
   const { t, f, lang } = useLang();
   const s = t.session;
   const errors: Record<string, string> = s.errors;
@@ -20,7 +22,7 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
 
   const workout = workouts.find((w) => w.id === workoutId) ?? workouts[0];
   const cut = chosenCut ?? suggestedCut(day);
-  const plan = planComeback(workout, cut, unit, new Set(assisted));
+  const plan = planComeback(workout, cut, unit, new Set(assisted), useMemo(() => learnGym(history.slice(0, RECENT), unit), [history, unit]));
   const { status, saved, save } = useSave("/api/comeback", { workoutId, cut, unit, lang }, demo);
 
   return (
@@ -60,15 +62,10 @@ export function Session({ day, workouts, assisted, unit, onUnit, hurt, onHurt, d
         <p>{s.noSession}</p>
       ) : (
         <>
+          <p className="muted small key">{t.dose.key}</p>
           <ul className="plan">
             {plan.map((e, i) => (
-              <li key={i}>
-                <span>{e.title}</span>
-                <span className="muted">
-                  {s.was(e.setsBefore, e.weightBefore ? f.weight(e.weightBefore, unit) : null)}
-                </span>
-                <Dose sets={e.sets} unit={unit} />
-              </li>
+              <Line key={i} title={e.title} why={s.was(e.setsBefore, e.weightBefore ? f.weight(e.weightBefore, unit) : null)} sets={e.sets} unit={unit} />
             ))}
           </ul>
           <button className="button" onClick={save} disabled={status.kind === "saving" || saved}>

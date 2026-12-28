@@ -74,8 +74,8 @@ export function useSwipe(options: Swipe) {
       const top = box.bottom > 8 ? scroll : 0;
       const buttons = [...nav.querySelectorAll<HTMLElement>("button")];
       const spots = buttons.map((b) => ({ x: b.offsetLeft, w: b.offsetWidth }));
-      // «¿Y si…?» no lleva la barra de la demo: sus páginas empiezan más arriba.
-      const barHidden = bar !== null && at === pages.length - 1;
+      // La barra de la demo solo está en Inicio: las demás páginas empiezan más arriba.
+      const barHidden = bar !== null && at !== 0;
       if (bar && barHidden) {
         bar.dataset.peek = "";
         bar.style.width = `${now.offsetWidth}px`;
@@ -93,16 +93,15 @@ export function useSwipe(options: Swipe) {
       function places(x: number): [HTMLElement, string][] {
         const list: [HTMLElement, string][] = [[now, shift(x)]];
         const other = x + side * width;
-        const toWhatIf = at + side === pages.length - 1;
+        const toHome = at + side === 0;
         if (next && room) {
-          const lift = bar ? (barHidden ? barHeight : toWhatIf ? -barHeight : 0) : 0;
+          const lift = bar ? (!barHidden ? -barHeight : toHome ? barHeight : 0) : 0;
           list.push([next, shift(other, lift - top)], [room, shift(other)]);
           if (header && top !== scroll) list.push([header, shift(other, scroll)]);
         }
         if (bar) {
-          if (barHidden) list.push([bar, shift(next ? other : width, scroll - top)]);
-          else if (next && toWhatIf) list.push([bar, shift(x)]);
-          else if (next && top !== scroll) list.push([bar, shift(other, scroll)]);
+          if (barHidden) list.push([bar, shift(next && toHome ? other : width, scroll - top)]);
+          else if (next) list.push([bar, shift(x)]);
         }
         const part = Math.min(1, Math.abs(x) / width);
         const a = spots[at];

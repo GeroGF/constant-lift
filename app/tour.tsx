@@ -3,18 +3,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
 
-export type Tab = "Home" | "Calendar" | "Trophies" | "What if";
-type Step = { id: "hello" | "note" | "alerts" | "calendar" | "next" | "band" | "trophies" | "whatIf" | "again"; tab: Tab; at: string };
+export type Tab = "Home" | "Train" | "Calendar" | "Trophies";
+type Step = { id: "hello" | "note" | "alerts" | "train" | "calendar" | "band" | "trophies" | "again"; tab: Tab; at: string };
 
 const STEPS: Step[] = [
   { id: "hello", tab: "Home", at: ".scene" },
   { id: "note", tab: "Home", at: ".note-card, .envelope" },
   { id: "alerts", tab: "Home", at: ".alerts" },
+  { id: "train", tab: "Train", at: ".next, .what-if" },
   { id: "calendar", tab: "Calendar", at: ".calendar" },
-  { id: "next", tab: "Calendar", at: ".next" },
   { id: "band", tab: "Trophies", at: ".band-card" },
   { id: "trophies", tab: "Trophies", at: ".trophies" },
-  { id: "whatIf", tab: "What if", at: ".what-if" },
   { id: "again", tab: "Home", at: ".help" },
 ];
 

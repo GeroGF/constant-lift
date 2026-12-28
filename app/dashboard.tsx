@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { MAX_WORKOUTS, type View } from "@/lib/view";
 import type { Unit } from "@/lib/comeback";
 import type { Messages } from "@/lib/i18n";
-import { kindOf, type Kind, type MuscleStatus } from "@/lib/muscles";
+import { kindOf, type MuscleStatus } from "@/lib/muscles";
 import { Calendar, KINDS, type Draft } from "./calendar";
 import { addDays, dayKey } from "@/lib/calendar";
 import { daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, unexplainedDays, type Marks, type Trip } from "@/lib/marks";
@@ -16,6 +16,7 @@ import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
 import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
 import { NicknameStage, NicknameWall, Tag, useNickname } from "./nickname";
+import { Install } from "./install";
 import { Beak } from "./beak";
 import { More } from "./more";
 import { Envelope, LetterBox, LetterStage } from "./letter";
@@ -26,9 +27,9 @@ import { byRarity, findNickname, nicknameId, nicknameSessions, pastNicknames, ra
 import { Tour, TOUR_EVENT, tourSeen, type Tab } from "./tour";
 import { LevelStage, type Rise } from "./level";
 import { Trophies, TrophyStage } from "./trophies";
-import { findTrophies, keep, parseEarned, toCelebrate, type Earned } from "@/lib/trophies";
+import { findTrophies, keep, parseEarned, toCelebrate, type Earned, type Trophy } from "@/lib/trophies";
 import { LETTERS_MAX, parseLetters, parseNote, wantsAnother, type Note } from "@/lib/note";
-import { whoseTurn } from "@/lib/next";
+import { planNext, whoseTurn } from "@/lib/next";
 import { Next } from "./next";
 import { Goal } from "./phase";
 import { AskDays, DaysPicker, Learning, LEARNING_WEEKS } from "./start";
@@ -54,9 +55,9 @@ export type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note:
 
 const TABS = [
   { name: "Home", icon: "M3.5 11.5 12 4l8.5 7.5M6 10v9.5h12V10M10 19.5V14h4v5.5" },
+  { name: "Train", icon: "M8 12h8M4.8 7.5v9M8 5v14M16 5v14M19.2 7.5v9M2.3 10.5v3M21.7 10.5v3" },
   { name: "Calendar", icon: "M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" },
   { name: "Trophies", icon: "M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8" },
-  { name: "What if", icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM12 7.5V12l3 2" },
 ] as const;
 const muscleName = (t: Messages, name: string) => (t.muscles as Record<string, string>)[name] ?? name;
 
@@ -66,7 +67,7 @@ const SAD: Mood[] = ["sad", "very-sad", "broken"];
 const SKIES: Record<Mood | "back", string> = { happy: "day", back: "dawn", sad: "dusk", "very-sad": "rain", broken: "rain", injured: "calm", away: "beach" };
 
 // Cada pestaña tiene su sala. La de inicio se queda con el cielo.
-const ROOMS: Partial<Record<Tab, string>> = { Calendar: "gym", Trophies: "trophies", "What if": "evening" };
+const ROOMS: Partial<Record<Tab, string>> = { Train: "evening", Calendar: "gym", Trophies: "trophies" };
 
 const never = () => () => {};
 function readUnit(): Unit {
@@ -100,6 +101,8 @@ function show(id: string, block: ScrollLogicalPosition = "center") {
 
 const unsentKey = (username: string) => `unsent:${username}`;
 
+let demoNickSeen = false;
+
 /**
  * Con los avisos activados manda lo que guarda el servidor, salvo que el último cambio de este
  * navegador no le llegara: sin conexión, o cerrando la página enseguida. Entonces manda el navegador.
@@ -117,7 +120,7 @@ function Content(p: Props & { unsent: boolean }) {
   const ready = useSyncExternalStore(never, () => true, () => false);
   const savedUnit = useSyncExternalStore(never, readUnit, () => "kg" as Unit);
   const [chosenUnit, setChosenUnit] = useState<Unit | null>(null);
-  const [tab, setTab] = useState<Tab>(p.open === "session" ? "What if" : p.open === "phase" ? "Calendar" : "Home");
+  const [tab, setTab] = useState<Tab>(p.open === "session" || p.open === "phase" ? "Train" : "Home");
   const unit = chosenUnit ?? savedUnit;
   const savedInjured = useSyncExternalStore(never, () => !p.demo && readInjured(), () => false);
   const [chosenInjured, setChosenInjured] = useState<boolean | null>(p.saved?.injured ?? null);
@@ -384,11 +387,28 @@ function Content(p: Props & { unsent: boolean }) {
     } catch {}
   }, [p.demo, trophyKey, seenTrophies]);
 
+  // Lo ganado que aún no se ha mirado en la vitrina lleva un punto, y su pestaña también.
+  const newsKey = `news:${p.username}`;
+  const [news, setNews] = useState<string[]>(() => (p.demo || typeof window === "undefined" ? [] : (readRaw(newsKey)?.split(" ").filter(Boolean) ?? [])));
+  const addNews = (ids: string[]) => setNews((old) => [...new Set([...old, ...ids])]);
+  const seeNews = (id: string) => setNews((old) => old.filter((o) => o !== id));
+  useEffect(() => {
+    if (p.demo) return;
+    try {
+      localStorage.setItem(newsKey, news.join(" "));
+    } catch {}
+  }, [p.demo, newsKey, news]);
+  useEffect(() => {
+    if (newBand) addNews(["band"]);
+  }, [newBand]);
+  const firstTime = (id: Trophy) => seenTrophies?.[id] === undefined;
+
   // El mote del mes. En la demo no se estrena: se toca para verlo.
   const sessions = useMemo(() => nicknameSessions(p.workouts, p.kinds), [p.workouts, p.kinds]);
   const nickname = useMemo(() => findNickname(sessions, progress.history, p.now), [sessions, progress.history, p.now]);
   const nick = useNickname(nickname);
   const rarity = nickname ? rarityOf(nickname) : undefined;
+  // Mientras no se abra el diploma del mes, la etiqueta lleva un punto. En la demo se recuerda hasta recargar.
   const nickKey = `nickname:${p.username}`;
   // El día que Rupert lo entregó: la primera vez que se vio.
   const [nickDay, setNickDay] = useState(today);
@@ -397,7 +417,7 @@ function Content(p: Props & { unsent: boolean }) {
   const [askedNick, setAskedNick] = useState(false);
   if (ready && !askedNick) {
     setAskedNick(true);
-    setNewNick(!p.demo && nickname !== null && readRaw(nickKey) !== nicknameId(nickname));
+    setNewNick(nickname !== null && (p.demo ? !demoNickSeen : readRaw(nickKey) !== nicknameId(nickname)));
     const [id, given] = (p.demo ? null : readRaw(`${nickKey}:day`))?.split(" ") ?? [];
     if (nickname && id === nicknameId(nickname) && /^\d{4}-\d\d-\d\d$/.test(given ?? "")) setNickDay(given);
   }
@@ -416,6 +436,7 @@ function Content(p: Props & { unsent: boolean }) {
   const closeNick = () => {
     setNewNick(false);
     setOpenNick(false);
+    if (p.demo) demoNickSeen = true;
     if (p.demo || !nickname) return;
     try {
       localStorage.setItem(nickKey, nicknameId(nickname));
@@ -437,8 +458,10 @@ function Content(p: Props & { unsent: boolean }) {
   }, []);
 
   const [draft, setDraft] = useState<Draft | null>(null);
-  // «¿Y si…?» empieza de cero cada vez que se sale de ahí.
+  // El simulador empieza de cero, y plegado, cada vez que se sale de su pestaña.
   const [visit, setVisit] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const [choosing, setChoosing] = useState(p.open === "phase");
   const upcoming = nextTrip(marks, today);
   const travelling = marks[today] === "holiday" ? upcoming : null;
 
@@ -447,12 +470,16 @@ function Content(p: Props & { unsent: boolean }) {
     setTab(to);
     setDraft(null);
     setSimulated(simLimit);
-    if (tab === "What if") setVisit(visit + 1);
+    if (tab === "Train") setVisit(visit + 1);
+    // La cinta nueva se ve al entrar, sin tocarla.
+    if (tab === "Trophies" && to !== tab) seeNews("band");
+    setAsking(false);
+    setChoosing(false);
     scrollTo({ top, behavior: "instant" });
   }
 
   // En el móvil, las otras pestañas esperan ya pintadas para que deslizar sea inmediato.
-  const pages = usePages(ready, tab, [marks, phase, injured, note, unit, lang, alerts, start, oldLetters, trophies, nickDay, visit]);
+  const pages = usePages(ready, tab, [marks, phase, injured, note, unit, lang, alerts, start, oldLetters, trophies, nickDay, newNick, news, visit, asking, choosing]);
   useSwipe({
     at: TABS.findIndex(({ name }) => name === tab),
     // Un viaje a medio elegir se perdería con un gesto sin querer.
@@ -500,12 +527,19 @@ function Content(p: Props & { unsent: boolean }) {
   const level = off ? breakLevel(counted, goal!.limit) : 0;
   const moodAt = (level: number): Mood => (injured || marks[today] === "sick" ? "injured" : level > 0 ? SAD[level - 1] : marks[today] === "holiday" ? "away" : "happy");
   const mood = moodAt(level);
+  // Si se ha parado, lo que toca es volver: la pestaña de entreno enseña eso y no la próxima sesión.
+  const stopped = off || mood === "injured";
   // Con una lesión, o sin entrenos que se puedan clasificar, no hay próxima sesión.
-  const hasNext = mood !== "injured" && learned !== null && whoseTurn(p.workouts, p.kinds, p.now) !== null;
+  const turn = useMemo(() => {
+    const group = whoseTurn(p.workouts, p.kinds, p.now)?.groups[0].group;
+    const plan = group && planNext({ workouts: p.workouts, kinds: p.kinds, assisted: p.assisted }, group, active?.kind ?? "keep", unit, p.now);
+    return plan ? { group, minutes: plan.minutes } : null;
+  }, [p.workouts, p.kinds, p.assisted, p.now, active?.kind, unit]);
+  const hasNext = mood !== "injured" && learned !== null && turn !== null;
   const imagined = moodAt(imagining ? breakLevel(day!, simLimit!) : level);
   // El cielo cuenta cómo vas: sol, atardecer, lluvia, amanecer…
   const skyOf = (tab: Tab) => {
-    const shown = tab === "What if" ? imagined : mood;
+    const shown = tab === "Train" && (stopped || asking) ? imagined : mood;
     return SKIES[shown === "happy" && look === "sunrise" ? "back" : shown];
   };
   const sky = skyOf(tab);
@@ -557,7 +591,8 @@ function Content(p: Props & { unsent: boolean }) {
   const { title, text } = message();
   const [why, setWhy] = useState(false);
   function openPhase() {
-    setTab("Calendar");
+    go("Train");
+    setChoosing(true);
     show("phase", "start");
   }
   const excuses = (
@@ -567,6 +602,28 @@ function Content(p: Props & { unsent: boolean }) {
       {injured ? <Excuse icon="check" onClick={recovered}>{t.replies.cleared}</Excuse> : mood !== "injured" && <Excuse icon="cross" onClick={() => changeInjured(true)}>{t.replies.injured}</Excuse>}
       {healed && <Excuse icon="cross" onClick={stillInjured}>{t.replies.stillInjured}</Excuse>}
     </>
+  );
+  const whatIf = simLimit !== null && (
+    <WhatIf
+      key={visit}
+      now={p.now}
+      daysOff={p.days}
+      limit={simLimit}
+      muscles={(p.muscles ?? []).map(({ name, days, limit }) => ({ name: muscleName(t, name), days, limit }))}
+      workouts={p.comeback}
+      history={p.workouts}
+      assisted={p.assisted}
+      unit={unit}
+      onUnit={changeUnit}
+      injured={injured}
+      onInjured={(yes) => {
+        if (!yes && healed) changeMarks(marks);
+        changeInjured(yes);
+      }}
+      onDay={setSimulated}
+      cat={<Mascot mood={imagined} band={look} coat={coat} />}
+      demo={p.demo}
+    />
   );
   const count = `${streak.weeks}${streak.open && p.workouts.length >= MAX_WORKOUTS ? "+" : ""}`;
   const card: Card = { look, coat, pose, weeks: count, label: t.streak.weeks(streak.weeks), name: p.demo || !p.username ? "" : `@${p.username}`, nick, rarity };
@@ -581,15 +638,18 @@ function Content(p: Props & { unsent: boolean }) {
           party
           again={seenTrophies[fresh[0]] !== undefined}
           left={fresh.length - 1 + (rise ? 1 : 0)}
-          onClose={() => setSeenTrophies({ ...seenTrophies, [fresh[0]]: trophies[fresh[0]] })}
+          onClose={() => {
+            if (firstTime(fresh[0])) addNews([fresh[0]]);
+            setSeenTrophies({ ...seenTrophies, [fresh[0]]: trophies[fresh[0]] });
+          }}
           onSee={() => go("Trophies")}
-          onSkip={() => { setSeenTrophies(trophies); if (rise) endRise(); }}
+          onSkip={() => { addNews(fresh.filter(firstTime)); setSeenTrophies(trophies); if (rise) endRise(); }}
         />
       ) : seenTrophies && rise ? (
         <LevelStage key={rise} rise={rise} progress={{ ...progress, coat }} onClose={endRise} onSee={touring ? undefined : () => go("Trophies")} />
       ) : touring && (
         <Tour
-          skip={[...(p.demo || p.alerts ? [] : ["alerts" as const]), ...(hasNext ? [] : ["next" as const])]}
+          skip={[...(p.demo || p.alerts ? [] : ["alerts" as const]), ...(learned === null ? ["train" as const] : [])]}
           letter={!note || another ? "write" : off ? "waiting" : "sealed"}
           onTab={(to) => {
             setTab(to);
@@ -603,7 +663,7 @@ function Content(p: Props & { unsent: boolean }) {
           }}
         />
       )}
-      {nickname && (openNick || (newNick && !touring && seenTrophies && !fresh[0] && !rise)) && (
+      {nickname && openNick && (
         <NicknameStage earned={{ nickname, streak: streak.weeks, day: nickDay, now: true }} party={newNick} onClose={closeNick} />
       )}
       {reading && (
@@ -613,7 +673,7 @@ function Content(p: Props & { unsent: boolean }) {
           onOpened={() => note && changeNote({ text: note.text, date: note.date, weeks: note.weeks, read: today })}
           onSession={() => {
             setReading(null);
-            go("What if");
+            go("Train");
           }}
           onClose={() => setReading(null)}
         />
@@ -626,7 +686,7 @@ function Content(p: Props & { unsent: boolean }) {
               <path d={icon} />
             </svg>
             {t.tabs[name]}
-            {ready && name === "Trophies" && newBand && tab !== "Trophies" && <i className="dot"><span className="sr-only">{newCoat || risen?.coat ? t.band.newCoat : t.band.fresh(t.band.names[band])}</span></i>}
+            {ready && name === "Trophies" && news.length > 0 && tab !== "Trophies" && <i className="dot"><span className="sr-only">{t.trophies.fresh}</span></i>}
           </button>
         ))}
       </nav>
@@ -637,19 +697,26 @@ function Content(p: Props & { unsent: boolean }) {
             <div className="says">
               {ready && nick && (
                 <button className="nick" data-tier={rarity} onClick={() => setOpenNick(true)}>
-                  <span className="sr-only">{t.nick.title}: </span>
+                  <span className="sr-only">{newNick ? t.nick.fresh : `${t.nick.title}:`} </span>
                   {/* La etiqueta va siempre pegada a la última palabra, aunque el mote ocupe dos líneas. */}
-                  {nick.replace(/\S+$/, "")}<span>{nick.match(/\S+$/)}<Tag /></span>
+                  {nick.replace(/\S+$/, "")}<span>{nick.match(/\S+$/)}<Tag fresh={newNick} /></span>
                 </button>
               )}
               <h1>{title}</h1>
               <p>{text}</p>
               {ready && !goal && !injured && mood !== "injured" && <DaysPicker days={null} onDays={changeStart} />}
               {ready && goal && !known && <Learning week={week} />}
+              {ready && hasNext && mood === "happy" && !off && !draft && (
+                <button className="turn-next" onClick={() => go("Train")}>
+                  <i className="plate" data-kind={turn.group} aria-hidden="true" />
+                  <span><b>{(lastDay === today ? t.next.later : t.next.today)(t.kinds[turn.group])}</b>{turn.minutes > 0 && `, ${t.next.minutes(turn.minutes)}`}</span>
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                </button>
+              )}
               <div className="replies">
                 {off && !injured ? (
                   <>
-                    <button className="main" onClick={() => go("What if")}>{t.replies.easy}</button>
+                    <button className="main" onClick={() => go("Train")}>{t.replies.easy}</button>
                     <button aria-expanded={why} aria-controls="why" onClick={() => setWhy(!why)}>{t.more.why}</button>
                   </>
                 ) : (
@@ -691,55 +758,42 @@ function Content(p: Props & { unsent: boolean }) {
             </div>
           )}
           {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note, start }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}
+          {!p.demo && ready && <Install place="card" />}
         </Page>
         {!ready && tab !== "Home" && <div className="card pad loading" role="status">{t.loading}</div>}
         {ready && (
           <>
+        <Page {...pages.of("Train")} room={ROOMS["Train"]} sky={skyOf("Train")}>
+          {learned === null || simLimit === null ? (
+            <AskDays onDays={changeStart} />
+          ) : (
+            <>
+              {stopped && whatIf}
+              <div className="board train">
+                <section id="phase" className="card pad session next">
+                  <Goal now={p.now} phase={phase} onPhase={changePhase} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} open={choosing} onOpen={setChoosing} />
+                  {hasNext && !stopped && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
+                </section>
+              </div>
+              {!stopped && (
+                <>
+                  <button className="card fold" aria-expanded={asking} onClick={() => { setAsking(!asking); setSimulated(simLimit); }}>{t.whatIf.fold}</button>
+                  {asking && whatIf}
+                </>
+              )}
+            </>
+          )}
+        </Page>
         <Page {...pages.of("Calendar")} room={ROOMS["Calendar"]} sky={skyOf("Calendar")}>
           <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from) => targetForWeek(phase, from, goals.get(from) ?? learned?.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
-          <div id="phase">
-            {learned === null ? (
-              <AskDays onDays={changeStart} />
-            ) : (
-                <section id="next" className="card pad session next">
-                  <Goal now={p.now} phase={phase} onPhase={changePhase} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} />
-                  {hasNext && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
-                </section>
-            )}
-          </div>
+            <Muscles muscles={p.muscles} />
           </Calendar>
         </Page>
         <Page {...pages.of("Trophies")} room={ROOMS["Trophies"]} sky={skyOf("Trophies")}>
-          <BandCard look={look} progress={progress} isNew={newBand} newCoat={newCoat || risen?.coat === true} coat={coat} ask={learned === null} />
-          <Trophies earned={trophies} nick={nick} rarity={rarity} />
-          <NicknameWall list={wall} />
+          <BandCard look={look} progress={progress} isNew={newBand || news.includes("band")} bang={news.includes("band")} newCoat={newCoat || risen?.coat === true} coat={coat} ask={learned === null} />
+          <Trophies earned={trophies} nick={nick} rarity={rarity} news={news} onSeen={seeNews} />
+          <NicknameWall list={wall} onSeen={closeNick} />
           <LetterBox letters={readLetters} onRemove={(letter) => (letter === note ? changeNote(null) : changeOldLetters(oldLetters.filter((l) => l !== letter)))} />
-        </Page>
-        <Page {...pages.of("What if")} room={ROOMS["What if"]} sky={skyOf("What if")}>
-          {simLimit === null ? (
-            <AskDays onDays={changeStart} />
-          ) : (
-            <WhatIf
-              key={visit}
-              now={p.now}
-              daysOff={p.days}
-              limit={simLimit}
-              muscles={(p.muscles ?? []).map(({ name, days, limit }) => ({ name: muscleName(t, name), days, limit }))}
-              workouts={p.comeback}
-              assisted={p.assisted}
-              unit={unit}
-              onUnit={changeUnit}
-              injured={injured}
-              onInjured={(yes) => {
-                if (!yes && healed) changeMarks(marks);
-                changeInjured(yes);
-              }}
-              onDay={setSimulated}
-              cat={<Mascot mood={imagined} band={look} coat={coat} />}
-              demo={p.demo}
-            />
-          )}
-          <Muscles muscles={p.muscles} />
         </Page>
           </>
         )}

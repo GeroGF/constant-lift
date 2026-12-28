@@ -91,11 +91,18 @@ export function refreshTokens(refreshToken: string) {
 }
 
 async function getPage<T>(token: string, path: string, page: number, pageSize: number) {
-  const res = await fetch(`${API}${path}?page=${page}&pageSize=${pageSize}`, {
+  const ask = () => fetch(`${API}${path}?page=${page}&pageSize=${pageSize}`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });
+  let res = await ask();
+  // Un tropiezo o demasiadas peticiones a la vez: se espera un poco y se prueba otra vez.
+  if (res.status === 429 || res.status >= 500) {
+    const wait = Number(res.headers.get("retry-after"));
+    await new Promise((done) => setTimeout(done, wait > 0 && wait <= 5 ? wait * 1000 : 1000));
+    res = await ask();
+  }
   if (!res.ok) throw new HevyError(res.status);
   return (await res.json()) as { page_count: number } & T;
 }

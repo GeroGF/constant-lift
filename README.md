@@ -4,7 +4,7 @@
 
 ### Don't drop it.
 
-**Hevy remembers your workouts. Constant Lift plans the next one around your situation, and helps you get back in rhythm when you stop.**
+**Hevy remembers your workouts. Constant Lift notices when you stop going, helps you get back, and tells you what's next.**
 
 ### [Try the demo](https://constant-lift-chi.vercel.app/demo) &nbsp;|&nbsp; [Connect your Hevy](https://constant-lift-chi.vercel.app)
 
@@ -23,9 +23,9 @@ A companion for [Hevy](https://www.hevyapp.com). Connect your account and Rupert
 3. **I've been away. How do I go back?**
 4. **What should I train next?**
 
-Four tabs, each with its own view (on your phone, swipe between them and they follow your finger): his gym at home, a cork board for the calendar, the trophy corner, and the gym at sunset.
+Four tabs, each with its own view (on your phone, swipe between them and they follow your finger): his gym at home, today's workout, a cork board for the calendar, and the trophy corner.
 
-<img src="docs/phone.png" alt="Four phone screens. Home: Rupert lifting two dumbbells in his gym, with a 16-week streak. Calendar: a cork board with coloured plates. Trophies: the headbands and a wooden showcase. What if: a kettlebell slider in the gym at sunset" width="860">
+<img src="docs/phone.png" alt="Four phone screens. Home: Rupert lifting a barbell in his gym, with a button that says what to train today and a 17-week streak. Workout: the next session, one line for each exercise with its sets, reps and weight. Calendar: a cork board with coloured plates. Trophies: the headbands and a wooden showcase" width="860">
 
 ## Try it without an account
 
@@ -67,7 +67,9 @@ Your last workout, made easier: **about half the sets and a bit less weight**. O
 
 These are cautious starting points, not science, so you can change them. If something hurts, it won't suggest a session at all.
 
-**Just curious?** Open **What if** and drag the kettlebell to see what would happen if you stopped today. It shrinks as the days go by, and the number on it is how much of your usual weight to go back with. Below it, the three muscles that have waited longest, and a bar for every one of them if you want to see more.
+**And then, back to your real weights.** The easy session isn't your new level. After it, your next sessions climb back to what you were lifting in one to three steps, and each one only goes up if the last went well.
+
+**Just curious?** In the **Workout** tab, open **What if I stop training?** and drag the kettlebell to see what would happen if you stopped today. It shrinks as the days go by, and the number on it is how much of your usual weight to go back with.
 
 <img src="docs/kettlebell.png" alt="The same slider at 0, 6, 12 and 24 days off: the kettlebell goes from a big blue 100% to a small pink 80%, and the cat gets sadder" width="860">
 
@@ -91,13 +93,17 @@ Press **Notify me** and two things happen. When you save a workout in Hevy, you 
 - **It was planned.** One tap, and Rupert goes back to sleep.
 - **Need a break from the breaks?** Pause notifications for a month.
 
-Works on Android and computers straight away. On iPhone (iOS 16.4 or newer), add the page to your Home Screen first; the notification opens the page, where the stop button is waiting.
+## Take him on your phone
+
+Press **Install app**, at the bottom of the front page or next to the notifications, and Constant Lift gets its own icon, with no store. On Android it's one tap. On iPhone, Rupert shows you the two steps. On a computer you get a code to point your phone's camera at, and Chrome and Edge can install it there too.
+
+Notifications work on Android and computers straight away. On iPhone (iOS 16.4 or newer), add the page to your Home Screen first; the notification opens the page, where the stop button is waiting.
 
 ## Meet Rupert
 
 <img src="public/rupert.webp" alt="Rupert, a grey and white cat with a white headband, talking" width="200" align="right">
 
-Rupert is the cat. The first time you open the page he shows you around in nine steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
+Rupert is the cat. The first time you open the page he shows you around in eight steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
 
 You can tell how you're doing by looking at him, and by the colour of the whole page: blue when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
 
@@ -140,7 +146,9 @@ Tap him. He likes it.
 | ⭕ **Dashed circle** | Your break got longer than your normal rest |
 | 🏋️ **The bar beside each week** | One plate per workout. `4/4` means you did your usual four |
 
-A workout gets a single colour when at least three quarters of its sets go there. Tap any day to see the full workout, or go back through the months to your very first one.
+The blue note shows the three muscles that have waited longest, and a bar for every one of them if you want to see more.
+
+A workout gets a single colour when at least three quarters of its sets go there. Tap any day and the yellow note shows what you did, or go back through the months to your very first one.
 
 **Going on holiday?** Press **I'm going away** on the home tab (under **Why did I miss?** if you're already on a break) and choose how many days. They fill in on the calendar by themselves, and none of them count as a break.
 
@@ -187,13 +195,13 @@ Proud of it? **Share my streak** makes a story-sized picture: Rupert on his own 
 
 <div align="center">
 
-<img src="docs/share.png" alt="Two pictures to share: 16 weeks in a row with the black headband, and 1 week in a row with the sunrise headband, both surrounded by fire" width="480">
+<img src="docs/share.png" alt="Two pictures to share: 17 weeks in a row with the black headband, and 1 week in a row with the sunrise headband, both surrounded by fire" width="480">
 
 </div>
 
 ## A new nickname every month
 
-On the first visit of each month Rupert gets a nickname, made of three parts:
+Every month Rupert gets a new nickname, and an orange dot on its tag until you tap it. It's made of three parts:
 
 | Part | Where it comes from | For example |
 | --- | --- | --- |
@@ -223,7 +231,7 @@ They're worked out from your Hevy history, so your old months are there from the
 
 ## Trophies for showing up
 
-A wooden showcase with twenty-five trophies on glass shelves and three framed medals, and none of them for lifting more. They're for showing up: your first workout, your hundredth, a full month, a session before the sun, or a short one that still counts. They come from your real Hevy history, so if you tap one it tells you **the day you first won it** and **how many times** you've won it since, even if that was before you connected. The rest stay in the dark until you discover them. Win one, or win it again, and it drops onto its stand with confetti the next time you open the page.
+A wooden showcase with twenty-five trophies on glass shelves and three framed medals, and none of them for lifting more. They're for showing up: your first workout, your hundredth, a full month, a session before the sun, or a short one that still counts. They come from your real Hevy history, so if you tap one it tells you **the day you first won it** and **how many times** you've won it since, even if that was before you connected. The rest stay in the dark until you discover them. Win one, or win it again, and it drops onto its stand with confetti the next time you open the page. A new one keeps an orange dot until you tap it.
 
 <div align="center">
 
@@ -233,7 +241,7 @@ A wooden showcase with twenty-five trophies on glass shelves and three framed me
 
 ## Know what to train next
 
-Life changes, and your goal should too. At the bottom of the **Calendar** there's a note that asks what you want right now. Tap an answer and your next session changes with it:
+Life changes, and your goal should too. The home tab tells you what's next, and one tap takes you to the **Workout** tab. Each exercise is one line, with its sets, reps and weight. Tap it to see why. At the top is what you want right now. Press **Change**, and your next session changes with it:
 
 | You tap | What changes |
 | --- | --- |
@@ -247,14 +255,15 @@ It's built from your own workouts:
 
 <div align="center">
 
-<img src="docs/next.png" alt="A note with three goals to tap, and below it your next session: push, pull and legs to choose from, a list of exercises with green arrows on the reps and weights that go up and red ones on what goes down, and a recommended exercise that can be added or taken out" width="760">
+<img src="docs/next.png" alt="Two notes. On the left, the next session: what you want now with a Change button, push, pull and legs to choose from with Your turn on push, and one line for each exercise. On the right, the same note after pressing Change, with the three goals to tap and a red arrow to the session that changes" width="760">
 
 </div>
 
 - **It knows whose turn it is.** If you always go push, pull, legs, it follows your order. If not, or if you did that one yesterday, it picks what has rested longest. You can choose another one.
 - **It repeats your own workout.** If you alternate two leg days, you get the one you didn't do last time.
 - **It goes up step by step.** First one more rep. Once you're a few reps above where you started, a bit more weight, and back to the first number.
-- **It only goes down for a reason.** A red arrow means it was hard twice in a row, or you haven't done it in two weeks. One bad day changes nothing.
+- **It only suggests weights your gym has.** It learns the steps from what you've lifted: if your dumbbells go 18, 20, 22, the next one is 24. Until it knows, it uses the usual steps for barbells, dumbbells and machines.
+- **It only goes down for a reason.** A red arrow means it was hard twice in a row, or you haven't done it in two weeks. One bad day changes nothing, and neither does testing your max or typing 800 instead of 80.
 - **It notices when you're stuck.** If an exercise hasn't improved in four weeks, it offers an easier week, with less weight and more reps, so you can go up again. You decide whether to use it.
 - **It spots what you leave behind.** If one muscle of that group gets far fewer sets than the rest, it recommends an exercise for it, one you've done before. If you've never trained that muscle, it picks a well-known one from Hevy's library, with no weight, so you start light. You decide whether to add it.
 - **Save to Hevy** puts it in your routines. It always updates the same one, so they don't pile up.
@@ -331,9 +340,11 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/marks.ts` | The days you explain: rest, holiday, sick, not logged |
 | `lib/phase.ts` | What you want right now, and your goal for the week |
 | `app/level.tsx` | The moment you earn a headband or a cat colour |
-| `app/dose.tsx` | Sets, reps and weight, each number with its name |
+| `app/next.tsx` | The next session, in the Workout tab |
+| `app/dose.tsx` | One line per exercise, and its sets, reps and weight when you open it |
 | `app/start.tsx` | How many days you want to train, while your rhythm is still unknown |
 | `lib/next.ts` | What to train next, and with how much weight |
+| `lib/gym.ts` | The weights your gym has, learned from the ones you've used |
 | `lib/fresh.ts` | Well-known exercises to suggest for a muscle you've never trained |
 | `lib/band.ts` | The weekly streak, and the headband you earn by meeting your goal |
 | `lib/pose.ts` | What the cat is lifting, from your last workout |
@@ -341,6 +352,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/alerts/` | Who gets a notification, when, and what it says |
 | `app/calendar.tsx` | The cork board: the month, the day and your goal |
 | `app/tour.tsx` | Rupert's guided tour |
+| `app/install.tsx` | The install button, and the steps for each phone |
 | `app/share.ts` | Draws the picture of your streak, on your device |
 | `app/api/hevy/` | Where Hevy tells us that someone saved a workout |
 | `app/pages.tsx`, `app/swipe.ts` | The four tabs, and moving between them with a finger |
@@ -357,7 +369,7 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 
 Sync between devices. Your workouts, streak and headband come from Hevy, so they're the same everywhere, but the holidays, injuries, goals and letters you add stay in the browser where you wrote them.
 
-Found something odd, or have an idea? [Open an issue](https://github.com/GeroGF/constant-lift/issues).
+Found something odd, or have an idea? [Tell me on Reddit](https://www.reddit.com/user/Lumpy-Box4436/).
 
 ---
 

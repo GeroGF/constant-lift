@@ -25,12 +25,15 @@ export async function generateMetadata(): Promise<Metadata> {
 // Se ejecuta antes de pintar la página, para que no parpadee en el otro modo.
 const applyTheme = `try{const t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}`;
 
+// El navegador avisa muy pronto de que se puede instalar: se guarda para cuando se pulse el botón.
+const keepInstaller = `addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.installer=e;dispatchEvent(new Event("installer"))})`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const lang = await currentLang();
   return (
     <html lang={lang} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
+        <script dangerouslySetInnerHTML={{ __html: `${applyTheme};${keepInstaller}` }} />
       </head>
       <body><LangProvider initial={lang}>{children}</LangProvider><StatusBar /></body>
     </html>

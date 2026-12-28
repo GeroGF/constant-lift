@@ -1,6 +1,7 @@
 "use client";
 
 import type { Messages } from "@/lib/i18n";
+import { Install } from "./install";
 import { LangPicker, useLang } from "./lang";
 import { ThemeToggle } from "./theme";
 import { TOUR_EVENT } from "./tour";
@@ -40,7 +41,7 @@ export function Header({ username, connected = false, help = false, join = false
   );
 }
 
-const FEEDBACK = "https://github.com/GeroGF/constant-lift/issues";
+const FEEDBACK = "https://www.reddit.com/user/Lumpy-Box4436/";
 
 export function Footer() {
   const { t } = useLang();
@@ -95,6 +96,7 @@ export function Landing({ error }: { error?: ErrorCode }) {
             <img src="/rupert.webp" alt="" width="900" height="939" />
           </div>
         </section>
+        <Install place="corner" />
         <Footer />
       </main>
     </div>

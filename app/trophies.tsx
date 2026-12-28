@@ -18,7 +18,7 @@ const RAISED = new Set<Trophy>(["first", "legs", "weekend", "newyear", "many", "
 const FRAMED: Trophy[] = ["rest", "week", "note"];
 
 /** La vitrina: los trofeos en sus baldas de cristal, las medallas enmarcadas y, en sombra, lo que falta. */
-export function Trophies({ earned, nick, rarity }: { earned: Earned; nick: string; rarity?: Rarity }) {
+export function Trophies({ earned, nick, rarity, news, onSeen }: { earned: Earned; nick: string; rarity?: Rarity; /** Los que aún no se han tocado. */ news: string[]; onSeen: (id: Trophy) => void }) {
   const { t } = useLang();
   const s = t.trophies;
   const [open, setOpen] = useState<Trophy | null>(null);
@@ -28,13 +28,14 @@ export function Trophies({ earned, nick, rarity }: { earned: Earned; nick: strin
     const won = earned[id];
     return (
       <li key={id} data-trophy={id} data-locked={won ? undefined : ""} data-rise={RAISED.has(id) ? "" : undefined} style={{ "--h": `${heightOf(id)}rem` } as React.CSSProperties}>
-        <button onClick={() => setOpen(id)}>
+        <button onClick={() => { setOpen(id); onSeen(id); }}>
           <span className="piece">
             <TrophyArt id={id} dark={!won} />
             {!won && <b aria-hidden="true">?</b>}
+            {won && news.includes(id) && <i className="new-dot" aria-hidden="true">!</i>}
           </span>
           <span className="tag">
-            <span className="sr-only">{won ? s.list[id][0] : s.unknown}</span>
+            <span className="sr-only">{won && news.includes(id) && `${s.fresh}: `}{won ? s.list[id][0] : s.unknown}</span>
             {won && won.times > 1 && <em aria-label={s.times(won.times)}>×{won.times}</em>}
           </span>
         </button>

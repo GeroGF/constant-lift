@@ -15,7 +15,7 @@ type Props = {
   daysOff: number;
   limit: number;
   muscles: { name: string; days: number; limit: number }[];
-  workouts: HevyWorkout[];
+  workouts: HevyWorkout[]; history: HevyWorkout[];
   assisted: string[];
   unit: Unit;
   onUnit: (unit: Unit) => void;
@@ -27,7 +27,7 @@ type Props = {
   demo?: boolean;
 };
 
-export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit, onUnit, injured, onInjured, onDay, cat, demo }: Props) {
+export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assisted, unit, onUnit, injured, onInjured, onDay, cat, demo }: Props) {
   const { t, f } = useLang();
   const w = t.whatIf;
   const start = Math.min(daysOff, MAX_DAYS);
@@ -111,7 +111,7 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, assisted, unit,
           <h2>{t.session.title}</h2>
           <p>{t.session.notYet}</p>
         </div>
-      ) : workouts.length > 0 && <Session day={day} workouts={workouts} assisted={assisted} unit={unit} onUnit={onUnit} hurt={injured} onHurt={onInjured} demo={demo} />}
+      ) : workouts.length > 0 && <Session day={day} workouts={workouts} history={history} assisted={assisted} unit={unit} onUnit={onUnit} hurt={injured} onHurt={onInjured} demo={demo} />}
     </section>
   );
 }

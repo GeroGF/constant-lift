@@ -1,8 +1,8 @@
+import { LB, learnGym, type Gym, type Unit } from "./gym";
 import type { HevyWorkout } from "./hevy";
 
 export const CUTS = [0, 5, 10, 15, 20, 25, 30] as const;
-export type Unit = "kg" | "lb";
-const LB = 0.45359237;
+export type { Unit };
 
 export type PlannedSet = {
   type: string;
@@ -30,21 +30,12 @@ export function suggestedCut(daysOff: number) {
   return daysOff <= 21 ? 15 : 20;
 }
 
-/** Redondea hacia abajo a un peso que exista en el gimnasio. */
-export function lighter(weightKg: number, cut: number, unit: Unit) {
-  const target = (weightKg * (100 - cut)) / 100 / (unit === "lb" ? LB : 1);
-  const step = unit === "lb" ? (target >= 20 ? 5 : 1) : target >= 10 ? 2.5 : 1;
-  // El margen evita que 79,99999 baje un escalón entero.
-  const rounded = Math.max(step, Math.floor(target / step + 1e-6) * step);
-  return Math.min(weightKg, unit === "lb" ? Math.round(rounded * LB * 100) / 100 : rounded);
-}
-
 export function showWeight(weightKg: number, unit: Unit) {
   return `${Number((unit === "lb" ? weightKg / LB : weightKg).toFixed(1))} ${unit}`;
 }
 
 /** El mismo entreno con la mitad de series y menos peso. */
-export function planComeback(workout: HevyWorkout, cut: number, unit: Unit, assisted: Set<string>): PlannedExercise[] {
+export function planComeback(workout: HevyWorkout, cut: number, unit: Unit, assisted: Set<string>, gym: Gym = learnGym([workout], unit)): PlannedExercise[] {
   return workout.exercises.flatMap((exercise) => {
     const working = exercise.sets.filter((s) => s.type !== "warmup");
     if (working.length === 0) return [];
@@ -58,7 +49,7 @@ export function planComeback(workout: HevyWorkout, cut: number, unit: Unit, assi
       weightBefore: working[0].weight_kg || null,
       sets: working.slice(0, Math.ceil(working.length / 2)).map((s) => ({
         type: "normal",
-        weight_kg: s.weight_kg && !keepWeight ? lighter(s.weight_kg, cut, unit) : s.weight_kg,
+        weight_kg: s.weight_kg && !keepWeight ? gym.down(exercise, s.weight_kg, cut) : s.weight_kg,
         reps: s.reps,
         distance_meters: s.distance_meters == null ? null : Math.round(s.distance_meters),
         duration_seconds: s.duration_seconds == null ? null : Math.round(s.duration_seconds),

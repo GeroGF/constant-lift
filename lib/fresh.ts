@@ -1,8 +1,9 @@
 // Ejercicios que la persona no ha hecho nunca, para los músculos que no entrena.
+import { GEAR } from "./gym";
 import type { ExerciseTemplate, HevyWorkout } from "./hevy";
 import { mainMuscle } from "./muscles";
 
-type Gear = "machine" | "dumbbell" | "barbell";
+type Gear = keyof typeof GEAR;
 /** Conocidos y fáciles de empezar, con el código y el nombre que tienen en Hevy. El primero es el más sencillo. */
 export const KNOWN: Record<string, [id: string, title: string, gear: Gear][]> = {
   Chest: [["7EB3F7C3", "Chest Press (Machine)", "machine"], ["3601968B", "Bench Press (Dumbbell)", "dumbbell"], ["79D0BB3A", "Bench Press (Barbell)", "barbell"], ["78683336", "Chest Fly (Machine)", "machine"]],
@@ -14,13 +15,6 @@ export const KNOWN: Record<string, [id: string, title: string, gear: Gear][]> = 
   Hamstrings: [["11A123F3", "Seated Leg Curl (Machine)", "machine"], ["B8127AD1", "Lying Leg Curl (Machine)", "machine"], ["72CFFAD5", "Romanian Deadlift (Dumbbell)", "dumbbell"], ["2B4B7310", "Romanian Deadlift (Barbell)", "barbell"]],
   Glutes: [["68CE0B9B", "Hip Thrust (Machine)", "machine"], ["D57C2EC7", "Hip Thrust (Barbell)", "barbell"], ["CBA02382", "Glute Kickback (Machine)", "machine"]],
   Calves: [["06745E58", "Standing Calf Raise", "machine"], ["062AB91A", "Seated Calf Raise", "machine"], ["47B9DF13", "Calf Extension (Machine)", "machine"]],
-};
-
-/** Con qué entrena, por los nombres de sus ejercicios en cualquiera de los seis idiomas. */
-const GEAR: Record<Gear, RegExp> = {
-  machine: /machine|cable|pulldown|pushdown|smith|máquina|polea|poulie|maschine|kabel|macchina|cavo|cavi|polia|leg press/i,
-  dumbbell: /dumbbell|mancuerna|haltère|kurzhantel|manubri|halter/i,
-  barbell: /barbell|barra|barre|langhantel|bilanciere/i,
 };
 
 export type Fresh = Record<string, { id: string; title: string }>;

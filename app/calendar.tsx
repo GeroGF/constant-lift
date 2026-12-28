@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { dayKey, gapDays, monthGrid, monthKey, monthsBetween } from "@/lib/calendar";
 import type { Unit } from "@/lib/comeback";
 import type { Format, Messages } from "@/lib/i18n";
@@ -13,6 +13,7 @@ import { TripCard, TripPlanner } from "./trip";
 import { UnitToggle } from "./unit";
 
 export const KINDS: Kind[] = ["push", "pull", "legs", "upper", "full", "mixed"];
+const TAPPED = "day-tapped";
 const monthDate = (key: string) => new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1);
 
 export type Draft = { trip: Trip; previous: Trip | null };
@@ -33,7 +34,7 @@ type Props = {
   /** Entrenos que se pedían en una semana concreta. */
   targetOf: (monday: string) => number;
   /** Otra hoja clavada debajo de las demás. */
-  children: ReactNode;
+  children?: ReactNode;
 };
 
 export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, children }: Props) {
@@ -69,9 +70,24 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
     if (draft && months.includes(draft.trip.from.slice(0, 7))) setMonth(draft.trip.from.slice(0, 7));
   }
 
+  // Hasta que se toca un día por primera vez, una flecha a rotulador cuenta que se puede.
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    try { setHint(localStorage.getItem(TAPPED) === null); } catch {}
+  }, []);
+  const side = useRef<HTMLDivElement>(null);
+
   function pickDay(key: string) {
     if (!draft) {
       setSelected(key);
+      setHint(false);
+      try { localStorage.setItem(TAPPED, "1"); } catch {}
+      // En el móvil la nota queda debajo: se baja lo justo para verla.
+      requestAnimationFrame(() => {
+        const note = side.current?.firstElementChild;
+        if (!note || note.getBoundingClientRect().top < side.current!.previousElementSibling!.getBoundingClientRect().bottom - 20) return;
+        note.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      });
       return;
     }
     // Planeando: tocar un día posterior pone el último; uno anterior, el primero.
@@ -90,6 +106,9 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
   const trip = tripAt(marks, selected);
   const index = months.indexOf(month);
   const weeks = monthGrid(month);
+  // Se rodea un día de la última fila, mejor uno con entreno y que no esté ya abierto.
+  const row = weeks.at(-1)!.map((d, i) => ({ ...d, column: i + 1 })).filter((d) => d.key <= todayKey && d.key >= dayKey(firstDay));
+  const circled = !hint || draft ? undefined : (row.findLast((d) => byDay.has(d.key) && d.key !== selected) ?? row.findLast((d) => d.key !== selected) ?? row.at(-1));
   const inMonth = [...byDay].filter(([k]) => k.startsWith(month)).reduce((n, [, list]) => n + list.length, 0);
 
   return (
@@ -152,7 +171,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
                       if (!draft && !d.inMonth && months.includes(d.key.slice(0, 7))) setMonth(d.key.slice(0, 7));
                     }}
                   >
-                    <span className="disc">{d.date.getDate()}</span>
+                    <span className="disc">{d.date.getDate()}{circled?.key === d.key && <Ring />}</span>
                     {list.length > 1 && <small>{list.length}</small>}
                     {mark && (mark !== "holiday" || marks[shiftDay(d.key, -1)] !== "holiday") && <small><MarkIcon reason={mark} /></small>}
                   </button>
@@ -161,6 +180,11 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
               <Plates key={`${week[0].key}-w`} loaded={week.flatMap((d) => (byDay.get(d.key) ?? []).map((w) => kinds[w.id] ?? "mixed")).concat(Array<Kind>(unlogged).fill("mixed"))} done={done + unlogged} usual={target} judged={judged} hidden={future || week[6].key < dayKey(firstDay)} />,
             ];
           })}
+          {circled && (
+            <p className="tap-day" data-left={circled.column > 4 ? "" : undefined} style={{ gridColumn: circled.column > 4 ? `1 / ${circled.column + 1}` : `${circled.column} / -1` }}>
+              <TapArrow /><span>{c.tapDay}</span>
+            </p>
+          )}
         </div>
 
         <ul className="legend">
@@ -172,7 +196,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
       </section>
       </div>
 
-      <div className="side">
+      <div className="side" ref={side}>
       {draft ? (
         <TripPlanner
           trip={draft.trip}
@@ -211,6 +235,19 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
     </div>
   );
 }
+
+/** El círculo y la flecha a rotulador que invitan a tocar un día. */
+const Ring = () => (
+  <svg className="ring" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" aria-hidden="true">
+    <path pathLength="1" d="M63 7C38 0 9 17 6 47c-3 29 19 48 45 47 27-1 45-22 43-48C92 22 72 5 44 11" />
+  </svg>
+);
+const TapArrow = () => (
+  <svg viewBox="0 0 64 56" width="64" height="56" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path pathLength="1" d="M60 46C42 50 25 38 20 8" />
+    <path pathLength="1" d="M7 21C12 16 16 11 19.5 5 24 10 29 14 35 17" />
+  </svg>
+);
 
 function Plates({ loaded, done, usual, judged, hidden }: { loaded: Kind[]; done: number; usual: number | null; judged: boolean; hidden: boolean }) {
   const { t } = useLang();
@@ -289,7 +326,13 @@ function Workout({ workout, kind, unit }: { workout: HevyWorkout; kind: Kind; un
           {total > 0 && <div><dt>{t.day.volume}</dt><dd>{f.whole(total)} {unit}</dd></div>}
         </dl>
       </header>
-      <More label={t.more.exercises(workout.exercises.length)}>
+      <ul className="did">
+        {workout.exercises.map((e, i) => {
+          const sets = e.sets.filter((s) => s.type !== "warmup").length || e.sets.length;
+          return <li key={i}><span>{e.title}</span><b>{t.day.setCount(sets)}</b></li>;
+        })}
+      </ul>
+      <More label={t.more.sets}>
         <ul>
           {workout.exercises.map((e, i) => (
             <li key={i}>

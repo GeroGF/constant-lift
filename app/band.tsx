@@ -124,10 +124,10 @@ function Stack({ of, on, band }: { of: number; on: number; band: Band }) {
   );
 }
 
-type BandProps = { progress: Progress; isNew: boolean; newCoat: boolean; look: Look; coat: Coat; ask: boolean };
+type BandProps = { progress: Progress; isNew: boolean; /** Con el punto de lo que aún no se ha mirado. */ bang: boolean; newCoat: boolean; look: Look; coat: Coat; ask: boolean };
 
 /** Las cintas ganadas, la siguiente y las que aún son sorpresa, y cuánto falta para subir. */
-export function BandCard({ progress, isNew, newCoat, look, coat, ask }: BandProps) {
+export function BandCard({ progress, isNew, bang, newCoat, look, coat, ask }: BandProps) {
   const { t } = useLang();
   const b = t.band;
   const { band, inBand, done, target } = progress;
@@ -173,7 +173,7 @@ export function BandCard({ progress, isNew, newCoat, look, coat, ask }: BandProp
           const secret = name !== "sunrise" && BANDS.indexOf(name) > at;
           return (
             <li key={name} data-secret={secret ? "" : undefined} aria-current={name === worn ? "step" : undefined}>
-              <div className="belt"><img src={`/headbands/${name}${secret ? "-dark" : ""}.webp`} alt="" width="320" height="118" />{secret && <b aria-hidden="true">?</b>}</div>
+              <div className="belt"><img src={`/headbands/${name}${secret ? "-dark" : ""}.webp`} alt="" width="320" height="118" />{secret && <b aria-hidden="true">?</b>}{bang && name === band && <i className="new-dot" aria-hidden="true">!</i>}</div>
               <strong>{secret ? b.secret : b.names[name]}</strong>
             </li>
           );

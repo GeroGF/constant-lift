@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { fail, saveFailed } from "@/lib/fail";
 import { assistedIds, CUTS, planComeback } from "@/lib/comeback";
-import { getExerciseTemplates, getWorkout, saveRoutine } from "@/lib/hevy";
+import { getExerciseTemplates, getWorkout, getWorkouts, saveRoutine } from "@/lib/hevy";
+import { learnGym } from "@/lib/gym";
 import { isLang, MESSAGES } from "@/lib/i18n";
+import { RECENT } from "@/lib/next";
 import { sameOrigin } from "@/lib/origin";
 import { COOKIES, cookieOptions } from "@/lib/session";
 
@@ -22,8 +24,8 @@ export async function POST(request: NextRequest) {
 
   try {
     // El plan se calcula aquí de nuevo: nunca se guarda lo que mande el navegador.
-    const [workout, templates] = await Promise.all([getWorkout(token, workoutId), getExerciseTemplates(token)]);
-    const plan = planComeback(workout, cut, unit, assistedIds(templates));
+    const [workout, templates, history] = await Promise.all([getWorkout(token, workoutId), getExerciseTemplates(token), getWorkouts(token, RECENT / 10)]);
+    const plan = planComeback(workout, cut, unit, assistedIds(templates), learnGym(history, unit));
     if (plan.length === 0) return fail("invalid", 400);
 
     const id = await saveRoutine(token, request.cookies.get(COOKIES.routine)?.value, {

@@ -17,10 +17,12 @@ type Props = {
   /** Los días que eligió quien empieza; nada si ya se conoce su ritmo. */
   start: number | null;
   onStart: (days: number) => void;
+  open: boolean;
+  onOpen: (open: boolean) => void;
 };
 
 /** Qué quiere la persona ahora. Vale en cuanto se toca, y la sesión de debajo cambia con ello. */
-export function Goal({ now, phase, onPhase, learned, start, onStart }: Props) {
+export function Goal({ now, phase, onPhase, learned, start, onStart, open, onOpen }: Props) {
   const { t, f } = useLang();
   const ph = t.phase;
   const today = dayKey(new Date(now));
@@ -54,9 +56,18 @@ export function Goal({ now, phase, onPhase, learned, start, onStart }: Props) {
     : choice === "busy" ? ph.explainBusy(f.shortDay(new Date(`${current!.until}T12:00`)))
     : current!.days > before.usual ? ph.explainBuild : null;
 
+  // Se elige pocas veces: plegado, dice qué hay elegido y deja sitio a la sesión.
+  if (!open) {
+    return (
+      <div className="goal-now">
+        <p>{ph.now}<strong>{ph[choice].title}</strong></p>
+        <button aria-expanded="false" onClick={() => onOpen(true)}>{ph.change}</button>
+      </div>
+    );
+  }
   return (
     <div className="goal">
-      <h2 id="goal-title">{ph.question}</h2>
+      <div className="goal-top"><h2 id="goal-title">{ph.question}</h2><button aria-expanded="true" onClick={() => onOpen(false)}>{ph.ready}</button></div>
       <div className="choices" role="group" aria-labelledby="goal-title">
         {CHOICES.map((c) => (
           <button key={c} aria-pressed={choice === c} onClick={() => choice !== c && choose(c)}>

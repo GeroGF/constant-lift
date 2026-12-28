@@ -5,7 +5,7 @@ const sets = (n: number) => `${n} ${n === 1 ? "set" : "sets"}`;
 export const en = {
   meta: {
     title: "Constant Lift. Don't drop it.",
-    description: "Learns your rhythm from Hevy, plans your next workout and helps you come back when you stop. With one very strong cat.",
+    description: "Notices when you stop training, helps you get back and plans your next workout in Hevy. With one very strong cat.",
   },
   errors: {
     config: "The server is missing its Hevy settings. Check the .env file and restart.",
@@ -19,7 +19,7 @@ export const en = {
   landing: {
     hello: "Hi! I'm Rupert.",
     text: "I'm your gym buddy. I plan your workouts from your history, cheer for every one, keep your trophies and miss you when you skip.",
-    what: "Plans your workouts around your situation, and helps you get back in rhythm when you stop.",
+    what: "Notices when you stop going to the gym, helps you get back, and tells you what's next.",
     connect: "Connect with Hevy",
     disclaimer: "An independent companion for Hevy. Not affiliated with or endorsed by Hevy.",
   },
@@ -135,16 +135,15 @@ export const en = {
       hello: ["Hi! I'm Rupert.", "Look at me and at the colours: blue when you train, and duller the longer you miss. When you're away too long, I get sad. Travelling or injured? Tell me here and it won't count."],
       note: ["A letter from you to you", "Write yourself something today, while you feel like it. I'll keep it, and give it back the day you start to slip."],
       alerts: ["I'll let you know", "When you save a workout, I'll cheer. If a break gets too long, I'll nudge you. You can turn it off with one tap."],
+      train: ["Your workout", "Tell me what you want and I'll tell you what's next, with your own exercises. And if you've stopped, I'll make you an easier way back."],
       calendar: ["Your calendar", "Every plate is a workout, and its colour tells you what you trained. Tap a day to see it. The bar on the right shows if you met your goal that week."],
-      next: ["Your next session", "Tell me what you want and I'll tell you what to train, with your own exercises. Green goes up, red goes down."],
       band: ["My headband", "Every week you meet your goal adds two plates and gets you closer to the next colour. And when you complete the last one… surprise!"],
       trophies: ["Your showcase", "I keep your trophies here. The dark ones are still to be discovered: tap one and I'll give you a hint. Below it I keep the letters you've opened."],
-      whatIf: ["What if you stop?", "Move the days and see what could happen. I'll also prepare an easy session to go back."],
       again: ["Want to see this again?", "Press this ? button whenever you like and I'll show you around again."],
     },
   },
   trophies: {
-    title: "Your showcase", count: (n: number, of: number) => `${n} of ${of}.`,
+    fresh: "New", title: "Your showcase", count: (n: number, of: number) => `${n} of ${of}.`,
     unknown: "To be discovered", hint: "Hint:", cheer: "You did it!", again: "You did it again!",
     more: "See the next one", close: "Close", see: "Put it in my showcase",
     times: (n: number): string => (n === 1 ? "Won once." : `Won ${n} times.`),
@@ -188,7 +187,7 @@ export const en = {
     frozen: "Frozen while you're away or recovering.",
     best: (n: number) => `Your best: ${n}.`,
   },
-  dose: { sets: (n: number): string => (n === 1 ? "set" : "sets"), reps: (n: number): string => (n === 1 ? "rep" : "reps"), seconds: "seconds", meters: "metres", weight: "weight" },
+  dose: { key: "Sets × reps and weight. Tap one to see more.", sets: (n: number): string => (n === 1 ? "set" : "sets"), reps: (n: number): string => (n === 1 ? "rep" : "reps"), seconds: "seconds", meters: "metres", weight: "weight" },
   band: {
     names: { sunrise: "Sunrise headband", white: "White headband", yellow: "Yellow headband", orange: "Orange headband", green: "Green headband", blue: "Blue headband", black: "Black headband", gold: "Gold headband" },
     fresh: (n: string) => `New: ${n}!`,
@@ -256,7 +255,14 @@ export const en = {
     week: (week: number, of: number) => `Week ${week} of ${of}. I'm learning your rhythm.`,
   },
   sections: "Sections",
-  tabs: { Home: "Home", Calendar: "Calendar", Trophies: "Trophies", "What if": "What if" },
+  install: {
+    button: "Install app", title: "Take me on your phone", text: "With its own icon, no store.", go: "Install", hide: "Don't show this again", close: "Close",
+    qr: "Point your phone's camera here.",
+    ios: ["Open the page in Safari and tap Share. If you don't see it, it's under the three dots.", "Choose Add to Home Screen."],
+    android: ["Open the page in Chrome and tap Install app.", "If it doesn't ask you, open the three dots and choose Add to Home screen."],
+    here: "You can also have me on this computer.", goHere: "Install here",
+  },
+  tabs: { Home: "Home", Train: "Workout", Calendar: "Calendar", Trophies: "Trophies" },
   kinds: { push: "Push", pull: "Pull", legs: "Legs", upper: "Upper body", full: "Full body", mixed: "Other" },
   core: "Core",
   muscles: {
@@ -307,6 +313,7 @@ export const en = {
     label: "Workout calendar", previous: "Previous month", next: "Next month", month: "Month", week: "Week",
     count: (n: number) => `${n} ${n === 1 ? "workout" : "workouts"}`,
     longer: "Longer break", none: "no workout",
+    tapDay: "Tap a day to see what you did",
     tapLast: "You can also tap your last day here.",
     off: "Off",
     done: (n: number, goal: number | null) => (goal === null ? `${n} workouts this week` : `${n} of your usual ${goal} this week`),
@@ -321,6 +328,7 @@ export const en = {
     question: "What was this day?",
     holidayFrom: "Holiday from this day",
     whole: (n: number) => `Use it for the whole break (${days(n)})`,
+    setCount: (n: number): string => (n === 1 ? "1 set" : `${n} sets`),
     started: "Started", time: "Time", sets: "Sets", volume: "Volume", warmup: "warm-up", reps: "reps", done: "Done",
   },
   trip: {
@@ -336,6 +344,7 @@ export const en = {
     change: "Change dates", remove: "Remove",
   },
   phase: {
+    now: "Right now you want", change: "Change", ready: "Done",
     question: "What do you want right now?",
     build: { title: "Lift more", text: "Faster progress, and more days if you like." },
     keep: { title: "Keep my rhythm", text: "Your usual days, moving up little by little." },
@@ -349,6 +358,8 @@ export const en = {
   next: {
     title: "Your next session", choose: "What do you want to train?", turn: "Your turn",
     after: (k: string) => `You usually do it after ${k}.`, rested: "It's what you've gone longest without training.",
+    today: (k: string) => `Today: ${k}`, later: (k: string) => `Next up: ${k}`, minutes: (m: number) => `about ${m}\u00a0min`,
+    back: (n: number, of: number) => `Way back: session ${n} of ${of}.`, backWhy: "Step by step, up to where you left off.", backTo: (w: string) => `${w} before the break`, backSets: "like before the break",
     info: (n: number, minutes: number) => `${n === 1 ? "1 exercise" : `${n} exercises`}${minutes ? `, about ${minutes} minutes` : ""}.`,
     from: (d: string) => `These are the exercises you did on ${d}.`,
     rotate: (d: string) => `You switch between workouts. This is the one from ${d}, the one you've gone longest without doing.`,
@@ -360,7 +371,7 @@ export const en = {
     stuck: (weeks: number) => `${weeks} weeks without going up.`, stuckWhat: "What do I do?", use: "Easy week", undo: "Undo", tipWhat: "Why?",
     stuckHow: (weight: string, reps: number) => `Try one week with ${weight} and ${reps} reps. Then go back to your weight and keep going up.`,
     tip: "Worth adding:", tipWhy: (least: string, most: string) => `Your sets in the last 4 weeks: ${least}, ${most}.`, add: "Add it", remove: "Take it out",
-    note: "It's a suggestion taken from your own workouts, so go by how you feel. Saving it adds one routine to your Hevy, or updates the one from last time.",
+    note: "It's a suggestion taken from your own workouts, so go by how you feel. Saving it adds one routine to your Hevy, or updates the one from last time.", whySession: "Why this session?",
     routineTitle: (k: string) => `Next session: ${k}`,
     routineNotes: "Made by Constant Lift from your own workouts. Go by how you feel.",
   },
@@ -368,7 +379,7 @@ export const en = {
     why: "Why did I miss?",
     example: "See an example",
     stored: "What it looks like and what I store",
-    exercises: (n: number): string => (n === 1 ? "See the exercise" : `See the ${n} exercises`),
+    sets: "See every set",
     rules: "How do I earn them?",
     source: "Where does this come from?",
     adjust: "Change the session, weight or injury",
@@ -381,6 +392,7 @@ export const en = {
     intro: "A bar fills up as days go by without training that muscle. Full means it's past its normal rest.",
   },
   whatIf: {
+    fold: "What if I stop training?",
     now: "Where you are now", ifStopped: "If you stopped training today",
     off: (n: number) => `${days(n)} off`,
     marks: ["8 weeks", "12 weeks"],

@@ -6,7 +6,7 @@ import type { Fresh } from "@/lib/fresh";
 import type { HevyWorkout } from "@/lib/hevy";
 import type { Kind, Worked } from "@/lib/muscles";
 import { planNext, tipFor, whoseTurn, type Group, type Mode, type NextExercise } from "@/lib/next";
-import { Dose } from "./dose";
+import { Dose, Line } from "./dose";
 import { useLang } from "./lang";
 import { More } from "./more";
 import { useSave } from "./save";
@@ -18,6 +18,7 @@ type Props = {
 };
 
 const UP = ["more", "weak"];
+const HEAVIER = ["ready", "back"];
 const DOWN = ["rusty", "tough", "reset"];
 
 /** Una flecha a rotulador: lo que se elige arriba cambia esta sesión. Se dibuja al elegir. */
@@ -42,6 +43,9 @@ export function Next({ now, workouts, kinds, worked, fresh, assisted, mode, unit
   const [resetIn, setResetIn] = useState<Group | null>(null);
   const reset = resetIn === group;
   const plan = useMemo(() => planNext({ workouts, kinds, assisted }, group, mode, unit, now, added ? tip : null, reset), [workouts, kinds, assisted, group, mode, unit, now, added, tip, reset]);
+  // La flecha sale solo al cambiar lo que se quiere: esta sesión acaba de cambiar con ello.
+  const [drawn, setDrawn] = useState({ mode, times: 0 });
+  if (drawn.mode !== mode) setDrawn({ mode, times: drawn.times + 1 });
   const { status, saved, save } = useSave("/api/next", { group, mode, unit, lang, tip: added, reset }, demo);
   if (!turn || !plan) return null;
 
@@ -53,6 +57,7 @@ export function Next({ now, workouts, kinds, worked, fresh, assisted, mode, unit
   /** De dónde sale lo que se propone, comparado con la última vez. */
   function before(e: NextExercise) {
     if (e.change === "new") return n.fresh;
+    if (e.change === "back") return e.weightBefore ? n.backTo(f.weight(e.weightBefore, unit)) : n.backSets;
     if (e.change === "repeat" || e.change === "more" || e.change === "weak") return n[e.change];
     const weight = e.weightBefore ? n.was(f.weight(e.weightBefore, unit)) : "";
     if (e.change) return `${weight}, ${e.change === "ready" ? n.ready : e.change === "rusty" ? n.rusty(t.trip.length(e.days)) : e.change === "reset" ? n.reset : n.tough}`;
@@ -62,46 +67,45 @@ export function Next({ now, workouts, kinds, worked, fresh, assisted, mode, unit
   return (
     <>
       <div>
-        <div className="next-title"><h2>{n.title}</h2><Marker key={mode} /></div>
+        <div className="next-title"><h2>{n.title}</h2>{drawn.times > 0 && <Marker key={drawn.times} />}</div>
         {turn.groups.length > 1 && (
           <div className="turns" role="group" aria-label={n.choose}>
-            {turn.groups.map(({ group: g, days }) => (
+            {turn.groups.map(({ group: g }) => (
               <button key={g} data-kind={g} aria-pressed={g === group} onClick={() => setChosen(g)}>
                 <strong>{t.kinds[g]}</strong>
-                <span>{t.ago(days)}</span>
-                <i className="plate" aria-hidden="true" />
                 {g === first && <em>{n.turn}</em>}
               </button>
             ))}
           </div>
         )}
-        {group === first && turn.groups.length > 1 && <p>{turn.after ? n.after(lang === "de" ? t.kinds[turn.after] : t.kinds[turn.after].toLowerCase()) : n.rested}</p>}
-        <p><strong>{t.kinds[group]}</strong>{muscles.length > 0 && `: ${muscles.join(", ")}`}. {n.info(plan.exercises.length, plan.minutes)}</p>
-        <p className="muted">{plan.alternates ? n.rotate(f.shortDay(new Date(plan.from))) : n.from(f.shortDay(new Date(plan.from)))}</p>
         {mode === "busy" && <p>{n.short}</p>}
+        {plan.back && <p className="way"><strong>{n.back(plan.back.step, plan.back.of)}</strong> {n.backWhy}</p>}
       </div>
       <div>
-        <div className="next-units"><UnitToggle unit={unit} onUnit={onUnit} /></div>
+        <div className="next-units"><p>{n.info(plan.exercises.length, plan.minutes)}</p><UnitToggle unit={unit} onUnit={onUnit} /></div>
+        <p className="muted small key">{t.dose.key}</p>
         <ul className="plan">
-          {plan.exercises.map((e) => {
-            const weight = e.change === "ready" ? "up" : DOWN.includes(e.change ?? "") ? "down" : undefined;
-            return (
-              <li key={e.exercise_template_id}>
-                <span>{e.title}</span>
-                <span className="muted">{before(e)}</span>
-                <Dose sets={e.sets} unit={unit} weight={weight} reps={UP.includes(e.change ?? "") ? "up" : undefined} />
-              </li>
-            );
-          })}
+          {plan.exercises.map((e) => (
+            <Line
+              key={e.exercise_template_id}
+              title={e.title}
+              why={before(e)}
+              sets={e.sets}
+              unit={unit}
+              weight={HEAVIER.includes(e.change ?? "") && (e.weightBefore || e.change === "ready") ? "up" : DOWN.includes(e.change ?? "") ? "down" : undefined}
+              reps={UP.includes(e.change ?? "") ? "up" : undefined}
+            />
+          ))}
         </ul>
-        {/* Un consejo como mucho: primero lo que está atascado y, si no hay nada, el músculo olvidado. */}
-        {plan.stuck ? (
+        {/* El músculo olvidado y lo que está atascado. El porqué, al tocar. */}
+        {plan.stuck && (
           <div className="tip" data-added={reset ? "" : undefined}>
             <p><strong>{plan.stuck.title}</strong>: {n.stuck(plan.stuck.weeks)}</p>
             <More label={n.stuckWhat}><p>{n.stuckHow(f.weight(plan.stuck.kg, unit), plan.stuck.reps)}</p></More>
             <button onClick={() => setResetIn(reset ? null : group)}>{reset ? n.undo : n.use}</button>
           </div>
-        ) : tip && (
+        )}
+        {tip && (
           <div className="tip" data-added={added ? "" : undefined}>
             <p><strong>{n.tip}</strong> {tip.exercise.title}{tip.exercise.change === "new" && <span className="muted">{n.fresh}</span>}</p>
             <More label={n.tipWhat}><p>{n.tipWhy(`${muscle(tip.muscle)} ${tip.sets}`, `${muscle(tip.top)} ${tip.topSets}`)}</p>{!added && <Dose sets={tip.exercise.sets} unit={unit} />}</More>
@@ -112,8 +116,15 @@ export function Next({ now, workouts, kinds, worked, fresh, assisted, mode, unit
           {status.kind === "saving" ? t.session.saving : saved && !demo ? t.session.saved : t.session.save}
         </button>
         <p className="muted small" role="status">
-          {saved ? (demo ? t.demo.saved : t.session.savedAs(n.routineTitle(t.kinds[group]))) : status.kind === "error" ? (errors[status.error ?? ""] ?? t.session.failed) : n.note}
+          {saved ? (demo ? t.demo.saved : t.session.savedAs(n.routineTitle(t.kinds[group]))) : status.kind === "error" ? (errors[status.error ?? ""] ?? t.session.failed) : null}
         </p>
+        <More label={n.whySession}>
+          <p>
+            <strong>{t.kinds[group]}</strong>{muscles.length > 0 && `: ${muscles.join(", ")}`}. {group === first && turn.groups.length > 1 && (turn.after ? n.after(lang === "de" ? t.kinds[turn.after] : t.kinds[turn.after].toLowerCase()) : n.rested)}{" "}
+            {plan.alternates ? n.rotate(f.shortDay(new Date(plan.from))) : n.from(f.shortDay(new Date(plan.from)))}
+          </p>
+          <p className="muted small">{n.note}</p>
+        </More>
       </div>
     </>
   );
