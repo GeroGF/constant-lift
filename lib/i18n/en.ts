@@ -392,6 +392,7 @@ export const en = {
     intro: "A bar fills up as days go by without training that muscle. Full means it's past its normal rest.",
   },
   whatIf: {
+    foldOff: "What if I stay away?",
     fold: "What if I stop training?",
     now: "Where you are now", ifStopped: "If you stopped training today",
     off: (n: number) => `${days(n)} off`,
@@ -407,6 +408,8 @@ export const en = {
     research: ["Based on general research (", "detraining", ", ", "maintenance", "), not a measurement of your body."],
   },
   session: {
+    slowly: "You've lost a bit of form, and it comes back fast. Let's go step by step.",
+    steps: ["Today", "Then", "Like before"], stepsWhy: "Out of the weight you used before. Each step only comes if the last one went well.",
     notYet: "You don't need it yet. If your rest gets too long, an easier session will be waiting here.",
     title: "Your way back", hurt: "I'm coming back from an injury or something hurts",
     noSession: "Then we won't guess a session for you. Check with a doctor or physio first, and come back when you're cleared to train.",

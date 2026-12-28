@@ -459,6 +459,24 @@ input:focus-visible + .bell { filter: drop-shadow(0 0 0.35rem #fff); }
 .goal-top { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
 :is(.goal-now, .goal-top) button { flex: none; min-height: 2.75rem; padding: 0 0.85rem; border: var(--stroke); border-radius: 0.9rem; background: #ffd34f; color: #1b2850; font: 400 1.05rem/1 var(--display); box-shadow: 0 3px 0 var(--outline); }
 :is(.goal-now, .goal-top) button:active { transform: translateY(3px); box-shadow: none; }
+/* La vuelta, en el corcho: los pasos hasta el peso de antes. */
+.return { margin-top: 1.3rem; }
+.return-top { display: flex; align-items: center; gap: 0.8rem; }
+.return-top > div { flex: 1; min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.return-top h2 { font-size: 1.7rem; }
+.return-top .mascot { flex: none; width: clamp(4.4rem, 26vw, 7.5rem); }
+.off-for { margin: 0.1rem 0 0.2rem; color: light-dark(#8f1b12, #ffc4bb); font: 400 1.2rem/1.25 var(--display); }
+.steps-back li { hyphens: auto; }
+.steps-back { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0.5rem; margin: 1.6rem 0 0.7rem; padding: 0; list-style: none; }
+.steps-back li { position: relative; display: grid; align-content: start; justify-items: center; gap: 0.15rem; padding: 0.75rem 0.25rem 0.65rem; border: 2.5px solid transparent; border-radius: 1.1rem; background: var(--well); font-size: 0.875rem; line-height: 1.2; text-align: center; }
+.steps-back li:first-child { border-color: var(--outline); background: var(--push); color: var(--on-kind); box-shadow: 0 4px 0 var(--outline); }
+.steps-back strong { font: 400 1.4rem/1.15 var(--display); }
+.steps-back span { display: flex; gap: 2px; height: 1.6rem; }
+.steps-back i { width: 0.45rem; border: 2px solid var(--outline); border-radius: 0.2rem; background: var(--push); }
+.steps-back li:first-child i { background: #fff; }
+.steps-back em { position: absolute; top: -0.95rem; left: 50%; translate: -50% 0; padding: 0.1rem 0.6rem; border: 2px solid var(--outline); border-radius: 1rem; background: #ffd34f; color: #1b2850; font-size: 0.75rem; font-style: normal; font-weight: 600; white-space: nowrap; }
+.return .next-units { margin-top: 1.1rem; }
+.what-if:not(:has(> .sim + *)) { max-width: 42rem; margin-inline: auto; }
 .train, .fold { max-width: 42rem; margin-inline: auto; }
 .train { margin-top: 1.5rem; }
 .fold { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.4rem; margin-top: 1.5rem; padding: 0.7rem 1.4rem; font: 400 1.25rem/1.2 var(--display); text-align: left; }

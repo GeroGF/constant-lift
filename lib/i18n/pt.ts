@@ -393,6 +393,7 @@ export const pt: Messages = {
     intro: "A barra enche conforme passam os dias sem treinar aquele músculo. Cheia significa que passou do descanso normal.",
   },
   whatIf: {
+    foldOff: "E se eu continuar sem ir?",
     fold: "E se eu parar de treinar?",
     now: "Onde você está agora", ifStopped: "Se você parasse de treinar hoje",
     off: (n) => `${days(n)} sem treinar`,
@@ -408,6 +409,8 @@ export const pt: Messages = {
     research: ["Baseado em pesquisas gerais (", "destreino", ", ", "manutenção", "), não em uma medida do seu corpo."],
   },
   session: {
+    slowly: "Você perdeu um pouco a forma, e ela volta rápido. Vamos aos poucos.",
+    steps: ["Hoje", "Depois", "Como antes"], stepsWhy: "Do peso que você usava antes. Cada passo só vem se o anterior foi bem.",
     notYet: "Você ainda não precisa. Se o descanso ficar longo, aqui vai ter um treino mais fácil.",
     title: "Sua volta", hurt: "Estou voltando de uma lesão ou sinto dor",
     noSession: "Então não vamos inventar um treino para você. Consulte antes um médico ou fisioterapeuta e volte quando tiver liberação para treinar.",

@@ -393,6 +393,7 @@ export const fr: Messages = {
     intro: "La barre se remplit à mesure que les jours passent sans travailler ce muscle. Pleine, elle indique qu'il a dépassé son repos normal.",
   },
   whatIf: {
+    foldOff: "Et si je n'y vais toujours pas ?",
     fold: "Et si j'arrêtais de m'entraîner ?",
     now: "Où tu en es", ifStopped: "Si tu arrêtais aujourd'hui",
     off: (n) => `${days(n)} sans séance`,
@@ -408,6 +409,8 @@ export const fr: Messages = {
     research: ["D'après des études générales (", "désentraînement", ", ", "maintien", "), pas une mesure de ton corps."],
   },
   session: {
+    slowly: "Tu as perdu un peu la forme, et ça revient vite. On y va petit à petit.",
+    steps: ["Aujourd'hui", "Ensuite", "Comme avant"], stepsWhy: "Par rapport à ton poids d'avant. Chaque étape vient seulement si la précédente s'est bien passée.",
     notYet: "Tu n'en as pas encore besoin. Si le repos se prolonge, une séance plus facile t'attendra ici.",
     title: "Ton retour", hurt: "Je reviens de blessure ou j'ai mal quelque part",
     noSession: "Alors on ne va pas deviner une séance pour toi. Vois d'abord un médecin ou un kiné, et reviens quand tu auras le feu vert.",

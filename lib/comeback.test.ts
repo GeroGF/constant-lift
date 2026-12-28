@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { planComeback, recentDistinct, suggestedCut } from "./comeback";
+import { planComeback, recentDistinct, stepsBack, suggestedCut } from "./comeback";
 import type { HevyWorkout } from "./hevy";
 
 const set = (weight_kg: number | null, reps: number | null, type = "normal") => ({ type, weight_kg, reps });
@@ -30,4 +30,14 @@ test("mitad de series, sin calentamientos, y respeta peso corporal y asistidos",
 test("no repite el mismo entreno en la lista", () => {
   const list = [workout("1", [["x", [set(1, 1)]]]), workout("2", [["x", [set(2, 1)]]]), workout("3", [["y", [set(1, 1)]]])];
   assert.deepEqual(recentDistinct(list).map((w) => w.id), ["1", "3"]);
+});
+
+test("la vuelta enseña los pasos hasta el peso de antes", () => {
+  const steps = (days: number) => stepsBack(days, suggestedCut(days));
+  assert.deepEqual(steps(6), [95, 100]);
+  assert.deepEqual(steps(12), [85, 90, 100]);
+  assert.deepEqual(steps(24), [80, 90, 100]);
+  assert.deepEqual(steps(90), [80, 85, 92, 100]);
+  assert.deepEqual(stepsBack(24, 0), [100]);
+  assert.deepEqual(stepsBack(24, 10), [90, 100]);
 });

@@ -24,10 +24,12 @@ type Props = {
   onDay: (day: number) => void;
   /** El gato, que reacciona al día que se está mirando. */
   cat: ReactNode;
+  /** Sin la sesión fácil al lado, cuando ya está puesta en el corcho. */
+  alone: boolean;
   demo?: boolean;
 };
 
-export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assisted, unit, onUnit, injured, onInjured, onDay, cat, demo }: Props) {
+export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assisted, unit, onUnit, injured, onInjured, onDay, cat, alone, demo }: Props) {
   const { t, f } = useLang();
   const w = t.whatIf;
   const start = Math.min(daysOff, MAX_DAYS);
@@ -106,7 +108,7 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assist
       </div>
 
       {/* La columna está siempre: si apareciera a medias, la barra cambiaría de ancho mientras se arrastra. */}
-      {day < limit ? (
+      {alone ? null : day < limit ? (
         <div className="card pad not-yet">
           <h2>{t.session.title}</h2>
           <p>{t.session.notYet}</p>

@@ -57,7 +57,7 @@ Your normal rest is personal. Someone who trains four times a week might get ask
 
 Your last workout, made easier: **about half the sets and a bit less weight**. One tap saves it to Hevy as a routine.
 
-<img src="docs/way-back.png" alt="Six days off, with an easier version of the last workout ready to save to Hevy" width="860">
+<img src="docs/way-back.png" alt="Your way back, 24 days off: three steps, 80%, 90% and 100% of the weight you used before, with today's easier session ready to save to Hevy" width="860">
 
 | Time off | Suggested weight |
 | --- | --- |
@@ -67,9 +67,9 @@ Your last workout, made easier: **about half the sets and a bit less weight**. O
 
 These are cautious starting points, not science, so you can change them. If something hurts, it won't suggest a session at all.
 
-**And then, back to your real weights.** The easy session isn't your new level. After it, your next sessions climb back to what you were lifting in one to three steps, and each one only goes up if the last went well.
+**And then, back to your real weights.** The easy session isn't your new level. The **Workout** tab shows the whole plan: today, what comes after, and the day you're back to your usual weight. Each step only comes if the last one went well.
 
-**Just curious?** In the **Workout** tab, open **What if I stop training?** and drag the kettlebell to see what would happen if you stopped today. It shrinks as the days go by, and the number on it is how much of your usual weight to go back with.
+**Just curious?** In the **Workout** tab, open **What if I stop training?** and drag the kettlebell to see what would happen if you stopped today, or if you stay away a bit longer. It shrinks as the days go by, and the number on it is how much of your usual weight to go back with.
 
 <img src="docs/kettlebell.png" alt="The same slider at 0, 6, 12 and 24 days off: the kettlebell goes from a big blue 100% to a small pink 80%, and the cat gets sadder" width="860">
 

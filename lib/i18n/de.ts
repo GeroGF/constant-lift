@@ -395,6 +395,7 @@ export const de: Messages = {
     intro: "Der Balken füllt sich mit jedem Tag ohne Training für diesen Muskel. Voll heißt: länger als seine normale Erholung.",
   },
   whatIf: {
+    foldOff: "Und wenn ich weiter wegbleibe?",
     fold: "Und wenn ich aufhöre?",
     now: "Wo du gerade stehst", ifStopped: "Wenn du heute aufhören würdest",
     off: (n) => `${days(n)} Pause`,
@@ -410,6 +411,8 @@ export const de: Messages = {
     research: ["Beruht auf allgemeiner Forschung (", "Trainingspause", ", ", "Erhalt", "), nicht auf einer Messung deines Körpers."],
   },
   session: {
+    slowly: "Du hast etwas Form verloren, und sie kommt schnell zurück. Schritt für Schritt.",
+    steps: ["Heute", "Danach", "Wie vorher"], stepsWhy: "Vom Gewicht, das du vorher bewegt hast. Jeder Schritt kommt nur, wenn der letzte gut lief.",
     notYet: "Du brauchst es noch nicht. Wird die Pause zu lang, wartet hier ein leichteres Training auf dich.",
     title: "Dein Weg zurück", hurt: "Ich komme aus einer Verletzung oder etwas tut weh",
     noSession: "Dann raten wir keine Einheit für dich. Lass es erst ärztlich oder physiotherapeutisch abklären und komm wieder, wenn du trainieren darfst.",

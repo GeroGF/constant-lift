@@ -12,6 +12,7 @@ import { countedDays, isActive, parsePhase, plan, targetForWeek, type Phase, lim
 import { useLang } from "./lang";
 import { BANDS, COATS, type Band, getProgress, getStreak, goalByWeek, lookFor, parseSeen } from "@/lib/band";
 import { breakLevel } from "@/lib/rhythm";
+import { stageAt } from "@/lib/what-if";
 import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
 import { Alerts, alertsOn, timeZone, type AlertsState } from "./alerts";
@@ -37,6 +38,7 @@ import { Mascot, type Mood } from "./mascot";
 import { BandCard, StreakCard } from "./band";
 import { useSwipe } from "./swipe";
 import { Page, usePages } from "./pages";
+import { Session } from "./session";
 import { WhatIf } from "./what-if";
 
 type Props = View & {
@@ -603,6 +605,10 @@ function Content(p: Props & { unsent: boolean }) {
       {healed && <Excuse icon="cross" onClick={stillInjured}>{t.replies.stillInjured}</Excuse>}
     </>
   );
+  const tellHurt = (yes: boolean) => {
+    if (!yes && healed) changeMarks(marks);
+    changeInjured(yes);
+  };
   const whatIf = simLimit !== null && (
     <WhatIf
       key={visit}
@@ -616,12 +622,10 @@ function Content(p: Props & { unsent: boolean }) {
       unit={unit}
       onUnit={changeUnit}
       injured={injured}
-      onInjured={(yes) => {
-        if (!yes && healed) changeMarks(marks);
-        changeInjured(yes);
-      }}
+      onInjured={tellHurt}
       onDay={setSimulated}
       cat={<Mascot mood={imagined} band={look} coat={coat} />}
+      alone={stopped}
       demo={p.demo}
     />
   );
@@ -768,19 +772,24 @@ function Content(p: Props & { unsent: boolean }) {
             <AskDays onDays={changeStart} />
           ) : (
             <>
-              {stopped && whatIf}
               <div className="board train">
                 <section id="phase" className="card pad session next">
                   <Goal now={p.now} phase={phase} onPhase={changePhase} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} open={choosing} onOpen={setChoosing} />
                   {hasNext && !stopped && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
+                  {stopped && p.comeback.length > 0 && (
+                    <Session
+                      day={p.days} workouts={p.comeback} history={p.workouts} assisted={p.assisted} unit={unit} onUnit={changeUnit}
+                      hurt={injured} onHurt={tellHurt} demo={p.demo}
+                      lead={{
+                        text: p.days >= simLimit && <><p className="off-for">{t.whatIf.off(p.days)}</p><p>{["slipping", "likely"].includes(stageAt(p.days, simLimit)) ? t.session.slowly : t.whatIf.stages.longer.title}</p></>,
+                        cat: <Mascot mood={mood === "injured" ? "injured" : "happy"} band={look} coat={coat} />,
+                      }}
+                    />
+                  )}
                 </section>
               </div>
-              {!stopped && (
-                <>
-                  <button className="card fold" aria-expanded={asking} onClick={() => { setAsking(!asking); setSimulated(simLimit); }}>{t.whatIf.fold}</button>
-                  {asking && whatIf}
-                </>
-              )}
+              <button className="card fold" aria-expanded={asking} onClick={() => { setAsking(!asking); setSimulated(simLimit); }}>{stopped ? t.whatIf.foldOff : t.whatIf.fold}</button>
+              {asking && whatIf}
             </>
           )}
         </Page>

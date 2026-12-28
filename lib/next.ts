@@ -1,6 +1,6 @@
 // La próxima sesión: qué grupo toca, con qué ejercicios y con cuánto peso. Todo sale de los
 // entrenos de la persona. Solo se propone algo nuevo si no tiene nada para un músculo, y ella decide.
-import type { PlannedExercise, PlannedSet } from "./comeback";
+import { ramp, type PlannedExercise, type PlannedSet } from "./comeback";
 import type { Fresh } from "./fresh";
 import { learnGym, type Gym, type Unit } from "./gym";
 import type { HevyWorkout } from "./hevy";
@@ -129,7 +129,7 @@ function wayBack(e: HevyWorkout["exercises"][number], done: Done[], gym: Gym) {
   // Ya está donde estaba, o la última le costó y toca repetirla.
   if (share > 0.985 || (before.reps > 0 && lowest(last) < lowest(before) * 0.7)) return null;
   // Con pesos pequeños no hay escalones entre medias: entonces se pasa al siguiente.
-  const left = (gap >= 60 ? [0.85, 0.92, 1] : gap >= 14 ? [0.9, 1] : [1]).filter((s) => s === 1 || (before.top > 0 && gym.down(e, before.top, (1 - s) * 100, true) > last.top + 0.01));
+  const left = ramp(gap).filter((s) => s === 1 || (before.top > 0 && gym.down(e, before.top, (1 - s) * 100, true) > last.top + 0.01));
   return { before, share: left[0], step: at + 2, of: at + 1 + left.length };
 }
 
