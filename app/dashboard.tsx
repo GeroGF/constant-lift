@@ -8,7 +8,7 @@ import { kindOf, type MuscleStatus } from "@/lib/muscles";
 import { Calendar, KINDS, type Draft } from "./calendar";
 import { addDays, dayKey } from "@/lib/calendar";
 import { daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, unexplainedDays, type Marks, type Trip } from "@/lib/marks";
-import { countedDays, isActive, parsePhase, plan, targetForWeek, type Phase, limitFor, parseStart } from "@/lib/phase";
+import { keepWeek, countedDays, isActive, parsePhase, plan, targetForWeek, type Phase, limitFor, parseStart } from "@/lib/phase";
 import { useLang } from "./lang";
 import { BANDS, COATS, type Band, getProgress, getStreak, goalByWeek, lookFor, parseSeen } from "@/lib/band";
 import { breakLevel } from "@/lib/rhythm";
@@ -320,7 +320,7 @@ function Content(p: Props & { unsent: boolean }) {
   const now = new Date(p.now);
   const monday = dayKey(addDays(now, -((now.getDay() + 6) % 7)));
   const thisWeek =
-    p.workouts.filter((w) => dayKey(new Date(w.start_time)) >= monday).length +
+    new Set(p.workouts.map((w) => dayKey(new Date(w.start_time))).filter((k) => k >= monday)).size +
     Object.entries(marks).filter(([k, v]) => v === "trained" && k >= monday && k <= today).length;
 
   // La racha se calcula aquí porque las semanas dependen de la hora local.
@@ -334,7 +334,7 @@ function Content(p: Props & { unsent: boolean }) {
     const all = getProgress(dates, goals, marks, phase, injured, p.now, p.workouts.length >= MAX_WORKOUTS ? seen?.known : null);
     if (!p.demo) return all;
     // En la demo solo suman las ocho últimas semanas: así Rupert sigue gris y el color nuevo es una sorpresa.
-    const latest = getProgress(dates, new Map([...goals].slice(-8)), marks, phase, injured, p.now);
+    const latest = getProgress(dates, new Map([...goals].slice(-8)), marks, phase, injured, p.now, null, "");
     return { ...latest, history: all.history.map((w) => ({ ...w, gold: false })) };
   }, [dates, goals, marks, phase, injured, p.now, p.demo, p.workouts.length, seen]);
   const band = progress.band;
@@ -654,7 +654,6 @@ function Content(p: Props & { unsent: boolean }) {
       ) : touring && (
         <Tour
           skip={[...(p.demo || p.alerts ? [] : ["alerts" as const]), ...(learned === null ? ["train" as const] : [])]}
-          letter={!note || another ? "write" : off ? "waiting" : "sealed"}
           onTab={(to) => {
             setTab(to);
             setDraft(null);
@@ -774,7 +773,7 @@ function Content(p: Props & { unsent: boolean }) {
             <>
               <div className="board train">
                 <section id="phase" className="card pad session next">
-                  <Goal now={p.now} phase={phase} onPhase={changePhase} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} open={choosing} onOpen={setChoosing} />
+                  <Goal now={p.now} phase={phase} onPhase={(next) => changePhase(today === monday && progress.done > 0 && learned ? keepWeek(next, phase, monday, goals.get(monday) ?? learned.usual, learned) : next)} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} open={choosing} onOpen={setChoosing} />
                   {hasNext && !stopped && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
                   {stopped && p.comeback.length > 0 && (
                     <Session
@@ -853,10 +852,13 @@ function Muscles({ muscles }: { muscles: MuscleStatus[] | null }) {
           <p className="muted">{t.muscleTab.intro}</p>
           <div className="muscle-groups">
             {groups.map(({ kind, list }) => (
-              <section key={kind}>
-                <h3>{kind === "mixed" ? t.core : t.kinds[kind]}</h3>
+              <details key={kind} className="muscle-group">
+                <summary data-overdue={list.some((m) => m.overdue) ? "" : undefined}>
+                  <h3>{kind === "mixed" ? t.core : t.kinds[kind]}</h3>
+                  <span className="when">{t.ago(Math.max(...list.map((m) => m.days)))}</span>
+                </summary>
                 {list.map(bar)}
-              </section>
+              </details>
             ))}
           </div>
         </More>

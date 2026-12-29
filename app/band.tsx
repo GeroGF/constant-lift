@@ -69,20 +69,20 @@ const SHINE = {
 } as const;
 const RX = 70;
 const RY = 19;
-const THICK = 24;
 
-/** Como en una barra, van de dos en dos: una semana cumplida son dos discos. */
-const PLATES = 2;
+/** El último disco que se ha puesto esta semana. */
+const FRESH = ["#ff5b4b", "#d6281c"];
 
-/** Los discos ganados, apilados de abajo arriba; los que faltan, a rayas. */
-function Stack({ of, on, band }: { of: number; on: number; band: Band }) {
-  const [light, shade] = DISC[band];
+/** La pila de una semana: los discos ganados, de abajo arriba, y los que faltan, a rayas. */
+function Pile({ of, on, band, fresh }: { of: number; on: number; band: Band; fresh: boolean }) {
   const ink = { stroke: "#0b0d18", strokeWidth: 3.5 };
-  const topOf = (i: number) => RY + 4 + (of - i - 1) * THICK;
-  const sideOf = (i: number) => `M4 ${topOf(i)}v${THICK}a${RX} ${RY} 0 0 0 ${2 * RX} 0v${-THICK}`;
-  const height = 2 * (RY + 4) + of * THICK;
+  const thick = of > 5 ? 17 : of > 4 ? 20 : 24;
+  const topOf = (i: number) => RY + 4 + (of - i - 1) * thick;
+  const sideOf = (i: number) => `M4 ${topOf(i)}v${thick}a${RX} ${RY} 0 0 0 ${2 * RX} 0v${-thick}`;
+  const height = 2 * (RY + 4) + of * thick;
   const discs = Array.from({ length: of }, (_, i) => i);
   const last = topOf(on - 1);
+  const toneOf = (i: number) => (fresh && i === on - 1 ? FRESH : DISC[band]);
   return (
     <svg viewBox={`0 0 148 ${height}`} width="148" height={height}>
       {band === "gold" && (
@@ -94,32 +94,31 @@ function Stack({ of, on, band }: { of: number; on: number; band: Band }) {
           ))}
         </defs>
       )}
-      {/* El borde blanco de las cintas, como línea: Safari no aplica filtros dentro de un SVG. */}
-      {on > 0 && <path d={`M4 ${last}v${on * THICK}a${RX} ${RY} 0 0 0 ${2 * RX} 0v${-on * THICK}a${RX} ${RY} 0 0 0 ${-2 * RX} 0z`} fill="none" stroke="#fff" strokeWidth="7" />}
-      <g>
-        {discs.slice(0, on).map((i) => {
-          const y = topOf(i);
-          return (
-            <g key={i}>
-              <path d={`${sideOf(i)}z`} fill={light} />
-              <path d={`M4 ${y + 15}C24 ${y + 35} 62 ${y + 39} 88 ${y + 32}S132 ${y + 15} 144 ${y + 5}V${y + THICK}A${RX} ${RY} 0 0 1 4 ${y + THICK}Z`} fill={shade} />
-              <path d={`${sideOf(i)}z`} fill="none" {...ink} />
-              <ellipse cx="74" cy={y} rx={RX} ry={RY} fill={light} {...ink} />
-            </g>
-          );
-        })}
-        {on > 0 && (
-          <>
-            <path d={`M24 ${last}a50 12.5 0 0 0 100 0a50 9 0 0 1-100 0z`} fill={shade} />
-            <ellipse cx="74" cy={last} rx="50" ry="12.5" fill="none" stroke="#0b0d18" strokeWidth="2" opacity="0.35" />
-            <ellipse cx="74" cy={last} rx="13" ry="4.5" fill="#0b0d18" />
-          </>
-        )}
-      </g>
       <g fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="8 6">
         {discs.slice(on).map((i) => <path key={i} d={sideOf(i)} />)}
         {on < of && <ellipse cx="74" cy={topOf(of - 1)} rx={RX} ry={RY} />}
       </g>
+      {/* El borde blanco de las cintas, como línea: Safari no aplica filtros dentro de un SVG. */}
+      {on > 0 && <path d={`M4 ${last}v${on * thick}a${RX} ${RY} 0 0 0 ${2 * RX} 0v${-on * thick}a${RX} ${RY} 0 0 0 ${-2 * RX} 0z`} fill="none" stroke="#fff" strokeWidth="7" />}
+      {discs.slice(0, on).map((i) => {
+        const y = topOf(i);
+        const [light, shade] = toneOf(i);
+        return (
+          <g key={i}>
+            <path d={`${sideOf(i)}z`} fill={light} />
+            <path d={`M4 ${y + thick * 0.6}C24 ${y + thick * 1.45} 62 ${y + thick * 1.6} 88 ${y + thick * 1.35}S132 ${y + thick * 0.6} 144 ${y + 5}V${y + thick}A${RX} ${RY} 0 0 1 4 ${y + thick}Z`} fill={shade} />
+            <path d={`${sideOf(i)}z`} fill="none" {...ink} />
+            <ellipse cx="74" cy={y} rx={RX} ry={RY} fill={light} {...ink} />
+          </g>
+        );
+      })}
+      {on > 0 && (
+        <>
+          <path d={`M24 ${last}a50 12.5 0 0 0 100 0a50 9 0 0 1-100 0z`} fill={toneOf(on - 1)[1]} />
+          <ellipse cx="74" cy={last} rx="50" ry="12.5" fill="none" stroke="#0b0d18" strokeWidth="2" opacity="0.35" />
+          <ellipse cx="74" cy={last} rx="13" ry="4.5" fill="#0b0d18" />
+        </>
+      )}
     </svg>
   );
 }
@@ -130,7 +129,7 @@ type BandProps = { progress: Progress; isNew: boolean; /** Con el punto de lo qu
 export function BandCard({ progress, isNew, bang, newCoat, look, coat, ask }: BandProps) {
   const { t } = useLang();
   const b = t.band;
-  const { band, inBand, done, target } = progress;
+  const { band, pile, discs, of, done, target, extra } = progress;
   // La semana de la vuelta se lleva la del amanecer, y después vuelve la propia.
   const back = look === "sunrise";
   const worn: Look = back ? "sunrise" : band;
@@ -138,8 +137,8 @@ export function BandCard({ progress, isNew, bang, newCoat, look, coat, ask }: Ba
   const gold = band === "gold";
   // Después de la última dorada, la de Rupert dorado, ya no queda nada.
   const top = gold && coat === COATS.at(-1);
-  const of = COST[band];
-  const left = of - inBand;
+  const left = of - discs;
+  const piles = Array.from({ length: COST[band] }, (_, i) => Math.min(pile, Math.max(0, discs - i * pile)));
   // Siempre tres: normalmente la anterior, la puesta y la siguiente. Tras la dorada, lo que viene es otro Rupert.
   const start = Math.min(Math.max(at - 1, 0), BANDS.length - (gold && !top ? 2 : 3));
   const row: (Look | "cat")[] = back ? ["sunrise", ...BANDS.slice(at, at + 2)] : BANDS.slice(start, start + 3);
@@ -154,11 +153,20 @@ export function BandCard({ progress, isNew, bang, newCoat, look, coat, ask }: Ba
             {ask ? <p>{t.start.band}</p> : (
               <>
                 <p>{back && `${b.returns(b.names[band])} `}{top ? b.top : gold ? b.nextCat(left) : b.next(left)}</p>
-                {target > 0 && <p>{done >= target ? b.counted : b.week(done, target)}</p>}
+                {target > 0 && <p>{done < target ? b.week(done, target) : extra ? b.extra[extra] : b.counted}</p>}
               </>
             )}
           </div>
-          {!ask && !top && <div className="stack" aria-hidden="true"><Stack of={of * PLATES} on={inBand * PLATES} band={band} /></div>}
+          {!ask && !top && (
+            <div className="stack" data-piles={piles.length} aria-hidden="true">
+              {piles.map((on, i) => (
+                <div key={i}>
+                  <Pile of={pile} on={on} band={band} fresh={done > 0 && on > 0 && discs <= (i + 1) * pile} />
+                  {piles.length > 1 && b.pile(i + 1)}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <More label={t.more.rules}><p>{b.rule}</p></More>
       </div>

@@ -88,9 +88,10 @@ export function plan(phase: Phase | null, today: string, learned: { usual: numbe
  */
 export function targetForWeek(phase: Phase | null, monday: string, learned: number) {
   if (!phase) return learned;
-  if (monday >= phase.from && (phase.until === null || monday < phase.until)) return phase.days;
+  // Primero lo de antes: ahí se guarda también el objetivo de una semana ya empezada.
   const old = phase.earlier?.find((e) => monday >= e.from && monday < e.until);
   if (old) return old.days;
+  if (monday >= phase.from && (phase.until === null || monday < phase.until)) return phase.days;
   return remembers(phase, monday) ? phase.before.usual : learned;
 }
 
@@ -110,6 +111,15 @@ export function startPhase(phase: Phase | null, today: string, next: Pick<Phase,
   const same = isActive(phase, today) && phase.kind === next.kind && (phase.days === next.days || phase.from === today);
   const earlier = same ? phase.earlier : past(phase, today);
   return { ...next, from: same ? phase.from : today, ...(earlier?.length && { earlier }) };
+}
+
+/** Elegir un lunes vale para esa semana, salvo que ya se haya entrenado: entonces sigue con el objetivo que tenía. */
+export function keepWeek(next: Phase | null, last: Phase | null, monday: string, learned: number, before: Phase["before"]): Phase | null {
+  const target = targetForWeek(last, monday, learned);
+  if (targetForWeek(next, monday, learned) === target) return next;
+  const week = { from: monday, until: dayKey(addDays(parseKey(monday), 1)), days: target };
+  const phase: Phase = next ?? { kind: "build", days: target, from: monday, until: monday, before };
+  return { ...phase, earlier: [week, ...(phase.earlier ?? []).slice(1 - EARLIER_MAX)] };
 }
 
 /** Termina la fase hoy, recordando cómo entrenaba antes. */

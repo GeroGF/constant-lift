@@ -52,7 +52,8 @@ function excused(week: string[], marks: Marks, phase: Phase | null, injured: boo
   return (
     week.some((d) => marks[d] === "holiday" || marks[d] === "sick") ||
     (injured && week[6] > last) ||
-    (phase !== null && phase.kind === "busy" && phase.days === 0 && phase.from <= week[6] && (phase.until === null || week[0] < phase.until))
+    // También las épocas de cero días de antes: elegir otra cosa después no les quita el motivo.
+    (phase !== null && [phase, ...(phase.earlier ?? [])].some((p) => p.days === 0 && p.from <= week[6] && (p.until === null || week[0] < p.until)))
   );
 }
 
@@ -123,48 +124,73 @@ export type Week = {
   weeks: number;
 };
 
+/** El lunes desde el que cada día entrenado da un disco. Antes contaban solo las semanas cumplidas, y lo ganado así se queda. */
+export const DISCS_SINCE = "2026-12-28";
+/** Partes en que se divide una semana: exactas con cualquier objetivo de 1 a 7 días. */
+const PARTS = 420;
+
 export type Known = { monday: string; weeks: number };
 
 export type Progress = {
   band: Band;
   coat: Coat;
-  /** Todas las semanas cumplidas que cuentan, y cuántas de ellas son de la cinta de ahora. */
+  /** Las semanas que cuentan. Una a medias suma su parte. */
   weeks: number;
-  inBand: number;
+  /** Los discos de una semana, los puestos en la cinta de ahora y los que pide entera. */
+  pile: number;
+  discs: number;
+  of: number;
   /** Entrenos de esta semana y los que pide el objetivo. */
   done: number;
   target: number;
+  /** Si cabe un día extra esta semana, si ya se ha hecho, o si no hay. */
+  extra: "open" | "done" | null;
   history: Week[];
 };
 
 /**
- * Cumplir el objetivo suma una semana; entrenar menos ni suma ni resta; una semana entera
- * sin ir, y sin motivo, baja una cinta, pero nunca el color de Rupert.
+ * Cada día entrenado pone un disco, y cumplir el objetivo llena la pila de la semana aunque hubiera
+ * vacaciones. Con tres días o más de objetivo, pasarse da un disco extra, solo uno: descansar también
+ * cuenta. Una semana entera sin ir, y sin motivo, baja una cinta, pero nunca el color de Rupert.
  * `known` es una semana ya contada en otra visita: con años de entrenos, Hevy no los da todos.
  */
-export function getProgress(dates: string[], goals: Map<string, number>, marks: Marks, phase: Phase | null, injured: boolean, now: number, known: Known | null = null): Progress {
+export function getProgress(dates: string[], goals: Map<string, number>, marks: Marks, phase: Phase | null, injured: boolean, now: number, known: Known | null = null, since = DISCS_SINCE): Progress {
   const today = dayKey(new Date(now));
   const trained = perDay(dates, marks, today);
   const last = [...trained.keys()].sort().at(-1) ?? today;
   const current = dayKey(mondayOf(new Date(now)));
-  let weeks = 0;
+  let parts = 0;
   let done = 0;
   let target = 0;
+  let pile = 1;
+  let extra: Progress["extra"] = null;
   const history: Week[] = [];
   for (const [monday, goal] of goals) {
     const week = weekOf(parse(monday));
-    done = week.reduce((n, d) => n + (trained.get(d) ?? 0), 0);
+    const discs = monday >= since;
+    // Dos entrenos el mismo día son un disco.
+    done = week.reduce((n, d) => n + (discs ? Number(trained.has(d)) : (trained.get(d) ?? 0)), 0);
     const free = week.filter((d) => marks[d] && !trained.has(d)).length;
-    target = weekTarget(targetForWeek(phase, monday, goal), free);
+    const usual = Math.min(7, targetForWeek(phase, monday, goal));
+    target = weekTarget(usual, free);
+    pile = usual || Math.min(7, goal);
     const met = done > 0 && done >= target;
     const reason = done === 0 && excused(week, marks, phase, injured, last);
-    if (met) weeks++;
-    else if (done === 0 && monday < current && !reason) weeks = roundOf(weeks) * ROUND + WEEKS[below(bandFor(weeks))];
-    if (known?.monday === monday) weeks = Math.max(weeks, known.weeks);
+    extra = discs && met && usual >= 3 && target > 0 ? (done > target ? "done" : done < 7 ? "open" : null) : null;
+    if (done === 0 && monday < current && !reason) parts = (roundOf(parts / PARTS) * ROUND + WEEKS[below(bandFor(parts / PARTS))]) * PARTS;
+    else if (!discs) parts += met ? PARTS : 0;
+    // Con cero días de objetivo ni se gana ni se pierde.
+    else if (target > 0) parts += (Math.min(done, target) * PARTS) / target + (extra === "done" ? PARTS / pile : 0);
+    if (known?.monday === monday) parts = Math.max(parts, Math.round(known.weeks * PARTS));
+    const weeks = parts / PARTS;
     history.push({ monday, last: week.findLast((d) => trained.has(d)) ?? null, met, excused: reason, current: monday === current, gold: bandFor(weeks) === "gold", weeks });
   }
+  const weeks = parts / PARTS;
   const band = bandFor(weeks);
-  return { band, coat: coatFor(weeks), weeks, inBand: weeks - roundOf(weeks) * ROUND - WEEKS[band], done, target, history };
+  const inBand = parts - (roundOf(weeks) * ROUND + WEEKS[band]) * PARTS;
+  const of = COST[band] * pile;
+  // Hacia abajo: al cambiar de objetivo se guarda la parte exacta, y nunca se regala un disco.
+  return { band, coat: coatFor(weeks), weeks, pile, discs: Math.min(of, Math.floor((inBand * pile) / PARTS)), of, done, target, extra, history };
 }
 
 /** Lo que lleva el gato. La semana en que se vuelve tras perder la racha, lleva el amanecer. */
@@ -180,7 +206,7 @@ export function parseSeen(raw: string | null): Seen | null {
     // La cinta marrón ya no existe: quien la llevaba vuelve a la de antes y sigue con lo suyo.
     if (s?.band === "brown") s.band = "blue";
     return s && Number.isInteger(s.best) && s.best >= 0 && BANDS.includes(s.band)
-      ? { best: s.best, band: s.band, coat: COATS.includes(s.coat) ? s.coat : "gray", known: typeof s.known?.monday === "string" && Number.isInteger(s.known.weeks) ? s.known : null }
+      ? { best: s.best, band: s.band, coat: COATS.includes(s.coat) ? s.coat : "gray", known: typeof s.known?.monday === "string" && Number.isFinite(s.known.weeks) && s.known.weeks >= 0 ? s.known : null }
       : null;
   } catch {
     return null;

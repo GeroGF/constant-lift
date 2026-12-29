@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { DISCS_SINCE } from "@/lib/band";
 import { dayKey, gapDays, monthGrid, monthKey, monthsBetween } from "@/lib/calendar";
 import type { Unit } from "@/lib/comeback";
 import type { Format, Messages } from "@/lib/i18n";
@@ -134,7 +135,9 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
           {f.weekdays.map((d) => <span key={d} className="weekday" aria-hidden="true">{d}</span>)}
           <span className="weekday" aria-hidden="true">{c.week}</span>
           {weeks.map((week) => {
-            const done = week.reduce((n, d) => n + (byDay.get(d.key)?.length ?? 0), 0);
+            // Como los discos de la cinta: dos entrenos el mismo día cuentan uno.
+            const daily = week[0].key >= DISCS_SINCE;
+            const done = week.reduce((n, d) => n + (daily ? Number(byDay.has(d.key)) : (byDay.get(d.key)?.length ?? 0)), 0);
             const explained = week.filter((d) => marks[d.key] && !byDay.has(d.key));
             const unlogged = explained.filter((d) => marks[d.key] === "trained").length;
             const target = usual === null ? null : weekTarget(targetOf(week[0].key), explained.length - unlogged);

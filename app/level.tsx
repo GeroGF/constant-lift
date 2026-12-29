@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { COATS, COST, type Progress } from "@/lib/band";
+import { COATS, type Progress } from "@/lib/band";
 import { catImage, coatImage } from "@/lib/pose";
 import { Confetti } from "./confetti";
 import { useLang } from "./lang";
@@ -13,7 +13,7 @@ export type Rise = "band" | "coat" | "veteran";
 export function LevelStage({ rise, progress, onClose, onSee }: { rise: Rise; progress: Progress; onClose: () => void; onSee?: () => void }) {
   const { t } = useLang();
   const b = t.band;
-  const { band, coat, weeks, inBand } = progress;
+  const { band, coat, weeks, of, discs } = progress;
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
@@ -21,7 +21,7 @@ export function LevelStage({ rise, progress, onClose, onSee }: { rise: Rise; pro
   }, []);
   const name = b.names[band][0].toLowerCase() + b.names[band].slice(1);
   const title = rise === "band" ? b.names[band] : rise === "coat" ? b.ruperts[coat] : `${b.ruperts[coat]}, ${name}`;
-  const why = rise === "band" ? b.nextIn(COST[band] - inBand) : rise === "coat" ? b.forever : `${b.earned(weeks)} ${coat === COATS.at(-1) ? b.lastCoat : b.keepGoing}`;
+  const why = rise === "band" ? b.nextIn(of - discs) : rise === "coat" ? b.forever : `${b.earned(Math.floor(weeks))} ${coat === COATS.at(-1) ? b.lastCoat : b.keepGoing}`;
   const layer = coatImage("double", coat);
   return (
     <dialog ref={ref} className="stage-card level" data-party="" aria-labelledby="level-name" onClose={onClose} onClick={(e) => !(e.target as HTMLElement).closest("button") && ref.current!.close()}>

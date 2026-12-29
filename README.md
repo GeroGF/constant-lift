@@ -103,7 +103,7 @@ Notifications work on Android and computers straight away. On iPhone (iOS 16.4 o
 
 <img src="public/rupert.webp" alt="Rupert, a grey and white cat with a white headband, talking" width="200" align="right">
 
-Rupert is the cat. The first time you open the page he shows you around in eight steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
+Rupert is the cat. The first time you open the page he shows you around in seven steps, lighting up each part while he explains it. You can skip it, and the **?** button at the top brings him back.
 
 You can tell how you're doing by looking at him, and by the colour of the whole page: blue when you're in rhythm, purple when you start to slip, grey and rainy on a long break, orange the day you come back.
 
@@ -146,7 +146,7 @@ Tap him. He likes it.
 | ⭕ **Dashed circle** | Your break got longer than your normal rest |
 | 🏋️ **The bar beside each week** | One plate per workout. `4/4` means you did your usual four |
 
-The blue note shows the three muscles that have waited longest, and a bar for every one of them if you want to see more.
+The blue note shows the three muscles that have waited longest, and if you want to see more, push, pull and legs open up one by one.
 
 A workout gets a single colour when at least three quarters of its sets go there. Tap any day and the yellow note shows what you did, or go back through the months to your very first one.
 
@@ -162,7 +162,9 @@ Every week with at least one workout keeps your **streak** going, counted the sa
 
 </div>
 
-The **headband** works like karate belts: white, yellow, orange, green, blue, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week with four counts. Every week you meet it stacks two plates, like loading a bar, and the dashed ones are what you still need. The first four take one week each and the last three take two: gold takes 8 weeks, whether your goal is two workouts or six.
+The **headband** works like karate belts: white, yellow, orange, green, blue, black and, above them all, gold. It goes by **your own goal**: if you usually train four times a week, a week's pile has four plates. **Every day you train adds one**, the newest in red, and the dashed ones are what you still need. The first four headbands take one pile each and the last three take two: meet your goal every week and gold takes 8 weeks, whether your goal is two days or six.
+
+Go one day over your goal and you get an extra plate, just one a week and only with a goal of three days or more, because rest counts too.
 
 Two weeks after that, **Rupert himself changes colour** and you start again from white: grey, orange, brown, cream, black and, for the few who get there, gold. A cat colour is yours for good. Every new headband and every new colour gets its own confetti:
 
@@ -180,7 +182,7 @@ Been lifting for a while? Your Hevy history counts, so you start with the headba
 
 </div>
 
-- Train less than usual and you stay where you are.
+- Fall short of your goal and you keep the plates you earned. The next week carries on from there.
 - Miss a whole week and you drop just one headband. You never lose your cat colour.
 - **Come back after losing a streak and Rupert wears the sunrise that week**, because coming back is the hard part. Your own headband is back the week after.
 - **Holidays, sickness, injuries and exams never take anything away.** An injury lasts until you say you're better. If you train before that, Rupert asks.
@@ -235,7 +237,7 @@ A wooden showcase with twenty-five trophies on glass shelves and three framed me
 
 <div align="center">
 
-<img src="docs/trophies.png" alt="The trophy corner. At the top, the black headband with half of its plates stacked and the next one still a surprise. Below, a wooden showcase with trophies on glass shelves and framed medals, some won and some still in the dark" width="860">
+<img src="docs/trophies.png" alt="The trophy corner. At the top, the black headband with some of its plates stacked and the next one still a surprise. Below, a wooden showcase with trophies on glass shelves and framed medals, some won and some still in the dark" width="860">
 
 </div>
 

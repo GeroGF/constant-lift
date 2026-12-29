@@ -4,11 +4,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLang } from "./lang";
 
 export type Tab = "Home" | "Train" | "Calendar" | "Trophies";
-type Step = { id: "hello" | "note" | "alerts" | "train" | "calendar" | "band" | "trophies" | "again"; tab: Tab; at: string };
+type Step = { id: "hello" | "alerts" | "train" | "calendar" | "band" | "trophies" | "again"; tab: Tab; at: string };
 
 const STEPS: Step[] = [
   { id: "hello", tab: "Home", at: ".scene" },
-  { id: "note", tab: "Home", at: ".note-card, .envelope" },
   { id: "alerts", tab: "Home", at: ".alerts" },
   { id: "train", tab: "Train", at: ".next, .what-if" },
   { id: "calendar", tab: "Calendar", at: ".calendar" },
@@ -30,11 +29,7 @@ export function tourSeen() {
 }
 
 /** Rupert enseña la página paso a paso, iluminando la parte de la que habla. */
-export function Tour({ skip, letter, onTab, onClose }: {
-  skip: Step["id"][];
-  /** Si toca escribir la carta, si hay una esperando o si está guardada y no se ve. */
-  letter: "write" | "waiting" | "sealed";
-  onTab: (tab: Tab) => void; onClose: () => void }) {
+export function Tour({ skip, onTab, onClose }: { skip: Step["id"][]; onTab: (tab: Tab) => void; onClose: () => void }) {
   const { t } = useLang();
   const s = t.tour;
   const [steps] = useState(() => STEPS.filter((x) => !skip.includes(x.id)));
@@ -97,7 +92,7 @@ export function Tour({ skip, letter, onTab, onClose }: {
     return () => cancelAnimationFrame(frame);
   }, [step]);
 
-  const [title, text] = step.id === "note" && letter !== "write" ? s[letter] : s.steps[step.id];
+  const [title, text] = s.steps[step.id];
   const last = index === steps.length - 1;
   return (
     <dialog ref={dialog} className="tour" aria-labelledby="tour-title" aria-describedby="tour-text" onClose={onClose}>
