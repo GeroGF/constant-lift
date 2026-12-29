@@ -94,10 +94,6 @@ function Pile({ of, on, band, fresh }: { of: number; on: number; band: Band; fre
           ))}
         </defs>
       )}
-      <g fill="none" stroke="currentColor" strokeWidth="3" strokeDasharray="8 6">
-        {discs.slice(on).map((i) => <path key={i} d={sideOf(i)} />)}
-        {on < of && <ellipse cx="74" cy={topOf(of - 1)} rx={RX} ry={RY} />}
-      </g>
       {/* El borde blanco de las cintas, como línea: Safari no aplica filtros dentro de un SVG. */}
       {on > 0 && <path d={`M4 ${last}v${on * thick}a${RX} ${RY} 0 0 0 ${2 * RX} 0v${-on * thick}a${RX} ${RY} 0 0 0 ${-2 * RX} 0z`} fill="none" stroke="#fff" strokeWidth="7" />}
       {discs.slice(0, on).map((i) => {
@@ -118,6 +114,14 @@ function Pile({ of, on, band, fresh }: { of: number; on: number; band: Band; fre
           <ellipse cx="74" cy={last} rx="50" ry="12.5" fill="none" stroke="#0b0d18" strokeWidth="2" opacity="0.35" />
           <ellipse cx="74" cy={last} rx="13" ry="4.5" fill="#0b0d18" />
         </>
+      )}
+      {/* Por delante de los ganados: por detrás, las rayas se cortaban a medias. */}
+      {on < of && (
+        <g fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="7 6.5" strokeLinecap="round">
+          <ellipse cx="74" cy={topOf(of - 1)} rx={RX} ry={RY} />
+          <path d={`M4 ${topOf(of - 1) + 6}V${topOf(on) + thick}M144 ${topOf(of - 1) + 6}V${topOf(on) + thick}`} />
+          {discs.slice(on > 0 ? on + 1 : 0).map((i) => <path key={i} d={`M4 ${topOf(i) + thick}a${RX} ${RY} 0 0 0 ${2 * RX} 0`} />)}
+        </g>
       )}
     </svg>
   );
@@ -145,30 +149,27 @@ export function BandCard({ progress, isNew, bang, newCoat, look, coat, ask }: Ba
   if (gold && !top) row.push("cat");
   return (
     <section id="band" className="band-card" data-new={isNew && !back ? "" : undefined} aria-labelledby="band-title">
-      <div>
-        <div className="band-top">
-          <div>
-            <h2 id="band-title">{newCoat ? b.newCoat : isNew && !back ? b.fresh(b.names[band]) : b.names[worn]}</h2>
-            {/* Sin objetivo no hay nada que contar todavía. */}
-            {ask ? <p>{t.start.band}</p> : (
-              <>
-                <p>{back && `${b.returns(b.names[band])} `}{top ? b.top : gold ? b.nextCat(left) : b.next(left)}</p>
-                {target > 0 && <p>{done < target ? b.week(done, target) : extra ? b.extra[extra] : b.counted}</p>}
-              </>
-            )}
-          </div>
-          {!ask && !top && (
-            <div className="stack" data-piles={piles.length} aria-hidden="true">
-              {piles.map((on, i) => (
-                <div key={i}>
-                  <Pile of={pile} on={on} band={band} fresh={done > 0 && on > 0 && discs <= (i + 1) * pile} />
-                  {piles.length > 1 && b.pile(i + 1)}
-                </div>
-              ))}
-            </div>
+      <div className="band-top">
+        <div>
+          <h2 id="band-title">{newCoat ? b.newCoat : isNew && !back ? b.fresh(b.names[band]) : b.names[worn]}</h2>
+          {/* Sin objetivo no hay nada que contar todavía. */}
+          {ask ? <p>{t.start.band}</p> : (
+            <>
+              <p>{back && `${b.returns(b.names[band])} `}{top ? b.top : gold ? b.nextCat(left) : b.next(left)}</p>
+              {target > 0 && <p>{done < target ? b.week(done, target) : extra ? b.extra[extra] : b.counted}</p>}
+            </>
           )}
         </div>
-        <More label={t.more.rules}><p>{b.rule}</p></More>
+        {!ask && !top && (
+          <div className="stack" data-piles={piles.length} aria-hidden="true">
+            {piles.map((on, i) => (
+              <div key={i}>
+                <Pile of={pile} on={on} band={band} fresh={done > 0 && on > 0 && discs <= (i + 1) * pile} />
+                {piles.length > 1 && b.pile(i + 1)}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
       <ol className="bands" data-worn={row.indexOf(worn)}>
         {row.map((name) => {
@@ -187,6 +188,8 @@ export function BandCard({ progress, isNew, bang, newCoat, look, coat, ask }: Ba
           );
         })}
       </ol>
+      {/* Debajo de todo: al abrirlo no mueve las cintas. */}
+      <More label={t.more.rules}><p>{b.rule}</p></More>
     </section>
   );
 }
