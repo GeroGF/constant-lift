@@ -67,7 +67,7 @@ export function Next({ now, workouts, kinds, worked, fresh, assisted, mode, unit
   return (
     <>
       <div>
-        <div className="next-title"><h2>{n.title}</h2>{drawn.times > 0 && <Marker key={drawn.times} />}</div>
+        <div className="next-title"><h2>{n.title}{drawn.times > 0 && <Marker key={drawn.times} />}</h2><UnitToggle unit={unit} onUnit={onUnit} /></div>
         {turn.groups.length > 1 && (
           <div className="turns" role="group" aria-label={n.choose}>
             {turn.groups.map(({ group: g }) => (
@@ -82,8 +82,6 @@ export function Next({ now, workouts, kinds, worked, fresh, assisted, mode, unit
         {plan.back && <p className="way"><strong>{n.back(plan.back.step, plan.back.of)}</strong> {n.backWhy}</p>}
       </div>
       <div>
-        <div className="next-units"><p>{n.info(plan.exercises.length, plan.minutes)}</p><UnitToggle unit={unit} onUnit={onUnit} /></div>
-        <p className="muted small key">{t.dose.key}</p>
         <ul className="plan">
           {plan.exercises.map((e) => (
             <Line

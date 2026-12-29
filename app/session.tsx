@@ -29,9 +29,6 @@ export function Session({ day, workouts, history, assisted, unit, onUnit, hurt, 
 
   const mostly = plan.some((e) => e.weightBefore && !assisted.includes(e.exercise_template_id));
   const steps = lead && !hurt && mostly ? stepsBack(day, cut) : [];
-  const sets = (list: { length: number }[]) => list.reduce((n, l) => n + l.length, 0);
-  const usual = (Date.parse(workout.end_time) - Date.parse(workout.start_time)) / 60_000;
-  const minutes = Math.round((usual * sets(plan.map((e) => e.sets))) / Math.max(1, plan.reduce((n, e) => n + e.setsBefore, 0)) / 5) * 5;
 
   const adjust = (
     <More label={t.more.adjust} open={hurt || undefined}>
@@ -66,7 +63,6 @@ export function Session({ day, workouts, history, assisted, unit, onUnit, hurt, 
     <p>{s.noSession}</p>
   ) : (
     <>
-      <p className="muted small key">{t.dose.key}</p>
       <ul className="plan">
         {plan.map((e, i) => (
           <Line key={i} title={e.title} why={s.was(e.setsBefore, e.weightBefore ? f.weight(e.weightBefore, unit) : null)} sets={e.sets} unit={unit} />
@@ -100,10 +96,9 @@ export function Session({ day, workouts, history, assisted, unit, onUnit, hurt, 
               </li>
             ))}
           </ol>
-          <p className="muted small">{s.stepsWhy}</p>
         </>
       )}
-      {!hurt && <div className="next-units"><p>{t.next.info(plan.length, minutes)}</p><UnitToggle unit={unit} onUnit={onUnit} /></div>}
+      {!hurt && <div className="next-units">{steps.length > 1 && <p className="muted small">{s.stepsWhy}</p>}<UnitToggle unit={unit} onUnit={onUnit} /></div>}
       {list}
       {adjust}
     </div>

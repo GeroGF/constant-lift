@@ -436,7 +436,6 @@ input:focus-visible + .bell { filter: drop-shadow(0 0 0.35rem #fff); }
 .plan [data-way="down"] { color: light-dark(#8f1b12, #ffc4bb); }
 .plan details > p { font-size: 0.9375rem; }
 .plan .dose { padding-bottom: 0.85rem; }
-.key { margin-top: 0.3rem; }
 /* Series, repeticiones y peso: cada número con su nombre debajo, para leerlo de un vistazo. */
 .dose { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; margin-top: 0.4rem; }
 .dose p { display: grid; font-size: 0.8125rem; line-height: 1.35; color: var(--soft); }
@@ -456,7 +455,8 @@ input:focus-visible + .bell { filter: drop-shadow(0 0 0.35rem #fff); }
 .tip button:active { transform: translateY(3px); box-shadow: none; }
 .tip[data-added] { border-style: solid; border-color: transparent; background: var(--well); }
 .next-units { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
-.next-units p { font-weight: 500; }
+.next-units p { min-width: 0; }
+.next-units .units { margin-left: auto; }
 /* El atajo de Inicio a la próxima sesión. */
 .turn-next { display: flex; align-items: center; gap: 0.6rem; width: fit-content; max-width: 100%; min-height: 2.9rem; margin-top: 0.9rem; padding: 0.45rem 0.9rem 0.45rem 0.7rem; border: var(--stroke); border-radius: 1rem; background: var(--main); color: var(--on-main); text-align: left; line-height: 1.25; box-shadow: 0 4px 0 var(--outline); }
 .turn-next b { font: 400 1.1rem/1.2 var(--display); }
@@ -494,8 +494,9 @@ input:focus-visible + .bell { filter: drop-shadow(0 0 0.35rem #fff); }
 .fold[aria-expanded="true"]::after { transform: translateY(3px) rotate(-135deg); }
 .fold + .what-if { margin-top: 1.5rem; }
 /* La flecha a rotulador, de lo que se elige a la sesión que cambia. */
-.next-title { display: flex; align-items: center; gap: 0.5rem; }
-.marker { flex: none; margin-top: -2.4rem; color: #d8362b; pointer-events: none; }
+.next-title { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.next-title h2 { position: relative; font-size: clamp(1.3rem, 6vw, 1.7rem); }
+.marker { position: absolute; right: -1.6rem; bottom: 78%; width: 3.4rem; height: auto; color: #d8362b; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   :is(.marker, .tap-day, .ring) path { stroke-dasharray: 1 1; animation: mark 0.45s ease-out both; }
   .tap-day path { animation-delay: 0.5s; }
@@ -508,7 +509,7 @@ input:focus-visible + .bell { filter: drop-shadow(0 0 0.35rem #fff); }
 .turns strong { font: 400 1.15rem/1.1 var(--display); }
 .turns button[aria-pressed="true"] { background: var(--kind); color: var(--on-kind); border-color: var(--outline); box-shadow: 0 4px 0 var(--outline); }
 .turns em { position: absolute; top: -0.95rem; left: 50%; translate: -50% 0; padding: 0.1rem 0.6rem; border: 2px solid var(--outline); border-radius: 1rem; background: #ffd34f; color: #1b2850; font-size: 0.75rem; font-style: normal; font-weight: 600; white-space: nowrap; }
-.next .way, .next > div > p:not(.key) { margin-top: 0.45rem; }
+.next .way, .next > div > p { margin-top: 0.45rem; }
 .session .button { margin: 1.1rem 0 0.6rem; }
 .session [role="status"]:empty { display: none; }
 
@@ -786,6 +787,8 @@ textarea.paper-text:focus-visible { outline: none; }
 .alerts > :is(form, .problem, .ios, .more) { grid-column: 1 / -1; }
 .alerts .phone { max-width: 30rem; margin-top: 0.5rem; }
 .alerts h2 + p { margin-top: 0.4rem; overflow-wrap: anywhere; }
+.alerts h2 + p:empty { margin: 0; }
+.alerts .more p + p { margin-top: 0.6rem; }
 .alerts .problem { margin-top: 0.6rem; color: var(--on-miss); font-weight: 500; }
 .alerts form { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .alerts input { flex: 1 1 13rem; min-width: 0; min-height: 3.25rem; padding: 0 1rem; border: var(--stroke); border-radius: 1.1rem; background: var(--card); }

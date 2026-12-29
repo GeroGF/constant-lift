@@ -185,7 +185,7 @@ export const it: Messages = {
     frozen: "Congelata mentre sei via o ti riprendi.",
     best: (n) => `Il tuo record: ${n}.`,
   },
-  dose: { key: "Serie × ripetizioni e peso. Tocca per vedere di più.", sets: () => "serie", reps: (n) => (n === 1 ? "ripetizione" : "ripetizioni"), seconds: "secondi", meters: "metri", weight: "peso" },
+  dose: { sets: () => "serie", reps: (n) => (n === 1 ? "ripetizione" : "ripetizioni"), seconds: "secondi", meters: "metri", weight: "peso" },
   band: {
     names: { sunrise: "Fascia dell'alba", white: "Fascia bianca", yellow: "Fascia gialla", orange: "Fascia arancione", green: "Fascia verde", blue: "Fascia blu", black: "Fascia nera", gold: "Fascia dorata" },
     fresh: (n) => `Nuova! ${n}`,
@@ -302,7 +302,7 @@ export const it: Messages = {
     usually: (pace) => `Di solito vai circa ${pace} volte a settimana.`,
     explained: { title: "Ricevuto. A presto.", text: "I giorni che hai spiegato non contano come stop." },
     back: { title: "Sei tornato. Era la parte difficile.", text: "Nuovo giorno, nuova serie. Questa settimana il gatto porta l'alba, e il tuo colore torna la prossima." },
-    rhythm: { title: "Sei a ritmo. Continua così.", text: (n) => `Dopo ${days(n)} di stop, non è più riposo.` },
+    rhythm: { title: "Sei a ritmo. Continua così." },
   },
   replies: {
     easy: "Vedi allenamento facile", planned: "Era previsto", busy: "Ho poco tempo", away: "Parto in vacanza",
@@ -359,7 +359,6 @@ export const it: Messages = {
     after: (k) => `Di solito viene dopo: ${k}.`, rested: "È quello che non alleni da più tempo.",
     today: (k) => `Oggi tocca: ${k}`, later: (k) => `Prossimo: ${k}`, minutes: (m) => `circa ${m}\u00a0min`,
     back: (n, of) => `Rientro: allenamento ${n} di ${of}.`, backWhy: "Poco a poco, fino a dove eri arrivato.", backTo: (w) => `prima della pausa ${w}`, backSets: "come prima della pausa",
-    info: (n, minutes) => `${n === 1 ? "1 esercizio" : `${n} esercizi`}${minutes ? `, circa ${minutes} minuti` : ""}.`,
     from: (d) => `Sono gli esercizi che hai fatto il ${d}.`,
     rotate: (d) => `Alterni più allenamenti. Questo è quello del ${d}, che non fai da più tempo.`,
     short: "Versione corta: i tuoi esercizi principali, con meno serie.",

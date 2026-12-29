@@ -184,7 +184,7 @@ export const en = {
     frozen: "Frozen while you're away or recovering.",
     best: (n: number) => `Your best: ${n}.`,
   },
-  dose: { key: "Sets × reps and weight. Tap one to see more.", sets: (n: number): string => (n === 1 ? "set" : "sets"), reps: (n: number): string => (n === 1 ? "rep" : "reps"), seconds: "seconds", meters: "metres", weight: "weight" },
+  dose: { sets: (n: number): string => (n === 1 ? "set" : "sets"), reps: (n: number): string => (n === 1 ? "rep" : "reps"), seconds: "seconds", meters: "metres", weight: "weight" },
   band: {
     names: { sunrise: "Sunrise headband", white: "White headband", yellow: "Yellow headband", orange: "Orange headband", green: "Green headband", blue: "Blue headband", black: "Black headband", gold: "Gold headband" },
     fresh: (n: string) => `New: ${n}!`,
@@ -301,7 +301,7 @@ export const en = {
     usually: (pace: string) => `You usually go about ${pace} times a week.`,
     explained: { title: "Got it. See you soon.", text: "The days you've explained don't count as a break." },
     back: { title: "You're back. That was the hard part.", text: "New day, new streak. The cat wears the sunrise this week, and your own colour comes back next week." },
-    rhythm: { title: "You're in rhythm. Keep lifting.", text: (n: number) => `After ${days(n)} off, it stops being rest.` },
+    rhythm: { title: "You're in rhythm. Keep lifting." },
   },
   replies: {
     easy: "Get my easy session", planned: "It was planned", busy: "I'm busy these days", away: "I'm going away",
@@ -358,7 +358,6 @@ export const en = {
     after: (k: string) => `You usually do it after ${k}.`, rested: "It's what you've gone longest without training.",
     today: (k: string) => `Today: ${k}`, later: (k: string) => `Next up: ${k}`, minutes: (m: number) => `about ${m}\u00a0min`,
     back: (n: number, of: number) => `Way back: session ${n} of ${of}.`, backWhy: "Step by step, up to where you left off.", backTo: (w: string) => `${w} before the break`, backSets: "like before the break",
-    info: (n: number, minutes: number) => `${n === 1 ? "1 exercise" : `${n} exercises`}${minutes ? `, about ${minutes} minutes` : ""}.`,
     from: (d: string) => `These are the exercises you did on ${d}.`,
     rotate: (d: string) => `You switch between workouts. This is the one from ${d}, the one you've gone longest without doing.`,
     short: "Short version: your main exercises, with fewer sets.",

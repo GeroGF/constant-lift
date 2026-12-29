@@ -588,7 +588,7 @@ function Content(p: Props & { unsent: boolean }) {
     if (active?.kind === "build" && active.days > active.before.usual) {
       return { title: thisWeek >= active.days ? say.build.done : say.build.title(active.days), text: `${say.build.week(thisWeek)} ${last}` };
     }
-    return { title: say.rhythm.title, text: `${last} ${say.rhythm.text(goal.limit)}` };
+    return { title: say.rhythm.title, text: "" };
   }
   const { title, text } = message();
   const [why, setWhy] = useState(false);
@@ -706,7 +706,7 @@ function Content(p: Props & { unsent: boolean }) {
                 </button>
               )}
               <h1>{title}</h1>
-              <p>{text}</p>
+              {text && <p>{text}</p>}
               {ready && !goal && !injured && mood !== "injured" && <DaysPicker days={null} onDays={changeStart} />}
               {ready && goal && !known && <Learning week={week} />}
               {ready && hasNext && mood === "happy" && !off && !draft && (

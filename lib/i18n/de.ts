@@ -187,7 +187,7 @@ export const de: Messages = {
     frozen: "Eingefroren, solange du weg bist oder dich erholst.",
     best: (n) => `Dein Rekord: ${n}.`,
   },
-  dose: { key: "Sätze × Wiederholungen und Gewicht. Tippe für mehr.", sets: (n) => (n === 1 ? "Satz" : "Sätze"), reps: () => "Wdh.", seconds: "Sekunden", meters: "Meter", weight: "Gewicht" },
+  dose: { sets: (n) => (n === 1 ? "Satz" : "Sätze"), reps: () => "Wdh.", seconds: "Sekunden", meters: "Meter", weight: "Gewicht" },
   band: {
     names: { sunrise: "Morgenrot-Stirnband", white: "Weißes Stirnband", yellow: "Gelbes Stirnband", orange: "Oranges Stirnband", green: "Grünes Stirnband", blue: "Blaues Stirnband", black: "Schwarzes Stirnband", gold: "Goldenes Stirnband" },
     fresh: (n) => `Neu: ${n}!`,
@@ -304,7 +304,7 @@ export const de: Messages = {
     usually: (pace) => `Normalerweise gehst du etwa ${pace}-mal pro Woche.`,
     explained: { title: "Alles klar. Bis bald.", text: "Die Tage, die du erklärt hast, zählen nicht als Auszeit." },
     back: { title: "Du bist wieder da. Das war das Schwerste.", text: "Neuer Tag, neue Serie. Diese Woche trägt die Katze das Morgenrot, nächste Woche kommt deine Farbe zurück." },
-    rhythm: { title: "Du bist im Rhythmus. Weiter so.", text: (n) => `Nach ${daysDative(n)} ist es keine Erholung mehr.` },
+    rhythm: { title: "Du bist im Rhythmus. Weiter so." },
   },
   replies: {
     easy: "Leichte Einheit zeigen", planned: "Das war geplant", busy: "Ich habe wenig Zeit", away: "Ich fahre weg",
@@ -361,7 +361,6 @@ export const de: Messages = {
     after: (k) => `Kommt bei dir meist nach: ${k}.`, rested: "Das hast du am längsten nicht trainiert.",
     today: (k) => `Heute dran: ${k}`, later: (k) => `Als Nächstes: ${k}`, minutes: (m) => `etwa ${m}\u00a0Min.`,
     back: (n, of) => `Wiedereinstieg: Einheit ${n} von ${of}.`, backWhy: "Schritt für Schritt, bis du wieder dort bist.", backTo: (w) => `vor der Pause ${w}`, backSets: "wie vor der Pause",
-    info: (n, minutes) => `${n === 1 ? "1 Übung" : `${n} Übungen`}${minutes ? `, etwa ${minutes} Minuten` : ""}.`,
     from: (d) => `Das sind die Übungen vom ${d}.`,
     rotate: (d) => `Du wechselst zwischen Einheiten. Das ist die vom ${d}, die du am längsten nicht gemacht hast.`,
     short: "Kurzversion: deine wichtigsten Übungen mit weniger Sätzen.",

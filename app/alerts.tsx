@@ -106,7 +106,7 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
   const paused = on && alerts.pausedUntil ? new Date(alerts.pausedUntil) : null;
   const pending = on && !alerts.push && !alerts.confirmed;
   const title = paused ? a.pausedTitle : pending ? a.pendingTitle : on ? a.onTitle : stopped ? a.stoppedTitle : a.title;
-  const text = paused ? a.paused(f.shortDay(paused)) : pending ? a.pending(alerts.email ?? "") : alerts.push ? a.on : on ? a.onMail(alerts.email ?? "") : stopped ? a.stopped : a.text;
+  const text = paused ? a.paused(f.shortDay(paused)) : pending ? a.pending(alerts.email ?? "") : alerts.push ? a.on : on ? a.onMail(alerts.email ?? "") : stopped ? a.stopped : null;
 
   return (
     <section className="alerts" aria-labelledby="alerts-title">
@@ -138,6 +138,7 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
           </div>
         )}
       <More label={on || demo ? t.more.example : t.more.stored}>
+      {!on && <p>{a.text}</p>}
       {!on && !demo && <p className="muted small">{a.privacy}</p>}
       <figure className="phone" aria-label={a.example}>
         <div>

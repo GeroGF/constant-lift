@@ -185,7 +185,7 @@ export const fr: Messages = {
     frozen: "Gelée pendant ton absence ou ta récupération.",
     best: (n) => `Ton record : ${n}.`,
   },
-  dose: { key: "Séries × répétitions et poids. Touche pour en voir plus.", sets: (n) => (n === 1 ? "série" : "séries"), reps: (n) => (n === 1 ? "répétition" : "répétitions"), seconds: "secondes", meters: "mètres", weight: "poids" },
+  dose: { sets: (n) => (n === 1 ? "série" : "séries"), reps: (n) => (n === 1 ? "répétition" : "répétitions"), seconds: "secondes", meters: "mètres", weight: "poids" },
   band: {
     names: { sunrise: "Bandeau de l'aube", white: "Bandeau blanc", yellow: "Bandeau jaune", orange: "Bandeau orange", green: "Bandeau vert", blue: "Bandeau bleu", black: "Bandeau noir", gold: "Bandeau doré" },
     fresh: (n) => `Nouveau ! ${n}`,
@@ -302,7 +302,7 @@ export const fr: Messages = {
     usually: (pace) => `Tu y vas en général ${pace} fois par semaine.`,
     explained: { title: "C'est noté. À bientôt.", text: "Les jours que tu as expliqués ne comptent pas comme un arrêt." },
     back: { title: "Tu es de retour. C'était le plus dur.", text: "Nouveau jour, nouvelle série. Le chat porte l'aube cette semaine, et ta couleur revient la semaine prochaine." },
-    rhythm: { title: "Tu tiens le rythme. Continue.", text: (n) => `Après ${days(n)} sans séance, ce n'est plus du repos.` },
+    rhythm: { title: "Tu tiens le rythme. Continue." },
   },
   replies: {
     easy: "Voir ma séance facile", planned: "C'était prévu", busy: "J'ai peu de temps", away: "Je pars en vacances",
@@ -359,7 +359,6 @@ export const fr: Messages = {
     after: (k) => `D'habitude, elle vient après : ${k}.`, rested: "C'est ce que tu n'as pas travaillé depuis le plus longtemps.",
     today: (k) => `Aujourd'hui : ${k}`, later: (k) => `Prochaine : ${k}`, minutes: (m) => `environ ${m}\u00a0min`,
     back: (n, of) => `Reprise : séance ${n} sur ${of}.`, backWhy: "Petit à petit, jusqu'où tu en étais.", backTo: (w) => `${w} avant la pause`, backSets: "comme avant la pause",
-    info: (n, minutes) => `${n === 1 ? "1 exercice" : `${n} exercices`}${minutes ? `, environ ${minutes} minutes` : ""}.`,
     from: (d) => `Ce sont les exercices que tu as faits le ${d}.`,
     rotate: (d) => `Tu alternes plusieurs séances. Voici celle du ${d}, que tu n'as pas refaite depuis le plus longtemps.`,
     short: "Version courte : tes exercices principaux, avec moins de séries.",
