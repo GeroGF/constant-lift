@@ -31,6 +31,20 @@ export function emptyRun(day: string, trained: Set<string>, first: string, today
   return run;
 }
 
+/** Desde cuántos días sin entrenar se vuelve poco a poco, aunque el parón esté explicado. */
+export const COME_BACK = 10;
+
+/** Los días de verdad sin entrenar y el motivo que más pesa en ellos. `lastWorkout` es el día del último entreno de Hevy. */
+export function timeAway(daysOff: number, lastWorkout: string, today: string, marks: Marks): { days: number; reason: Exclude<Reason, "trained"> | null } {
+  const since = Object.entries(marks).filter(([k]) => k > lastWorkout && k <= today).sort(([a], [b]) => (a < b ? -1 : 1));
+  // Un entreno sin apuntar también es un entreno.
+  const trained = since.filter(([, r]) => r === "trained").pop()?.[0];
+  const count = new Map<Exclude<Reason, "trained">, number>();
+  for (const [k, r] of since) if (r !== "trained" && k > (trained ?? "")) count.set(r, (count.get(r) ?? 0) + 1);
+  const reason = [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  return { days: trained ? daysFrom(trained, today) : daysOff, reason };
+}
+
 /** Marca varios días a la vez; `null` los desmarca. */
 export function setMarks(marks: Marks, days: string[], reason: Reason | null): Marks {
   const next = { ...marks };

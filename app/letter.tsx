@@ -182,7 +182,7 @@ export function LetterStage({ mode, note, onOpened, onSession, onRemove, onClose
         <div className="letter-buttons" inert={step !== 5}>
           {onSession && <button className="button" onClick={onSession}>{t.replies.easy}</button>}
           <button className={onSession ? "text-button" : "button"} onClick={() => ref.current!.close()}>{t.trophies.close}</button>
-          {onRemove && <button className="text-button" onClick={() => (sure ? onRemove() : setSure(true))}>{sure ? t.note.sure : t.note.remove}</button>}
+          {onRemove && <button className="button danger" onClick={() => (sure ? onRemove() : setSure(true))}>{sure ? t.note.sure : t.note.remove}</button>}
         </div>
       )}
     </dialog>

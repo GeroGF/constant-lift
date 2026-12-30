@@ -129,7 +129,7 @@ function wayBack(e: HevyWorkout["exercises"][number], done: Done[], gym: Gym) {
   // Ya está donde estaba, o la última le costó y toca repetirla.
   if (share > 0.985 || (before.reps > 0 && lowest(last) < lowest(before) * 0.7)) return null;
   // Con pesos pequeños no hay escalones entre medias: entonces se pasa al siguiente.
-  const left = ramp(gap).filter((s) => s === 1 || (before.top > 0 && gym.down(e, before.top, (1 - s) * 100, true) > last.top + 0.01));
+  const left = ramp(gap, before.top > 0 ? done[at].top / before.top : undefined).filter((s) => s === 1 || (before.top > 0 && gym.down(e, before.top, (1 - s) * 100, true) > last.top + 0.01));
   return { before, share: left[0], step: at + 2, of: at + 1 + left.length };
 }
 

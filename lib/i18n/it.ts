@@ -83,6 +83,7 @@ export const it: Messages = {
     older: "Ricordati come esci dalla palestra: di umore migliore di quando entri.",
   },
   nick: {
+    missing: "Irreperibile",
     box: "I tuoi soprannomi", all: "Vedi tutti",
     title: "Il mio soprannome", fresh: "Nuovo soprannome!", next: "Il mese prossimo, un altro.",
     met: (n, of) => `Settimane riuscite: ${n} su ${of}.`,
@@ -275,6 +276,7 @@ export const it: Messages = {
   last: (n) => (n === 0 ? "Hai fatto un allenamento nelle ultime 24 ore." : `Il tuo ultimo allenamento è stato ${days(n)} fa.`),
   ago: (n) => (n === 0 ? "Ultime 24 ore" : `${days(n)} fa`),
   says: {
+    returned: { holiday: "Le vacanze sono finite. Torniamo?", sick: "Stai meglio. Ripartiamo con calma?" },
     injured: { title: "Prima guarisci. Il bilanciere aspetta.", text: "Adesso non c'è fretta. Segui quello che dice il medico o il fisioterapista." },
     healed: { title: "Hai ripreso ad allenarti.", text: "È passato l'infortunio, o ce l'hai ancora?" },
     holiday: { title: "Goditi la pausa.", text: (date) => `Torni ${date}. Fino ad allora, niente conta come stop.` },
@@ -318,6 +320,7 @@ export const it: Messages = {
     done: (n, goal) => (goal === null ? `${n} allenamenti questa settimana` : `${n} dei tuoi soliti ${goal} questa settimana`),
   },
   day: {
+    next: (k) => `Toccherebbe a: ${k}.`,
     today: "Oggi",
     missed: "In questo giorno la pausa era già più lunga del tuo riposo normale.",
     nothingYet: "Ancora niente di registrato.",
@@ -357,6 +360,7 @@ export const it: Messages = {
   next: {
     title: "Il tuo prossimo allenamento", choose: "Cosa vuoi allenare?", turn: "Tocca a",
     after: (k) => `Di solito viene dopo: ${k}.`, rested: "È quello che non alleni da più tempo.",
+    easy: (k) => `Allenamento facile: ${k}`, at: (n) => `al ${n}%`,
     today: (k) => `Oggi tocca: ${k}`, later: (k) => `Prossimo: ${k}`, minutes: (m) => `circa ${m}\u00a0min`,
     back: (n, of) => `Rientro: allenamento ${n} di ${of}.`, backWhy: "Poco a poco, fino a dove eri arrivato.", backTo: (w) => `prima della pausa ${w}`, backSets: "come prima della pausa",
     from: (d) => `Sono gli esercizi che hai fatto il ${d}.`,
@@ -406,8 +410,11 @@ export const it: Messages = {
     research: ["Basato su ricerche generali (", "deallenamento", ", ", "mantenimento", "), non su una misura del tuo corpo."],
   },
   session: {
+    after: { holiday: (n) => `${days(n)} di vacanza`, sick: (n) => `${days(n)} di infortunio`, rest: (n) => `${days(n)} di riposo` },
+    calm: "Riparti con calma e tornerai presto come prima.", careful: "Senza fretta. Fermati se ti fa male.",
     slowly: "Hai perso un po' di forma, e torna in fretta. Andiamo per gradi.",
     steps: ["Oggi", "Poi", "Come prima"], stepsWhy: "Del peso che usavi prima. Ogni passo arriva solo se il precedente è andato bene.",
+    lesson: (off, share, back) => `Dopo ${days(off)} di stop avevi il ${share}% della tua forza${back ? ` e in ${days(back)} eri come prima` : ""}.`,
     notYet: "Non ti serve ancora. Se il riposo si allunga, qui troverai una sessione più facile.",
     title: "Il tuo ritorno", hurt: "Torno da un infortunio o mi fa male qualcosa",
     noSession: "Allora non inventiamo un allenamento per te. Senti prima un medico o un fisioterapista, e torna quando avrai il via libera.",

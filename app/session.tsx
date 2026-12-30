@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import { CUTS, planComeback, stepsBack, suggestedCut, type Unit } from "@/lib/comeback";
+import { CUTS, planComeback, stepsBack, type Unit } from "@/lib/comeback";
 import { learnGym } from "@/lib/gym";
 import type { HevyWorkout } from "@/lib/hevy";
+import { learnedCut, lessonFor, lessons } from "@/lib/lesson";
 import { RECENT } from "@/lib/next";
 import { Line } from "./dose";
 import { useLang } from "./lang";
@@ -23,7 +24,10 @@ export function Session({ day, workouts, history, assisted, unit, onUnit, hurt, 
   const [chosenCut, setCut] = useState<number | null>(null);
 
   const workout = workouts.find((w) => w.id === workoutId) ?? workouts[0];
-  const cut = chosenCut ?? suggestedCut(day);
+  const past = useMemo(() => lessons(history, assisted), [history, assisted]);
+  const suggested = learnedCut(past, day);
+  const lesson = lessonFor(past, day);
+  const cut = chosenCut ?? suggested;
   const plan = planComeback(workout, cut, unit, new Set(assisted), useMemo(() => learnGym(history.slice(0, RECENT), unit), [history, unit]));
   const { status, saved, save } = useSave("/api/comeback", { workoutId, cut, unit, lang }, demo);
 
@@ -50,7 +54,7 @@ export function Session({ day, workouts, history, assisted, unit, onUnit, hurt, 
             {s.weight}
             <select value={cut} onChange={(e) => setCut(Number(e.target.value))}>
               {CUTS.map((c) => (
-                <option key={c} value={c}>{c ? s.less(c) : s.same}{c === suggestedCut(day) ? ` ${s.suggested}` : ""}</option>
+                <option key={c} value={c}>{c ? s.less(c) : s.same}{c === suggested ? ` ${s.suggested}` : ""}</option>
               ))}
             </select>
           </label>
@@ -98,7 +102,7 @@ export function Session({ day, workouts, history, assisted, unit, onUnit, hurt, 
           </ol>
         </>
       )}
-      {!hurt && <div className="next-units">{steps.length > 1 && <p className="muted small">{s.stepsWhy}</p>}<UnitToggle unit={unit} onUnit={onUnit} /></div>}
+      {!hurt && <div className="next-units">{steps.length > 1 && <p className="muted small">{lesson ? s.lesson(lesson.days, Math.round(lesson.share * 100), lesson.back) : s.stepsWhy}</p>}<UnitToggle unit={unit} onUnit={onUnit} /></div>}
       {list}
       {adjust}
     </div>

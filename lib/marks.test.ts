@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, tripAt, unexplainedDays, weekTarget } from "./marks";
+import { timeAway, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, tripAt, unexplainedDays, weekTarget } from "./marks";
 
 test("un descanso planeado no cuenta como día perdido", () => {
   assert.equal(unexplainedDays(6, "2026-12-17", "2026-12-23", {}), 6);
@@ -60,4 +60,11 @@ test("marca, desmarca e ignora datos guardados estropeados", () => {
 
 test("los descansos normales no bajan el objetivo; una semana casi entera fuera, sí", () => {
   assert.deepEqual([0, 3, 4, 5, 7].map((d) => weekTarget(4, d)), [4, 4, 3, 2, 0]);
+});
+
+test("el motivo de un parón es el que más días tiene, y un entreno sin apuntar lo reinicia", () => {
+  const marks = { "2026-12-10": "holiday", "2026-12-12": "holiday", "2026-12-13": "holiday", "2026-12-14": "sick" } as const;
+  assert.deepEqual(timeAway(10, "2026-12-11", "2026-12-21", marks), { days: 10, reason: "holiday" });
+  assert.deepEqual(timeAway(10, "2026-12-11", "2026-12-21", { ...marks, "2026-12-13": "trained" }), { days: 8, reason: "sick" });
+  assert.deepEqual(timeAway(10, "2026-12-11", "2026-12-21", {}), { days: 10, reason: null });
 });

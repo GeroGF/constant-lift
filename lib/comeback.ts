@@ -31,12 +31,18 @@ export function suggestedCut(daysOff: number) {
 }
 
 /** Después de la sesión fácil, qué parte del peso de antes toca en cada sesión hasta recuperarlo entero. */
-export const ramp = (gapDays: number) => (gapDays >= 60 ? [0.85, 0.92, 1] : gapDays >= 10 ? [0.9, 1] : [1]);
+export function ramp(gapDays: number, start = 0.8) {
+  if (gapDays < 10) return start < 0.88 ? [0.95, 1] : [1];
+  // Quien empieza con mucho menos peso tiene más escalones, para que ninguno sea grande.
+  if (start < 0.73) return [0.8, 0.9, 1];
+  if (gapDays >= 60) return [0.85, 0.92, 1];
+  return start < 0.78 ? [0.85, 0.95, 1] : [0.9, 1];
+}
 
 /** El plan de vuelta en porcentajes: la sesión fácil de hoy y las que la siguen. */
 export function stepsBack(daysOff: number, cut: number) {
   const easy = 100 - cut;
-  return [easy, ...ramp(daysOff).map((s) => Math.round(s * 100)).filter((s) => s > easy)];
+  return [easy, ...ramp(daysOff, easy / 100).map((s) => Math.round(s * 100)).filter((s) => s > easy)];
 }
 
 export function showWeight(weightKg: number, unit: Unit) {

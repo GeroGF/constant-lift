@@ -7,11 +7,11 @@ import type { Messages } from "@/lib/i18n";
 import { kindOf, type MuscleStatus } from "@/lib/muscles";
 import { Calendar, KINDS, type Draft } from "./calendar";
 import { addDays, dayKey } from "@/lib/calendar";
-import { daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, unexplainedDays, type Marks, type Trip } from "@/lib/marks";
+import { COME_BACK, timeAway, daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, unexplainedDays, type Marks, type Trip } from "@/lib/marks";
 import { keepWeek, countedDays, isActive, parsePhase, plan, targetForWeek, type Phase, limitFor, parseStart } from "@/lib/phase";
 import { useLang } from "./lang";
 import { BANDS, COATS, type Band, getProgress, getStreak, goalByWeek, lookFor, parseSeen } from "@/lib/band";
-import { breakLevel } from "@/lib/rhythm";
+import { breakLevel, getRhythm } from "@/lib/rhythm";
 import { stageAt } from "@/lib/what-if";
 import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
@@ -30,7 +30,9 @@ import { LevelStage, type Rise } from "./level";
 import { Trophies, TrophyStage } from "./trophies";
 import { findTrophies, keep, parseEarned, toCelebrate, type Earned, type Trophy } from "@/lib/trophies";
 import { LETTERS_MAX, parseLetters, parseNote, wantsAnother, type Note } from "@/lib/note";
-import { planNext, whoseTurn } from "@/lib/next";
+import { forecast } from "@/lib/forecast";
+import { learnedCut, lessons } from "@/lib/lesson";
+import { planNext, whoseTurn, type Group } from "@/lib/next";
 import { Next } from "./next";
 import { Goal } from "./phase";
 import { AskDays, DaysPicker, Learning, LEARNING_WEEKS } from "./start";
@@ -351,7 +353,8 @@ function Content(p: Props & { unsent: boolean }) {
   // Lo que se felicita: un color nuevo, una cinta nueva (de la dorada ya se encarga su trofeo)
   // o, la primera vez, todo lo que se traía ganado de Hevy.
   const newCoat = seen !== null && coat !== seen.coat;
-  const higher = seen !== null && !newCoat && BANDS.indexOf(band) > BANDS.indexOf(seen.band);
+  // Recuperar una cinta por explicar un parón no se felicita: hay que haber entrenado.
+  const higher = seen !== null && !newCoat && p.days < (learned?.limit ?? Infinity) && BANDS.indexOf(band) > BANDS.indexOf(seen.band);
   const rise: Rise | null = p.demo ? null
     : newCoat || (seen === null && coat !== "gray" && !risen) ? (seen !== null && band === "white" ? "coat" : "veteran")
     : higher && band !== "gold" ? "band" : null;
@@ -537,7 +540,29 @@ function Content(p: Props & { unsent: boolean }) {
     const plan = group && planNext({ workouts: p.workouts, kinds: p.kinds, assisted: p.assisted }, group, active?.kind ?? "keep", unit, p.now);
     return plan ? { group, minutes: plan.minutes } : null;
   }, [p.workouts, p.kinds, p.assisted, p.now, active?.kind, unit]);
+  // Tras unas vacaciones, una lesión o un descanso largo no hay culpa, pero el cuerpo también ha parado: se vuelve igual de poco a poco.
+  const gone = timeAway(p.days, lastDay, today, marks);
+  const reason = injured ? "sick" : gone.reason;
+  const returning = learned !== null && !stopped && gone.days >= Math.max(COME_BACK, learned.limit) && p.comeback.length > 0;
+  const daysAway = returning ? gone.days : p.days;
+  // Hasta el primer entreno, el gato lleva lo que llevaba en ese parón.
+  const outfit: Mood = reason === "holiday" ? "away" : reason === "sick" ? "injured" : "happy";
   const hasNext = mood !== "injured" && learned !== null && turn !== null;
+  // La sesión de vuelta que espera en Entreno: qué grupo es y con cuánto peso, si lleva peso.
+  const easy = useMemo(() => {
+    const first = p.comeback[0];
+    if (!(off || returning) || !first) return null;
+    const lifts = first.exercises.some((e) => !p.assisted.includes(e.exercise_template_id) && e.sets.some((s) => s.weight_kg));
+    return { kind: p.kinds[first.id] ?? "mixed", share: lifts ? 100 - learnedCut(lessons(p.workouts, p.assisted), daysAway) : null };
+  }, [off, returning, p.comeback, p.kinds, p.assisted, p.workouts, daysAway]);
+  // Los próximos días que le tocaría entrenar. Parado o de viaje no se propone nada.
+  const showComing = learned !== null && mood === "happy" && !returning && !draft;
+  const coming = useMemo(() => {
+    if (!showComing) return new Map<string, Group>();
+    const most = active?.kind === "busy" ? (monday: string) => targetForWeek(phase, monday, goals.get(monday) ?? learned?.usual ?? 0) : undefined;
+    return forecast(p.workouts, p.kinds, { now: p.now, goal: learned!.usual, gap: getRhythm(dates)?.usualGap ?? null, busy: (key) => key in marks, most });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showComing, p.workouts, p.kinds, p.now, dates, marks, phase, goals, learned?.usual, active?.kind]);
   const imagined = moodAt(imagining ? breakLevel(day!, simLimit!) : level);
   // El cielo cuenta cómo vas: sol, atardecer, lluvia, amanecer…
   const skyOf = (tab: Tab) => {
@@ -562,6 +587,8 @@ function Content(p: Props & { unsent: boolean }) {
     return () => clearTimeout(timer);
   }, []);
   const say = t.says;
+  // En un parón, el mote de Inicio lo dice. El de verdad sigue en el diploma y en Trofeos.
+  const shownNick = off && nickname ? [t.nick.ranks[nickname.rank], t.nick.bodies[nickname.body][nickname.name], t.nick.missing].join(" ") : nick;
   const last = t.last(p.days);
   const until = (key: string) => f.shortDay(new Date(`${key}T12:00`));
   const usually = p.pace !== null && known ? say.usually(f.oneDecimal(p.pace)) : learned ? say.aiming(learned.usual) : "";
@@ -579,6 +606,7 @@ function Content(p: Props & { unsent: boolean }) {
       const context = level === 1 ? aim : level === 2 ? say.off.long : say.off.longest;
       return { title: say.off.title[level - 1](counted), text: context };
     }
+    if (returning && (reason === "holiday" || reason === "sick")) return { title: say.returned[reason], text: "" };
     if (ready && look === "sunrise") return { title: say.back.title, text: say.back.text };
     if (active?.kind === "busy") {
       return { title: say.busy.title(active.days), text: `${say.busy.week(thisWeek, active.days)} ${say.busy.back(until(active.until!))}` };
@@ -625,7 +653,7 @@ function Content(p: Props & { unsent: boolean }) {
       onInjured={tellHurt}
       onDay={setSimulated}
       cat={<Mascot mood={imagined} band={look} coat={coat} />}
-      alone={stopped}
+      alone={stopped || returning}
       demo={p.demo}
     />
   );
@@ -699,28 +727,34 @@ function Content(p: Props & { unsent: boolean }) {
           <section className="scene">
             <div className="says">
               {ready && nick && (
-                <button className="nick" data-tier={rarity} onClick={() => setOpenNick(true)}>
+                <button className="nick" data-tier={off ? "common" : rarity} onClick={() => setOpenNick(true)}>
                   <span className="sr-only">{newNick ? t.nick.fresh : `${t.nick.title}:`} </span>
                   {/* La etiqueta va siempre pegada a la última palabra, aunque el mote ocupe dos líneas. */}
-                  {nick.replace(/\S+$/, "")}<span>{nick.match(/\S+$/)}<Tag fresh={newNick} /></span>
+                  {shownNick.replace(/\S+$/, "")}<span>{shownNick.match(/\S+$/)}<Tag fresh={newNick} /></span>
                 </button>
               )}
               <h1>{title}</h1>
               {text && <p>{text}</p>}
               {ready && !goal && !injured && mood !== "injured" && <DaysPicker days={null} onDays={changeStart} />}
               {ready && goal && !known && <Learning week={week} />}
-              {ready && hasNext && mood === "happy" && !off && !draft && (
+              {ready && hasNext && mood === "happy" && !off && !returning && !draft && (
                 <button className="turn-next" onClick={() => go("Train")}>
                   <i className="plate" data-kind={turn.group} aria-hidden="true" />
                   <span><b>{(lastDay === today ? t.next.later : t.next.today)(t.kinds[turn.group])}</b>{turn.minutes > 0 && `, ${t.next.minutes(turn.minutes)}`}</span>
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                  <Chevron />
+                </button>
+              )}
+              {((off && !injured) || (returning && mood === "happy" && !draft && ready)) && (
+                <button className="turn-next" onClick={() => go("Train")}>
+                  {easy && easy.kind !== "mixed" && <i className="plate" data-kind={easy.kind} aria-hidden="true" />}
+                  <span><b>{easy && easy.kind !== "mixed" ? t.next.easy(t.kinds[easy.kind]) : t.replies.easy}</b>{easy?.share && `, ${t.next.at(easy.share)}`}</span>
+                  <Chevron />
                 </button>
               )}
               <div className="replies">
                 {off && !injured ? (
                   <>
-                    <button className="main" onClick={() => go("Train")}>{t.replies.easy}</button>
-                    <button aria-expanded={why} aria-controls="why" onClick={() => setWhy(!why)}>{t.more.why}</button>
+                    <button className="excuse" aria-expanded={why} aria-controls="why" onClick={() => setWhy(!why)}>{t.more.why}</button>
                   </>
                 ) : (
                   <>
@@ -737,8 +771,8 @@ function Content(p: Props & { unsent: boolean }) {
                 <div id="why" className="card excuses popped">
                   <Beak of="why" />
                   <div className="replies">
-                    <button onClick={planned}>{t.replies.planned}</button>
-                    {active?.kind !== "busy" && <button onClick={openPhase}>{t.replies.busy}</button>}
+                    <button className="excuse" onClick={planned}>{t.replies.planned}</button>
+                    {active?.kind !== "busy" && <button className="excuse" onClick={openPhase}>{t.replies.busy}</button>}
                     {excuses}
                   </div>
                   <p>{say.off.unlogged}</p>
@@ -749,12 +783,12 @@ function Content(p: Props & { unsent: boolean }) {
               )}
             </div>
             <div className="cat">
-              <Mascot mood={mood} band={ready ? look : "white"} coat={ready ? coat : "gray"} pose={ready ? pose : "press"} waiting={!ready} />
+              <Mascot mood={returning && mood === "happy" ? outfit : mood} band={ready ? look : "white"} coat={ready ? coat : "gray"} pose={ready ? pose : "press"} waiting={!ready} />
             </div>
           </section>
           {ready && (
             <div className="home">
-              <StreakCard streak={streak} best={best} count={count} card={card} />
+              <StreakCard streak={streak} best={best} count={count} card={off ? null : card} />
               {!note || another ? (
                 <NoteCard onNote={sealLetter} onLater={note ? () => changeNote({ ...note, asked: true }) : undefined} today={today} weeks={streak.weeks} saved={on} />
               ) : justKept && <p className="note-kept" role="status"><strong>{t.note.kept}</strong> {t.note.keptText}</p>}
@@ -774,26 +808,26 @@ function Content(p: Props & { unsent: boolean }) {
               <div className="board train">
                 <section id="phase" className="card pad session next">
                   <Goal now={p.now} phase={phase} onPhase={(next) => changePhase(today === monday && progress.done > 0 && learned ? keepWeek(next, phase, monday, goals.get(monday) ?? learned.usual, learned) : next)} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} open={choosing} onOpen={setChoosing} />
-                  {hasNext && !stopped && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
-                  {stopped && p.comeback.length > 0 && (
+                  {hasNext && !stopped && !returning && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
+                  {(stopped || returning) && p.comeback.length > 0 && (
                     <Session
-                      day={p.days} workouts={p.comeback} history={p.workouts} assisted={p.assisted} unit={unit} onUnit={changeUnit}
+                      day={daysAway} workouts={p.comeback} history={p.workouts} assisted={p.assisted} unit={unit} onUnit={changeUnit}
                       hurt={injured} onHurt={tellHurt} demo={p.demo}
                       lead={{
-                        text: p.days >= simLimit && <><p className="off-for">{t.whatIf.off(p.days)}</p><p>{["slipping", "likely"].includes(stageAt(p.days, simLimit)) ? t.session.slowly : t.whatIf.stages.longer.title}</p></>,
-                        cat: <Mascot mood={mood === "injured" ? "injured" : "happy"} band={look} coat={coat} />,
+                        text: injured ? <p className="off-for" data-calm="">{t.session.after.sick(gone.days)}</p> : returning ? <><p className="off-for" data-calm="">{reason ? t.session.after[reason](daysAway) : t.whatIf.off(daysAway)}</p><p>{reason === "sick" ? t.session.careful : t.session.calm}</p></> : p.days >= simLimit && <><p className="off-for">{t.whatIf.off(p.days)}</p><p>{["slipping", "likely"].includes(stageAt(p.days, simLimit)) ? t.session.slowly : t.whatIf.stages.longer.title}</p></>,
+                        cat: <Mascot mood={mood === "injured" ? "injured" : returning ? outfit : "happy"} band={look} coat={coat} />,
                       }}
                     />
                   )}
                 </section>
               </div>
-              <button className="card fold" aria-expanded={asking} onClick={() => { setAsking(!asking); setSimulated(simLimit); }}>{stopped ? t.whatIf.foldOff : t.whatIf.fold}</button>
+              <button className="card fold" aria-expanded={asking} onClick={() => { setAsking(!asking); setSimulated(simLimit); }}>{stopped || returning ? t.whatIf.foldOff : t.whatIf.fold}</button>
               {asking && whatIf}
             </>
           )}
         </Page>
         <Page {...pages.of("Calendar")} room={ROOMS["Calendar"]} sky={skyOf("Calendar")}>
-          <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from) => targetForWeek(phase, from, goals.get(from) ?? learned?.usual ?? 0)} gaps={p.gaps} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
+          <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from) => targetForWeek(phase, from, goals.get(from) ?? learned?.usual ?? 0)} gaps={p.gaps} coming={coming} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
             <Muscles muscles={p.muscles} />
           </Calendar>
         </Page>
@@ -819,6 +853,10 @@ const ICONS = {
 };
 
 /** Lo que se le cuenta a Rupert: un viaje, una lesión, que ya está todo bien. */
+const Chevron = () => (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+);
+
 function Excuse({ icon, onClick, children }: { icon: keyof typeof ICONS; onClick: () => void; children: React.ReactNode }) {
   return (
     <button className="excuse" onClick={onClick}>

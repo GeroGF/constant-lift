@@ -57,7 +57,7 @@ Your normal rest is personal. Someone who trains four times a week might get ask
 
 Your last workout, made easier: **about half the sets and a bit less weight**. One tap saves it to Hevy as a routine.
 
-<img src="docs/way-back.png" alt="Your way back, 24 days off: three steps, 80%, 90% and 100% of the weight you used before, with today's easier session ready to save to Hevy" width="860">
+<img src="docs/way-back.png" alt="Your way back, 24 days off: three steps, 85%, 90% and 100% of the weight you used before, with today's easier session ready to save to Hevy" width="860">
 
 | Time off | Suggested weight |
 | --- | --- |
@@ -65,13 +65,17 @@ Your last workout, made easier: **about half the sets and a bit less weight**. O
 | Up to 3 weeks | 15% less |
 | Longer | 20% less |
 
+**It learns from your own breaks.** If you've stopped for about as long before, it looks at how strong you came back and how many days it took to feel normal, tells you, and adjusts the start: up to 5 points heavier if it went well, up to 10 lighter if it was hard.
+
+**A good reason doesn't skip the ramp.** Back from ten days or more of holiday, injury or planned rest, nobody scolds you, but you get the same gentle way back, with Rupert still in his deckchair or his sling until your first workout.
+
 These are cautious starting points, not science, so you can change them. If something hurts, it won't suggest a session at all.
 
 **And then, back to your real weights.** The easy session isn't your new level. The **Workout** tab shows the whole plan: today, what comes after, and the day you're back to your usual weight. Each step only comes if the last one went well.
 
 **Just curious?** In the **Workout** tab, open **What if I stop training?** and drag the kettlebell to see what would happen if you stopped today, or if you stay away a bit longer. It shrinks as the days go by, and the number on it is how much of your usual weight to go back with.
 
-<img src="docs/kettlebell.png" alt="The same slider at 0, 6, 12 and 24 days off: the kettlebell goes from a big blue 100% to a small pink 80%, and the cat gets sadder" width="860">
+<img src="docs/kettlebell.png" alt="The same slider at 0, 6, 12 and 24 days off: the kettlebell goes from a big blue 100% to a small green 85%, and the cat gets sadder" width="860">
 
 ## A letter from you to you
 
@@ -143,6 +147,7 @@ Tap him. He likes it.
 | 🟡 **Yellow plate** | Only abs or cardio, or a workout you did but didn't log |
 | 🌙 **Moon** | Rest you planned |
 | ☀️ **Yellow band** | Holiday |
+| 🫧 **Soft colour** | What you'd probably train in the next seven days, from the days you usually go. It's a hint: skip one and it works it out again |
 | ⭕ **Dashed circle** | Your break got longer than your normal rest |
 | 🏋️ **The bar beside each week** | One plate per workout. `4/4` means you did your usual four |
 
@@ -220,6 +225,8 @@ That's 900 nicknames, from *Beast Chicken Breast* to *Intern Burrito Body the Na
 </div>
 
 There are also **12 secret ones** that take over the whole name. Five are for training on a special day, such as Halloween or Valentine's. The other seven are poker hands, where every workout is a card and its suit is what you trained: do the same thing four times in a week and you get *Four of a Kind*. The rest are for you to find.
+
+On a break, the one on the home tab turns grey and ends in *the No-Show* until you're back. Your diploma keeps the real one.
 
 The nickname is also on your showcase and on the picture you share. And every month you finish hangs on the wall of the Trophies tab, **rarest first**, with the streak you had back then:
 
@@ -351,6 +358,8 @@ Built with Next.js, React and TypeScript. Run the tests with `npm test`.
 | `lib/band.ts` | The weekly streak, and the headband you earn by meeting your goal |
 | `lib/pose.ts` | What the cat is lifting, from your last workout |
 | `lib/comeback.ts` | Builds the easier session |
+| `lib/lesson.ts` | What your past breaks say about how to come back |
+| `lib/forecast.ts` | The soft colours of the next seven days in the calendar |
 | `lib/alerts/` | Who gets a notification, when, and what it says |
 | `app/calendar.tsx` | The cork board: the month, the day and your goal |
 | `app/tour.tsx` | Rupert's guided tour |

@@ -7,6 +7,7 @@ import type { Unit } from "@/lib/comeback";
 import type { Format, Messages } from "@/lib/i18n";
 import type { HevySet, HevyWorkout } from "@/lib/hevy";
 import type { Kind } from "@/lib/muscles";
+import type { Group } from "@/lib/next";
 import { daysFrom, emptyRun, MAX_TRIP, REASONS, setMarks, setTrip, shiftDay, tripAt, weekTarget, type Marks, type Reason, type Trip } from "@/lib/marks";
 import { useLang } from "./lang";
 import { More } from "./more";
@@ -34,11 +35,13 @@ type Props = {
   onDraft: (draft: Draft | null) => void;
   /** Entrenos que se pedían en una semana concreta. */
   targetOf: (monday: string) => number;
+  /** Lo que tocaría los próximos días, según cómo entrena. */
+  coming: Map<string, Group>;
   /** Otra hoja clavada debajo de las demás. */
   children?: ReactNode;
 };
 
-export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, children }: Props) {
+export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, marks: saved, onMarks, draft, onDraft, targetOf, coming, children }: Props) {
   const { t, f } = useLang();
   const c = t.calendar;
   const today = new Date(now);
@@ -151,15 +154,17 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
                 const kind = list.length ? (kinds[list[list.length - 1].id] ?? "mixed") : undefined;
                 const mark = list.length ? undefined : marks[d.key];
                 const long = missed.has(d.key) && !list.length && !mark;
+                const next = list.length || mark || draft ? undefined : coming.get(d.key);
                 const label = [
                   f.longDay(d.date),
-                  list.length ? list.map((w) => w.title).join(", ") : mark ? t.reasons[mark] : long ? c.longer : c.none,
+                  list.length ? list.map((w) => w.title).join(", ") : mark ? t.reasons[mark] : next ? t.day.next(t.kinds[next]) : long ? c.longer : c.none,
                 ].join(", ");
                 return (
                   <button
                     key={d.key}
                     className="day"
                     data-kind={kind}
+                    data-next={next}
                     data-missed={long ? "" : undefined}
                     data-mark={mark}
                     data-outside={d.inMonth ? undefined : ""}
@@ -226,6 +231,7 @@ export function Calendar({ now, workouts, kinds, usual, gaps, unit, onUnit, mark
         kinds={kinds}
         missed={missed.has(selected)}
         today={todayKey}
+        next={marks[selected] ? undefined : coming.get(selected)}
         run={emptyRun(selected, new Set(byDay.keys()), dayKey(firstDay), todayKey)}
         marks={marks}
         onMarks={onMarks}
@@ -268,8 +274,8 @@ function Plates({ loaded, done, usual, judged, hidden }: { loaded: Kind[]; done:
   );
 }
 
-function DayDetail({ dayId, workouts, kinds, missed, today, run, marks, onMarks, unit, onUnit, onHoliday }: {
-  dayId: string; workouts: HevyWorkout[]; kinds: Record<string, Kind>; missed: boolean; today: string;
+function DayDetail({ dayId, workouts, kinds, missed, today, next, run, marks, onMarks, unit, onUnit, onHoliday }: {
+  dayId: string; workouts: HevyWorkout[]; kinds: Record<string, Kind>; missed: boolean; today: string; next?: Group;
   run: string[]; marks: Marks; onMarks: (marks: Marks) => void; unit: Unit; onUnit: (unit: Unit) => void; onHoliday: (days: number) => void;
 }) {
   const { t, f } = useLang();
@@ -288,6 +294,7 @@ function DayDetail({ dayId, workouts, kinds, missed, today, run, marks, onMarks,
       </div>
       {workouts.length === 0 && (
         <div className="card pad reasons">
+          {next && <p className="coming"><i className="plate" data-kind={next} aria-hidden="true" /><strong>{t.day.next(t.kinds[next])}</strong></p>}
           {future ? <p>{t.day.future}</p> : <p>
             {missed && !mark ? t.day.missed : isToday ? t.day.nothingYet : t.day.nothing} {t.day.decide}
           </p>}

@@ -47,7 +47,9 @@ const NAMES: Record<Lang, Record<string, string>> = {
 /** Descansos entre entrenos, de atrás hacia delante: cuatro por semana, con un parón antiguo. */
 const RESTS = [1, 2, 1, 3];
 const PAST_BREAK = { after: 27, days: 7 };
-const SESSIONS = 62;
+/** Antes de la racha, un parón de tres semanas: así la vuelta tiene de dónde aprender. `back` es cómo volvió en cada ronda. */
+const LONG_BREAK = { after: 61, days: 21, back: [0.95, 0.87] };
+const SESSIONS = 80;
 
 export function demoData(lang: Lang, moment: Moment, now: number) {
   const name = NAMES[lang];
@@ -66,7 +68,9 @@ export function demoData(lang: Lang, moment: Moment, now: number) {
       start_time: new Date(start).toISOString(),
       end_time: new Date(start + (52 + ((i * 11) % 23)) * 60_000).toISOString(),
       exercises: lifts.map((lift, k) => {
-        const kg = lift.kg - steps * lift.step;
+        const round = Math.floor((LONG_BREAK.after - i) / DAYS.length);
+        const easier = i <= LONG_BREAK.after ? (LONG_BREAK.back.at(-1 - round) ?? 1) : 1;
+        const kg = Math.round(((lift.kg - steps * lift.step) * easier) / lift.step) * lift.step;
         // Los dos últimos press de hombros costaron más de la cuenta: así se ve también un peso que baja.
         // El press de banca lleva semanas igual; en los demás, las repeticiones suben poco a poco hasta el siguiente peso.
         const more = lift.id === "bench" ? 0 : Math.floor((18 - (i % 19)) / (k === 1 ? 12 : 9));
@@ -83,7 +87,7 @@ export function demoData(lang: Lang, moment: Moment, now: number) {
       }),
     });
     if (i === 0 && moment === "back") ago += 24;
-    else ago += i === PAST_BREAK.after ? PAST_BREAK.days : RESTS[i % RESTS.length];
+    else ago += i === LONG_BREAK.after ? LONG_BREAK.days : i === PAST_BREAK.after ? PAST_BREAK.days : RESTS[i % RESTS.length];
   }
   const templates: ExerciseTemplate[] = [...DAYS.flatMap((d) => d.lifts), DROPPED.lift].map((l) => ({ id: l.id, primary_muscle_group: l.muscle, secondary_muscle_groups: l.also }));
   return { workouts, templates };

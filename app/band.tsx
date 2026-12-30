@@ -33,7 +33,8 @@ export function ShareButton({ card, label }: { card: Card; label: string }) {
 }
 
 /** Las semanas seguidas y los días de esta. El fuego se enciende con el primer entreno de la semana. */
-export function StreakCard({ streak, best, count, card }: { streak: Streak; best: number; count: string; card: Card }) {
+/** En un parón no se ofrece compartir: `card` llega vacío. */
+export function StreakCard({ streak, best, count, card }: { streak: Streak; best: number; count: string; card: Card | null }) {
   const { t, f } = useLang();
   const s = t.streak;
   const lit = streak.thisWeek.includes(true);
@@ -53,7 +54,7 @@ export function StreakCard({ streak, best, count, card }: { streak: Streak; best
         ))}
       </ol>
       {(text || best > streak.weeks) && <p>{text}{best > streak.weeks && ` ${s.best(best)}`}</p>}
-      {streak.weeks > 0 && <ShareButton card={card} label={s.share} />}
+      {card && streak.weeks > 0 && <ShareButton card={card} label={s.share} />}
     </section>
   );
 }

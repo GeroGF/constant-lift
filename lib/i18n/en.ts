@@ -82,6 +82,7 @@ export const en = {
     older: "Remember how you walk out of the gym: in a better mood than you walked in.",
   },
   nick: {
+    missing: "the No-Show",
     box: "Your nicknames", all: "See all",
     title: "My nickname", fresh: "New nickname!", next: "A new one next month.",
     met: (n: number, of: number) => `Weeks you met your goal: ${n} of ${of}.`,
@@ -274,6 +275,7 @@ export const en = {
   last: (n: number) => (n === 0 ? "You trained in the last 24 hours." : `Your last workout was ${days(n)} ago.`),
   ago: (n: number) => (n === 0 ? "Last 24 hours" : `${days(n)} ago`),
   says: {
+    returned: { holiday: "The holiday is over. Shall we?", sick: "You're better. Shall we take it easy?" },
     injured: { title: "Heal first. The bar can wait.", text: "No pressure to train right now. Go by what your doctor or physio says." },
     healed: { title: "You trained again.", text: "Are you healed, or is it still an injury?" },
     holiday: { title: "Enjoy the time off.", text: (date: string) => `Back on ${date}. Until then, nothing counts as a break.` },
@@ -317,6 +319,7 @@ export const en = {
     done: (n: number, goal: number | null) => (goal === null ? `${n} workouts this week` : `${n} of your usual ${goal} this week`),
   },
   day: {
+    next: (k: string) => `Up next: ${k}.`,
     today: "Today",
     missed: "By this day your break was longer than your normal rest.",
     nothingYet: "Nothing logged yet.",
@@ -356,6 +359,7 @@ export const en = {
   next: {
     title: "Your next session", choose: "What do you want to train?", turn: "Your turn",
     after: (k: string) => `You usually do it after ${k}.`, rested: "It's what you've gone longest without training.",
+    easy: (k: string) => `Easy session: ${k}`, at: (n: number) => `at ${n}%`,
     today: (k: string) => `Today: ${k}`, later: (k: string) => `Next up: ${k}`, minutes: (m: number) => `about ${m}\u00a0min`,
     back: (n: number, of: number) => `Way back: session ${n} of ${of}.`, backWhy: "Step by step, up to where you left off.", backTo: (w: string) => `${w} before the break`, backSets: "like before the break",
     from: (d: string) => `These are the exercises you did on ${d}.`,
@@ -405,8 +409,11 @@ export const en = {
     research: ["Based on general research (", "detraining", ", ", "maintenance", "), not a measurement of your body."],
   },
   session: {
+    after: { holiday: (n: number) => `${days(n)} on holiday`, sick: (n: number) => `${days(n)} injured`, rest: (n: number) => `${days(n)} of rest` },
+    calm: "Ease back in and you'll soon be where you were.", careful: "No rush. Stop if anything hurts.",
     slowly: "You've lost a bit of form, and it comes back fast. Let's go step by step.",
     steps: ["Today", "Then", "Like before"], stepsWhy: "Out of the weight you used before. Each step only comes if the last one went well.",
+    lesson: (off: number, share: number, back: number | null) => `When you took ${days(off)} off, you came back with ${share}% of your strength${back ? ` and were back to normal in ${days(back)}` : ""}.`,
     notYet: "You don't need it yet. If your rest gets too long, an easier session will be waiting here.",
     title: "Your way back", hurt: "I'm coming back from an injury or something hurts",
     noSession: "Then we won't guess a session for you. Check with a doctor or physio first, and come back when you're cleared to train.",

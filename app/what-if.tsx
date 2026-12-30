@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { suggestedCut, type Unit } from "@/lib/comeback";
+import { useMemo, useState, type ReactNode } from "react";
+import type { Unit } from "@/lib/comeback";
 import type { HevyWorkout } from "@/lib/hevy";
+import { learnedCut, lessons } from "@/lib/lesson";
 import { MAX_DAYS, musclesPastRest, RISK_HIGH, stageAt } from "@/lib/what-if";
 import { useLang } from "./lang";
 import { More } from "./more";
@@ -37,13 +38,15 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assist
   const end = start < STOPS.at(-1)! ? STOPS.at(-1)! : MAX_DAYS;
   const [day, setDay] = useState(Math.min(Math.max(limit, start), end));
 
+  const past = useMemo(() => lessons(history, assisted), [history, assisted]);
+
   function pick(next: number) {
     setDay(next);
     onDay(next);
   }
 
   const stage = stageAt(day, limit);
-  const past = musclesPastRest(muscles, day - daysOff);
+  const rested = musclesPastRest(muscles, day - daysOff);
   const date = f.shortDay(new Date(now + (day - daysOff) * 86_400_000));
   // Las mismas paradas que la demo. La primera es dónde estás; la que quedaría pegada a ella no sale.
   const span = end - start;
@@ -78,7 +81,7 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assist
           onChange={(e) => pick(Number(e.target.value))}
           aria-valuetext={`${w.off(day)}, ${date}. ${w.stages[stage].title}`}
         />
-        <Kettlebell day={day} cut={day < limit ? 0 : suggestedCut(day)} />
+        <Kettlebell day={day} cut={day < limit ? 0 : learnedCut(past, day)} />
       </div>
       <div className="stops">
         {marks.map((m) => (
@@ -90,10 +93,10 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assist
 
       <p className="stage">{w.stages[stage].title}</p>
       <p>{w.stages[stage].text}</p>
-      {past.length > 0 && (
+      {rested.length > 0 && (
         <p>
           <span className="muted">{w.past} </span>
-          {past.length === muscles.length && past.length > 1 ? w.all : past.join(", ")}
+          {rested.length === muscles.length && rested.length > 1 ? w.all : rested.join(", ")}
         </p>
       )}
       {day < limit && <p><span className="muted">{w.normal} </span>{w.upTo(limit - 1)}</p>}
@@ -120,10 +123,12 @@ export function WhatIf({ now, daysOff, limit, muscles, workouts, history, assist
 
 /** El tirador: una pesa rusa que encoge y cambia de color con los días. El número es el peso con el que la app propone volver. */
 function Kettlebell({ day, cut }: { day: number; cut: number }) {
+  // Hay cuatro dibujos; los porcentajes de en medio usan el siguiente.
+  const shown = [0, 5, 15, 20].find((c) => c >= cut) ?? 20;
   return (
     <div className="bell" style={{ scale: day <= 24 ? 1 - (0.34 * day) / 24 : 0.66 - (0.1 * (day - 24)) / 60 }} aria-hidden="true">
       {/* Todas cargadas a la vez, para que el cambio de color sea instantáneo. */}
-      {[0, 5, 15, 20].map((c) => <img key={c} src={`/bell-${c}.webp`} alt="" width="208" height="260" data-shown={c === cut ? "" : undefined} />)}
+      {[0, 5, 15, 20].map((c) => <img key={c} src={`/bell-${c}.webp`} alt="" width="208" height="260" data-shown={c === shown ? "" : undefined} />)}
       <strong key={cut}>{100 - cut}%</strong>
     </div>
   );
