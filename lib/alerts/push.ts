@@ -1,12 +1,13 @@
 import { createECDH, hkdfSync } from "node:crypto";
 import webpush from "web-push";
 import { MESSAGES, type Lang } from "../i18n";
+import type { Kind } from "../muscles";
 import type { Note } from "../note";
 import { linkToken } from "./crypto";
 import { siteUrl } from "./site";
 
 export type PushTarget = { endpoint: string; keys: { p256dh: string; auth: string } };
-export type PushKind = { kind: "welcome" } | { kind: "break"; level: 1 | 2; days: number } | { kind: "lost" }
+export type PushKind = { kind: "welcome" } | { kind: "break"; level: 1 | 2; days: number; easy?: Kind } | { kind: "lost" }
   /** Un entreno recién guardado: lo que lleva esta semana y su objetivo, si se sabe. */
   | { kind: "cheer"; week: { done: number; target: number } | null; injured: boolean };
 
@@ -44,6 +45,9 @@ export function readTarget(value: unknown): PushTarget | null {
   return { endpoint: v.endpoint, keys: { p256dh: v.keys.p256dh, auth: v.keys.auth } };
 }
 
+/** «Te he dejado una sesión fácil de pierna en tu Hevy.» */
+export const readyText = (kind: Kind, lang: Lang) => MESSAGES[lang].alerts.ready(kind === "mixed" ? null : MESSAGES[lang].kinds[kind].toLowerCase());
+
 /** Lo que recibe `public/sw.js`. Los textos van aquí para que salgan en su idioma. La carta no se cuenta: se abre en la página. */
 export function buildPush(what: PushKind, lang: Lang, token: string, note?: Note | null) {
   const t = MESSAGES[lang];
@@ -56,10 +60,12 @@ export function buildPush(what: PushKind, lang: Lang, token: string, note?: Note
     const body = what.injured ? c.injured : what.week ? c.week(what.week.done, what.week.target) : c.look;
     return { ...base, title: c.title, body, icon: "/push-happy.png", url: "/", actions: [stop], workout: true };
   }
+  const easy = what.easy && readyText(what.easy, lang);
+  const letter = what.level === 1 && note;
   return {
     ...base,
     title: t.says.off.title[what.level - 1](what.days),
-    body: what.level === 1 ? note ? t.note.push : t.alerts.first : t.says.off.long,
+    body: easy ? (letter ? `${easy} ${t.note.got}` : easy) : letter ? t.note.push : what.level === 1 ? t.alerts.first : t.says.off.long,
     icon: what.level === 1 ? "/push-sad.png" : "/push-very-sad.png",
     url: "/?open=push",
     actions: [{ action: "planned", title: t.replies.planned }, stop],

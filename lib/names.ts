@@ -1,0 +1,51 @@
+// Los ejercicios de la lista que se recomienda, en el idioma de la página. Hevy los da en inglés,
+// pero en su app cada uno los ve en el suyo. Los que ya ha hecho la persona se enseñan como vienen de Hevy.
+import type { Lang } from "./i18n";
+
+type Names = [es: string, fr: string, de: string, it: string, pt: string];
+const AT: Record<Exclude<Lang, "en">, number> = { es: 0, fr: 1, de: 2, it: 3, pt: 4 };
+export const NAMES: Record<string, Names> = {
+  "7EB3F7C3": ["Press de pecho (máquina)", "Développé pectoraux (machine)", "Brustpresse (Maschine)", "Chest press (macchina)", "Supino (máquina)"],
+  "3601968B": ["Press de banca (mancuerna)", "Développé couché (haltères)", "Bankdrücken (Kurzhantel)", "Panca piana (manubri)", "Supino reto (halteres)"],
+  "79D0BB3A": ["Press de banca (barra)", "Développé couché (barre)", "Bankdrücken (Langhantel)", "Panca piana (bilanciere)", "Supino reto (barra)"],
+  "78683336": ["Aperturas (máquina)", "Écartés (machine)", "Butterfly (Maschine)", "Croci (macchina)", "Crucifixo (máquina)"],
+  "422B08F1": ["Elevaciones laterales (mancuerna)", "Élévations latérales (haltères)", "Seitheben (Kurzhantel)", "Alzate laterali (manubri)", "Elevação lateral (halteres)"],
+  "9237BAD1": ["Press de hombros sentado (máquina)", "Développé épaules assis (machine)", "Schulterdrücken sitzend (Maschine)", "Shoulder press seduto (macchina)", "Desenvolvimento sentado (máquina)"],
+  "878CD1D0": ["Press de hombros (mancuerna)", "Développé épaules (haltères)", "Schulterdrücken (Kurzhantel)", "Spinte spalle (manubri)", "Desenvolvimento (halteres)"],
+  "7B8D84E8": ["Press militar (barra)", "Développé militaire (barre)", "Überkopfdrücken (Langhantel)", "Lento avanti (bilanciere)", "Desenvolvimento militar (barra)"],
+  "93A552C6": ["Extensión de tríceps en polea", "Extension triceps à la poulie", "Trizepsdrücken am Kabel", "Push down tricipiti", "Tríceps na polia"],
+  "94B7239B": ["Extensión de tríceps en polea con cuerda", "Extension triceps à la corde", "Trizepsdrücken am Seil", "Push down tricipiti (corda)", "Tríceps na polia com corda"],
+  "3765684D": ["Extensión de tríceps (mancuerna)", "Extension triceps (haltère)", "Trizepsstrecken (Kurzhantel)", "Estensioni tricipiti (manubrio)", "Extensão de tríceps (halter)"],
+  "21310F5F": ["Extensión de tríceps (polea)", "Extension triceps (poulie)", "Trizepsstrecken (Kabel)", "Estensioni tricipiti (cavo)", "Extensão de tríceps (polia)"],
+  "6A6C31A5": ["Jalón al pecho (polea)", "Tirage vertical (poulie)", "Latzug (Kabel)", "Lat machine (cavo)", "Puxada alta (polia)"],
+  "1DF4A847": ["Remo sentado (máquina)", "Tirage horizontal assis (machine)", "Rudern sitzend (Maschine)", "Rematore seduto (macchina)", "Remada sentada (máquina)"],
+  "F1E57334": ["Remo con mancuerna", "Rowing haltère", "Kurzhantelrudern", "Rematore con manubrio", "Remada com halter"],
+  "55E6546F": ["Remo inclinado (barra)", "Rowing buste penché (barre)", "Vorgebeugtes Rudern (Langhantel)", "Rematore (bilanciere)", "Remada curvada (barra)"],
+  "37FCC2BB": ["Curl de bíceps (mancuerna)", "Curl biceps (haltères)", "Bizepscurl (Kurzhantel)", "Curl bicipiti (manubri)", "Rosca direta (halteres)"],
+  "7E3BC8B6": ["Curl martillo (mancuerna)", "Curl marteau (haltères)", "Hammercurl (Kurzhantel)", "Curl a martello (manubri)", "Rosca martelo (halteres)"],
+  "A5AC6449": ["Curl de bíceps (barra)", "Curl biceps (barre)", "Bizepscurl (Langhantel)", "Curl bicipiti (bilanciere)", "Rosca direta (barra)"],
+  "36E8F14E": ["Curl martillo (polea)", "Curl marteau (poulie)", "Hammercurl (Kabel)", "Curl a martello (cavo)", "Rosca martelo (polia)"],
+  "C7973E0E": ["Prensa de piernas (máquina)", "Presse à cuisses (machine)", "Beinpresse (Maschine)", "Leg press (macchina)", "Leg press (máquina)"],
+  "75A4F6C4": ["Extensión de piernas (máquina)", "Leg extension (machine)", "Beinstrecker (Maschine)", "Leg extension (macchina)", "Cadeira extensora (máquina)"],
+  "3D0C7C75": ["Sentadilla goblet", "Goblet squat", "Goblet-Kniebeuge", "Goblet squat", "Agachamento goblet"],
+  "B537D09F": ["Zancadas (mancuerna)", "Fentes (haltères)", "Ausfallschritte (Kurzhantel)", "Affondi (manubri)", "Afundo (halteres)"],
+  "11A123F3": ["Curl femoral sentado (máquina)", "Leg curl assis (machine)", "Beinbeuger sitzend (Maschine)", "Leg curl seduto (macchina)", "Cadeira flexora (máquina)"],
+  "B8127AD1": ["Curl femoral tumbado (máquina)", "Leg curl allongé (machine)", "Beinbeuger liegend (Maschine)", "Leg curl sdraiato (macchina)", "Mesa flexora (máquina)"],
+  "72CFFAD5": ["Peso muerto rumano (mancuerna)", "Soulevé de terre roumain (haltères)", "Rumänisches Kreuzheben (Kurzhantel)", "Stacco rumeno (manubri)", "Levantamento terra romeno (halteres)"],
+  "2B4B7310": ["Peso muerto rumano (barra)", "Soulevé de terre roumain (barre)", "Rumänisches Kreuzheben (Langhantel)", "Stacco rumeno (bilanciere)", "Levantamento terra romeno (barra)"],
+  "68CE0B9B": ["Hip thrust (máquina)", "Hip thrust (machine)", "Hip Thrust (Maschine)", "Hip thrust (macchina)", "Elevação pélvica (máquina)"],
+  "D57C2EC7": ["Hip thrust (barra)", "Hip thrust (barre)", "Hip Thrust (Langhantel)", "Hip thrust (bilanciere)", "Elevação pélvica (barra)"],
+  "CBA02382": ["Patada de glúteo (máquina)", "Kickback fessiers (machine)", "Glute Kickback (Maschine)", "Slanci glutei (macchina)", "Coice para glúteo (máquina)"],
+  "06745E58": ["Elevación de gemelos de pie", "Mollets debout", "Wadenheben stehend", "Calf in piedi", "Panturrilha em pé"],
+  "062AB91A": ["Elevación de gemelos sentado", "Mollets assis", "Wadenheben sitzend", "Calf seduto", "Panturrilha sentado"],
+  "47B9DF13": ["Extensión de gemelos (máquina)", "Extension mollets (machine)", "Wadenstrecken (Maschine)", "Estensione polpacci (macchina)", "Extensão de panturrilha (máquina)"],
+  "C6C9B8A0": ["Plancha", "Gainage (planche)", "Unterarmstütz", "Plank", "Prancha"],
+  "DCF3B31B": ["Crunch", "Crunch", "Crunch", "Crunch", "Abdominal (crunch)"],
+  "09C9F635": ["Elevación de piernas tumbado", "Relevé de jambes allongé", "Beinheben liegend", "Sollevamento gambe da sdraiato", "Elevação de pernas deitado"],
+  "23A48484": ["Crunch en polea", "Crunch à la poulie", "Crunch am Kabel", "Crunch al cavo", "Abdominal na polia"],
+  "F8356514": ["Elevación de piernas colgado", "Relevé de jambes suspendu", "Beinheben hängend", "Sollevamento gambe alla sbarra", "Elevação de pernas na barra"],
+  "EB43ADD4": ["Crunch (máquina)", "Crunch (machine)", "Crunch (Maschine)", "Crunch (macchina)", "Abdominal (máquina)"],
+  "99D5F10E": ["Rueda abdominal", "Roue abdominale", "Bauchroller", "Ab wheel", "Roda abdominal"],
+};
+
+export const exerciseName = (id: string, title: string, lang: Lang) => (lang === "en" ? title : (NAMES[id]?.[AT[lang]] ?? title));

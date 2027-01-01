@@ -48,6 +48,7 @@ async function stop(data) {
 
 async function planned(data) {
   const ok = await fetch(`/api/alerts/link?${link("planned", data.token)}`, { method: "POST" }).then((r) => r.ok, () => false);
+  if (ok) await tell({ type: "planned" });
   return ok ? show(data.planned, { icon: "/push-happy.png", silent: true }) : open(`/alerts?${link("planned", data.token)}`);
 }
 

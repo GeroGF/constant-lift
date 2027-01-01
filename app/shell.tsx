@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import type { Messages } from "@/lib/i18n";
 import { Install } from "./install";
 import { LangPicker, useLang } from "./lang";
@@ -78,6 +79,10 @@ export function Privacy() {
 
 export function Landing({ error }: { error?: ErrorCode }) {
   const { t } = useLang();
+  // Si Hevy no contestaba, recargar tiene que probar otra vez y no quedarse en el error.
+  useEffect(() => {
+    if (error === "down") history.replaceState(null, "", "/");
+  }, [error]);
   return (
     <div className="gym">
       <img className="gym-photo" src="/gym.webp" alt="" width="1672" height="941" />

@@ -1,17 +1,25 @@
-import { getWorkoutDates } from "../hevy";
+import { saveEasy, suggestEasy } from "../easy";
+import { getExerciseTemplates, getWorkoutDates, getWorkouts, HevyError } from "../hevy";
+import type { Kind } from "../muscles";
+import { daysSince } from "../rhythm";
 import { db } from "./db";
 import { breakNow, nextStep } from "./decide";
 import { GoneError, sendPush } from "./push";
 import { sendMail } from "./send";
-import { dropPush, findById, freshAccess, LostError, mailEnabled, type Subscriber } from "./store";
+import { dropPush, findById, freshAccess, LostError, mailEnabled, setEasy, setReadyProblem, type Subscriber } from "./store";
 
 const AT_ONCE = 4;
 const TIME_LIMIT = 45_000; // la función se corta a los 60 segundos
 
+/** Lo que puede tardar en dejar la sesión: el aviso sale igual, con ella o sin ella. */
+const READY_LIMIT = 12_000;
+/** A partir de aquí el peso ya no baja más: no hace falta ponerla al día. */
+const SETTLED = 60;
+
 export type Outcome = "quiet" | "sent" | "lost" | "gone" | "failed";
 
 /** Al móvil si se puede; si no, al correo. */
-async function notify(sub: Subscriber, what: { kind: "lost" } | { kind: "break"; level: 1 | 2; days: number }) {
+async function notify(sub: Subscriber, what: { kind: "lost" } | { kind: "break"; level: 1 | 2; days: number; easy?: Kind }) {
   const mail = sub.confirmed && sub.email && mailEnabled() ? { ...sub, email: sub.email } : null;
   if (!sub.push) return mail ? sendMail(mail, what) : undefined;
   try {
@@ -25,6 +33,42 @@ async function notify(sub: Subscriber, what: { kind: "lost" } | { kind: "break";
   }
 }
 
+/**
+ * Deja la sesión fácil guardada en Hevy, siempre en la misma rutina. Si el parón se
+ * alarga y toca menos peso, la pone al día. Devuelve qué músculos trabaja, si está guardada.
+ */
+async function leaveEasy(sub: Subscriber, token: string, last: string, now: number): Promise<Kind | undefined> {
+  const had = sub.easy?.after === last ? sub.easy : null;
+  const days = daysSince(last, now);
+  if (had && (!had.auto || days > SETTLED)) return had.kind;
+  const [workouts, templates] = await Promise.all([getWorkouts(token), getExerciseTemplates(token)]);
+  const next = suggestEasy(workouts, templates, days);
+  // Entre medias puede haber guardado un entreno: entonces ya no falta.
+  if (!next || workouts[0].start_time !== last) return undefined;
+  if (had && had.workout === next.workout.id && had.cut === next.cut && had.unit === sub.unit) return had.kind;
+  const saved = await saveEasy(token, sub.easy?.routine, sub.lang, { ...next, unit: sub.unit, templates, history: workouts });
+  if (!saved) return undefined;
+  await setEasy(sub.id, { after: last, workout: next.workout.id, cut: next.cut, unit: sub.unit, kind: next.kind, title: saved.title, routine: saved.id ?? null, auto: true });
+  return next.kind;
+}
+
+/** Nunca deja a nadie sin aviso: si Hevy falla o tarda, se manda el de siempre. */
+async function tryEasy(sub: Subscriber, token: string, last: string, now: number) {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new Error("Hevy tarda demasiado")), READY_LIMIT)));
+  try {
+    return await Promise.race([leaveEasy(sub, token, last, now), late]);
+  } catch (error) {
+    console.error("Sesión sin dejar en Hevy:", (error as Error).message);
+    if (error instanceof HevyError && error.status === 403) {
+      await setReadyProblem(sub.id, error.code === "routine-limit-exceeded" ? "limit" : "scope").catch(() => {});
+    }
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function check(sub: Subscriber, now: number): Promise<Outcome> {
   const sql = await db();
   try {
@@ -34,9 +78,10 @@ async function check(sub: Subscriber, now: number): Promise<Outcome> {
     const step = nextStep(found, sub);
     // Se apunta antes de enviar: es mejor perder un correo que mandarlo dos veces.
     await sql`update alerts set sent_for = ${step.sentFor}, sent_level = ${step.sentLevel} where id = ${sub.id}`;
+    const easy = sub.ready && found.level > 0 ? await tryEasy(sub, token, found.last, now) : undefined;
     if (!step.send) return "quiet";
     try {
-      await notify(sub, { kind: "break", level: found.level as 1 | 2, days: found.days });
+      await notify(sub, { kind: "break", level: found.level as 1 | 2, days: found.days, easy });
     } catch (error) {
       if (error instanceof GoneError) return "gone";
       await sql`update alerts set sent_for = ${sub.sentFor}, sent_level = ${sub.sentLevel} where id = ${sub.id}`;

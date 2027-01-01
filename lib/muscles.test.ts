@@ -26,7 +26,8 @@ test("un ejercicio suelto no cambia el tipo, y lo que no se sabe no se inventa",
   assert.deepEqual(sort({ chest: 12, biceps: 2 }), ["push", "push"]);
   assert.deepEqual(sort({ chest: 6, lats: 6, quadriceps: 2 }), ["upper", "push+pull"]);
   assert.deepEqual(sort({ quadriceps: 8, abdominals: 6 }), ["legs", "legs"], "los abdominales no cuentan");
-  assert.deepEqual(sort({ abdominals: 5, cardio: 1 }), ["mixed", ""]);
+  assert.deepEqual(sort({ abdominals: 5, cardio: 1 }), ["core", ""], "un día solo de core");
+  assert.deepEqual(sort({ abdominals: 1, cardio: 3 }), ["mixed", ""]);
   assert.deepEqual(sort({}), ["mixed", ""]);
 });
 

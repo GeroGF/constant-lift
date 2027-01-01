@@ -133,3 +133,17 @@ test("a quien empieza se le avisa según los días que eligió", () => {
   assert.equal(breakNow(dates(2).slice(0, 2), { ...state, start: 3 }, now)!.level, 0);
   assert.equal(weekSoFar(few, { ...state, start: 3 }, now)!.target, 3);
 });
+
+test("el aviso cuenta que la sesión ya está en Hevy, con su carta si la hay", () => {
+  const note = { text: "No lo dejes", date: "2026-12-02", weeks: 14 };
+  const what = { kind: "break", level: 1, days: 6, easy: "legs" } as const;
+  assert.equal(buildPush(what, "es", "tok").body, "Te he dejado una sesión fácil de pierna en tu Hevy. Ábrelo y a entrenar.");
+  assert.match(buildPush(what, "es", "tok", note).body, /a entrenar\. Tienes una carta tuya\.$/);
+  assert.match(buildPush({ ...what, level: 2, easy: "mixed" }, "es", "tok", note).body, /^Te he dejado una sesión fácil en tu Hevy\. Ábrelo y a entrenar\.$/);
+  for (const lang of Object.keys(LANGUAGES) as Lang[]) {
+    for (const easy of ["push", "pull", "legs", "upper", "full", "mixed"] as const) {
+      assert.match(buildPush({ ...what, easy }, lang, "tok").body, /Hevy/);
+      assert.match(buildMail({ ...what, easy }, lang, "https://ejemplo.app", "tok").text, /Hevy/);
+    }
+  }
+});

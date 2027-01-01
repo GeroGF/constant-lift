@@ -15,15 +15,18 @@ const GROUPS: Record<string, string> = {
   hamstrings: "Hamstrings",
   glutes: "Glutes",
   calves: "Calves",
-  abdominals: "Abs",
+  abdominals: "Core",
 };
+
+/** Los que se cuentan y se recomiendan, como los nombra la gente en el gimnasio. */
+export const MUSCLES = ["Chest", "Back", "Shoulders", "Biceps", "Triceps", "Quads", "Hamstrings", "Glutes", "Calves", "Core"] as const;
 
 /** El músculo principal de un ejercicio, con el nombre que se enseña. */
 export const mainMuscle = (t?: ExerciseTemplate): string | undefined => (t ? GROUPS[t.primary_muscle_group] : undefined);
 
 export type Part = "push" | "pull" | "legs";
-/** `upper` es empuje con tirón, `full` lleva también pierna y `mixed` es lo que no se puede clasificar. */
-export type Kind = Part | "upper" | "full" | "mixed";
+/** `upper` es empuje con tirón, `full` lleva también pierna, `core` es un día solo de core y `mixed`, lo que no se puede clasificar. */
+export type Kind = Part | "upper" | "full" | "core" | "mixed";
 const PARTS: Part[] = ["push", "pull", "legs"];
 
 const KIND: Record<string, Part> = {
@@ -110,9 +113,11 @@ export function sortWorkouts(workouts: HevyWorkout[], templates: ExerciseTemplat
       const to = PART_OF[byId.get(e.exercise_template_id) ?? ""] ?? [];
       for (const part of to) sets[part] += e.sets.filter((s) => s.type !== "warmup").length / to.length;
     }
+    const all = w.exercises.reduce((n, e) => n + e.sets.filter((s) => s.type !== "warmup").length, 0);
+    const core = w.exercises.filter((e) => GROUPS[byId.get(e.exercise_template_id) ?? ""] === "Core").reduce((n, e) => n + e.sets.filter((s) => s.type !== "warmup").length, 0);
     const total = sets.push + sets.pull + sets.legs;
     parts[w.id] = PARTS.filter((k) => total > 0 && sets[k] >= total * SOME);
-    kinds[w.id] = total === 0 ? "mixed" : (PARTS.find((k) => sets[k] >= total * MOSTLY) ?? (parts[w.id].includes("legs") ? "full" : "upper"));
+    kinds[w.id] = total === 0 ? (core > 0 && core >= all / 2 ? "core" : "mixed") : (PARTS.find((k) => sets[k] >= total * MOSTLY) ?? (parts[w.id].includes("legs") ? "full" : "upper"));
   }
   return { kinds, parts };
 }

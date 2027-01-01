@@ -42,6 +42,10 @@ export async function db() {
     await tx`alter table alerts add column if not exists hevy_user text`;
     await tx`alter table alerts add column if not exists cheered text`;
     await tx`alter table alerts add column if not exists start_days int`;
+    await tx`alter table alerts add column if not exists ready boolean not null default false`;
+    await tx`alter table alerts add column if not exists ready_problem text`;
+    await tx`alter table alerts add column if not exists unit text not null default 'kg'`;
+    await tx`alter table alerts add column if not exists easy jsonb`;
     await tx`create table if not exists mails (email_hash text not null, at timestamptz not null default now())`;
     await tx`create index if not exists mails_at on mails (at)`;
   });

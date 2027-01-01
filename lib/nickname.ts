@@ -105,7 +105,7 @@ function fitting(month: string, workouts: Session[], history: Week[], current: s
 
   // De lo más entrenado a lo menos. Con empate gana lo que se ha entrenado más tarde.
   const count = new Map<Body, number>();
-  for (const { kind } of [...list].reverse()) if (kind && kind !== "mixed") count.set(kind, (count.get(kind) ?? 0) + 1);
+  for (const { kind } of [...list].reverse()) if (kind && kind !== "mixed" && kind !== "core") count.set(kind, (count.get(kind) ?? 0) + 1);
   const bodies = [...count].sort((a, b) => b[1] - a[1]).map(([body]) => body);
   if (bodies.length === 0) bodies.push("full");
 
@@ -158,7 +158,7 @@ const HOLIDAYS: Record<string, Secret> = { "01-06": "kings", "02-14": "valentine
  */
 function handsOf(list: Session[]): Secret[] {
   const cards = new Map<string, Kind>();
-  for (const w of list) if (w.kind && w.kind !== "mixed" && !cards.has(dayKey(new Date(w.start)))) cards.set(dayKey(new Date(w.start)), w.kind);
+  for (const w of list) if (w.kind && w.kind !== "mixed" && w.kind !== "core" && !cards.has(dayKey(new Date(w.start)))) cards.set(dayKey(new Date(w.start)), w.kind);
   const days = new Set(list.map((w) => dayKey(new Date(w.start))));
   const found = new Set<Secret>();
   for (const day of days) {

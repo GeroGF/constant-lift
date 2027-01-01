@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { getStreak, lookFor } from "./band";
 import { demoView, SCENARIOS } from "./demo";
 import { LANGUAGES, type Lang } from "./i18n";
-import { planNext, tipFor, whoseTurn } from "./next";
+import { adviceFor } from "./gaps";
+import { planNext, whoseTurn } from "./next";
 import { breakLevel } from "./rhythm";
 
 const now = Date.UTC(2027, 0, 20, 19);
@@ -31,10 +32,14 @@ test("la demo enseña algo en todas las pestañas", () => {
   const turn = whoseTurn(v.workouts, v.kinds, now)!;
   const changes = turn.groups.flatMap(({ group }) => planNext(v, group, "build", "kg", now)!.exercises.map((e) => e.change));
   assert.deepEqual(turn.groups.map((g) => g.group).sort(), ["legs", "pull", "push"]);
-  assert.equal(tipFor(v, "legs", "keep", "kg", now)?.muscle, "Glutes");
+  const advice = (group: "push" | "legs", skip: string[] = []) => adviceFor(v, group, planNext(v, group, "keep", "kg", now)!, "keep", now, skip)!;
+  assert.deepEqual([advice("push").muscle, advice("push").why, advice("push").options[0]], ["Core", "gap", "plank"]);
+  assert.ok(advice("push").options.length > 3, "y otros para elegir");
+  assert.equal(advice("legs", ["Core"]).muscle, "Glutes", "sin core, lo que va más corto en pierna");
   assert.ok(["ready", "more", "tough"].every((c) => changes.includes(c as "ready")), `se ve algo que sube y algo que baja: ${changes}`);
   assert.equal(planNext(v, "push", "keep", "kg", now)!.stuck?.id, "bench");
-  assert.equal(planNext(v, "legs", "keep", "kg", now)!.stuck, null, "en pierna se recomienda el músculo olvidado");
+  assert.equal(planNext(v, "push", "keep", "kg", now)!.stuck?.swap?.exercise_template_id, "dumbbells", "y otro por el que cambiarlo");
+  assert.equal(planNext(v, "legs", "keep", "kg", now)!.stuck, null, "en pierna no hay nada atascado");
 });
 
 test("la demo tiene todos los nombres en cada idioma", () => {

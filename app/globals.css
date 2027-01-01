@@ -19,6 +19,7 @@
   --legs: light-dark(#b0e5d6, #8fd3c2);
   --upper: light-dark(#ffb9cd, #f49fba);
   --full: light-dark(#ffb877, #f2a565);
+  --core: light-dark(#e3e8f2, #c6cedd);
   --mixed: light-dark(#ffe2a3, #f2cf82);
   --on-kind: #1f3058;
   --holiday: light-dark(#ffeab8, #5d5237);
@@ -35,6 +36,7 @@
 [data-kind="legs"], [data-next="legs"] { --kind: var(--legs); }
 [data-kind="upper"], [data-next="upper"] { --kind: var(--upper); }
 [data-kind="full"], [data-next="full"] { --kind: var(--full); }
+[data-kind="core"], [data-next="core"] { --kind: var(--core); }
 [data-kind="mixed"] { --kind: var(--mixed); }
 
 * { box-sizing: border-box; }
@@ -358,6 +360,17 @@ button:disabled { cursor: default; }
 .muscle-group[open] { padding-bottom: 0.7rem; }
 .muscle[data-overdue] .when { font-weight: 600; }
 .muscle .meter { grid-column: 1 / -1; }
+/* Series por semana: la raya, a una cuarta parte, es el mínimo. */
+.muscle[data-weekly] { grid-template-columns: 6.4rem minmax(0, 1fr) 1.7rem; align-items: center; gap: 0.05rem 0.6rem; margin-top: 0; }
+.muscle[data-weekly] .meter { position: relative; grid-column: auto; overflow: visible; }
+.muscle[data-weekly] .meter i { border-radius: 1rem; }
+.muscle[data-weekly] .meter::after { content: ""; position: absolute; left: 25%; top: -0.35rem; bottom: -0.35rem; width: 2.5px; background: var(--outline); }
+.muscle[data-weekly] > b { font: 400 1.2rem/1 var(--display); text-align: right; }
+.muscle[data-weekly] .when { grid-column: 1 / -1; font-size: 0.875rem; }
+.muscle[data-weekly][data-late] .when, .muscle[data-weekly][data-overdue] > b { color: var(--on-miss); }
+.muscle[data-weekly]:not([data-late]) .when { color: var(--soft); font-weight: 400; }
+.muscle-groups + .muted { margin-top: 1rem; }
+.board > .muscles .muscle-groups:has([data-weekly]) { gap: 0.8rem 2rem; }
 
 /* Fase de entreno */
 .goal { padding-bottom: 1.25rem; border-bottom: 2px solid var(--well); }
@@ -458,6 +471,14 @@ input:focus-visible + .bell { filter: drop-shadow(0 0 0.35rem #fff); }
 .tip .more[open] { flex-basis: 100%; }
 .tip .more p { font-size: 0.9375rem; }
 .tip > button { min-height: 2.75rem; padding: 0 1rem; border: var(--stroke); border-radius: 0.9rem; background: var(--card); font-weight: 600; box-shadow: 0 3px 0 var(--outline); }
+.plan .acts { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 0.9rem; }
+.plan .acts button { min-height: 2.75rem; padding: 0 0.8rem; border: var(--stroke); border-radius: 0.9rem; background: var(--card); font-size: 1rem; font-weight: 600; box-shadow: 0 3px 0 var(--outline); }
+.plan .acts button:active { transform: translateY(3px); box-shadow: none; }
+.taken .text-button { padding-inline: 0; }
+.taken { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.8rem; margin-top: 0.6rem; }
+.next-size { margin-top: 0.3rem; }
+.tip:has(> button + button) { column-gap: 0.5rem; }
+.tip:has(> button + button) > button { padding: 0 0.7rem; }
 .tip button:active { transform: translateY(3px); box-shadow: none; }
 .tip[data-added] { border-style: solid; border-color: transparent; background: var(--well); }
 .next-units { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
@@ -468,6 +489,13 @@ input:focus-visible + .bell { filter: drop-shadow(0 0 0.35rem #fff); }
 .turn-next b { font: 400 1.1rem/1.2 var(--display); }
 .turn-next:active { transform: translateY(4px); box-shadow: none; }
 .turn-next svg { flex: none; }
+.in-hevy { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.9rem; font-weight: 600; }
+.in-hevy b { display: block; font-weight: 700; }
+.in-hevy span { font-weight: 400; }
+.turn-next + .in-hevy { margin: 0.8rem 0 0.3rem; }
+.return .in-hevy { margin-top: 1.1rem; }
+.done { flex: none; fill: #1d7f46; }
+.done path { fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Lo elegido, en una línea con su botón para cambiarlo. */
 .goal-now { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.6rem 0.65rem 0.8rem; border-radius: 1.1rem; background: var(--well); }
 .goal-now p { font-size: 0.875rem; line-height: 1.25; }
@@ -802,6 +830,11 @@ textarea.paper-text:focus-visible { outline: none; }
 .alerts input { flex: 1 1 13rem; min-width: 0; min-height: 3.25rem; padding: 0 1rem; border: var(--stroke); border-radius: 1.1rem; background: var(--card); }
 .alerts .button { font-size: 1.15rem; margin-bottom: 5px; }
 .alerts .button:disabled { background: var(--main); color: var(--on-main); opacity: 0.6; }
+.switch { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.8rem; min-height: 2.75rem; margin-top: 0.5rem; font-weight: 600; cursor: pointer; }
+.alerts .switch input { appearance: none; position: relative; flex: none; width: 3.3rem; height: 1.95rem; min-height: 0; margin: 0; padding: 0; border: var(--stroke); border-radius: 2rem; background: var(--well); cursor: pointer; }
+.alerts .switch input::after { content: ""; position: absolute; top: 50%; left: 0.2rem; width: 1.15rem; height: 1.15rem; border-radius: 50%; background: var(--outline); transform: translateY(-50%); transition: left 0.15s; }
+.alerts .switch input:checked { background: var(--main); }
+.alerts .switch input:checked::after { left: calc(100% - 1.35rem); background: var(--on-main); }
 .alerts-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
 .ios { margin-top: 1rem; padding: 1rem 1.2rem 1.1rem; border-radius: 1.2rem; background: var(--holiday); color: var(--on-holiday); }
 .ios h3 { font-size: 1.15rem; }

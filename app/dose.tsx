@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import type { PlannedSet, Unit } from "@/lib/comeback";
 import { useLang } from "./lang";
 
@@ -18,8 +19,15 @@ function summary(sets: PlannedSet[]) {
   return { top, high, range: counts.length ? `${low === high ? low : `${low}-${high}`}` : null };
 }
 
+/** En corto: 3 × 30 s, 3 × 8-10. */
+export function amount(sets: PlannedSet[]) {
+  const { top, range } = summary(sets);
+  const each = range ?? (top.duration_seconds ? `${top.duration_seconds}\u00a0s` : top.distance_meters ? `${top.distance_meters}\u00a0m` : null);
+  return each ? `${sets.length}\u00a0×\u00a0${each}` : `${sets.length}`;
+}
+
 /** Un ejercicio en una línea. Al tocarlo se abre con el porqué y cada número con su nombre. */
-export function Line({ title, why, ...dose }: { title: string; why: string } & DoseProps) {
+export function Line({ title, why, free, children, ...dose }: { title: string; why: string; /** Sin peso conocido: lo elige la persona. */ free?: string; /** Lo que se puede hacer con él. */ children?: ReactNode } & DoseProps) {
   const { t, f } = useLang();
   const { sets, unit, weight, reps } = dose;
   const { top, range } = summary(sets);
@@ -32,11 +40,12 @@ export function Line({ title, why, ...dose }: { title: string; why: string } & D
           <span>{title}</span>
           <b>
             <span data-way={reps}>{sets.length}{amount && ` × ${amount}`}{said(reps)}</span>
-            {top.weight_kg ? <span data-way={weight}>{f.weight(top.weight_kg, unit)}{said(weight)}</span> : null}
+            {top.weight_kg ? <span data-way={weight}>{f.weight(top.weight_kg, unit)}{said(weight)}</span> : free ? <span>{free}</span> : null}
           </b>
         </summary>
         <p className="muted">{why}</p>
         <Dose {...dose} />
+        {children && <p className="acts">{children}</p>}
       </details>
     </li>
   );

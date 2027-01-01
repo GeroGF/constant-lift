@@ -61,7 +61,11 @@ export function Fresh({ known, now }: { known: string[]; now: number }) {
     }
 
     const back = () => void (Date.now() - asked > PATIENCE && check());
-    const told = (e: MessageEvent) => void (e.data?.type === "workout" && check());
+    const told = (e: MessageEvent) => {
+      if (e.data?.type === "workout") check();
+      // «Estaba planeado», desde el aviso: sin recargar, esta página lo desharía al guardar otra cosa.
+      if (e.data?.type === "planned") location.reload();
+    };
     document.addEventListener("visibilitychange", back);
     addEventListener("pageshow", back);
     addEventListener("focus", back);

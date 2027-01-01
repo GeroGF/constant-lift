@@ -4,14 +4,15 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { MAX_WORKOUTS, type View } from "@/lib/view";
 import type { Unit } from "@/lib/comeback";
 import type { Messages } from "@/lib/i18n";
-import { kindOf, type MuscleStatus } from "@/lib/muscles";
-import { Calendar, KINDS, type Draft } from "./calendar";
+import { kindOf } from "@/lib/muscles";
+import { balanceOf, MINIMUM, type Balance } from "@/lib/balance";
+import { Calendar, type Draft } from "./calendar";
 import { addDays, dayKey } from "@/lib/calendar";
 import { COME_BACK, timeAway, daysFrom, emptyRun, nextTrip, parseMarks, setMarks, setTrip, shiftDay, unexplainedDays, type Marks, type Trip } from "@/lib/marks";
 import { keepWeek, countedDays, isActive, parsePhase, plan, targetForWeek, type Phase, limitFor, parseStart } from "@/lib/phase";
 import { useLang } from "./lang";
 import { BANDS, COATS, type Band, getProgress, getStreak, goalByWeek, lookFor, parseSeen } from "@/lib/band";
-import { breakLevel, getRhythm } from "@/lib/rhythm";
+import { breakLevel, daysSince, getRhythm } from "@/lib/rhythm";
 import { stageAt } from "@/lib/what-if";
 import type { Open } from "@/lib/open";
 import { stopAlerts } from "./push";
@@ -40,7 +41,7 @@ import { Mascot, type Mood } from "./mascot";
 import { BandCard, StreakCard } from "./band";
 import { useSwipe } from "./swipe";
 import { Page, usePages } from "./pages";
-import { Session } from "./session";
+import { Done, Session, type InHevy } from "./session";
 import { WhatIf } from "./what-if";
 
 type Props = View & {
@@ -51,6 +52,8 @@ type Props = View & {
   demo?: boolean;
   /** Los avisos; no hay si el servidor no los tiene configurados. */
   alerts?: AlertsState;
+  /** La sesión fácil que ya está en Hevy para este parón. */
+  easy?: InHevy;
   /** Lo guardado en el servidor, que manda sobre lo de este navegador. */
   saved?: Saved;
   open?: Open;
@@ -297,7 +300,7 @@ function Content(p: Props & { unsent: boolean }) {
         method: "PUT",
         keepalive: true,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ marks, phase, injured, note, start, lang, tz: timeZone() }),
+        body: JSON.stringify({ marks, phase, injured, note, start, unit, lang, tz: timeZone() }),
       }).then((res) => {
         // Si mientras tanto ha cambiado algo más, ya se está enviando otra vez.
         if (res.ok && !stale) store(unsentKey(p.username), null);
@@ -308,7 +311,21 @@ function Content(p: Props & { unsent: boolean }) {
       stale = true;
       clearTimeout(timer);
     };
-  }, [on, marks, phase, injured, note, start, lang]);
+  }, [on, marks, phase, injured, note, start, unit, lang]);
+
+  // Lo que manda el servidor se copia aquí: al apagar los avisos se borra de allí, y no debe perderse.
+  const { saved, username, demo } = p;
+  useEffect(() => {
+    if (demo || !saved) return;
+    for (const [key, value] of [["days", saved.marks], ["phase", saved.phase], ["note", saved.note], ["start", saved.start]] as const) {
+      store(`${key}:${username}`, value);
+    }
+    try {
+      localStorage.setItem("injured", saved.injured ? "yes" : "no");
+    } catch {}
+    // Solo al abrir la página: después, cada cambio ya se guarda en los dos sitios.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const known = p.usual !== null && p.limit !== null;
   const learned = known ? { usual: p.usual!, limit: p.limit! } : start ? { usual: start, limit: limitFor(start) } : null;
@@ -553,8 +570,9 @@ function Content(p: Props & { unsent: boolean }) {
     const first = p.comeback[0];
     if (!(off || returning) || !first) return null;
     const lifts = first.exercises.some((e) => !p.assisted.includes(e.exercise_template_id) && e.sets.some((s) => s.weight_kg));
-    return { kind: p.kinds[first.id] ?? "mixed", share: lifts ? 100 - learnedCut(lessons(p.workouts, p.assisted), daysAway) : null };
-  }, [off, returning, p.comeback, p.kinds, p.assisted, p.workouts, daysAway]);
+    const cut = learnedCut(lessons(p.workouts, p.assisted), daysAway);
+    return { kind: p.kinds[first.id] ?? "mixed", share: lifts ? 100 - cut : null, there: p.easy?.workout === first.id && p.easy.cut === cut && p.easy.unit === unit };
+  }, [off, returning, p.comeback, p.kinds, p.assisted, p.workouts, p.easy, unit, daysAway]);
   // Los próximos días que le tocaría entrenar. Parado o de viaje no se propone nada.
   const showComing = learned !== null && mood === "happy" && !returning && !draft;
   const coming = useMemo(() => {
@@ -751,6 +769,9 @@ function Content(p: Props & { unsent: boolean }) {
                   <Chevron />
                 </button>
               )}
+              {off && !injured && easy?.there && (
+                <p className="in-hevy"><Done />{t.next.inHevy}</p>
+              )}
               <div className="replies">
                 {off && !injured ? (
                   <>
@@ -794,7 +815,7 @@ function Content(p: Props & { unsent: boolean }) {
               ) : justKept && <p className="note-kept" role="status"><strong>{t.note.kept}</strong> {t.note.keptText}</p>}
             </div>
           )}
-          {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note, start }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}
+          {(p.demo || p.alerts) && ready && <Alerts alerts={alerts} onAlerts={setAlerts} saved={{ marks, phase, injured, note, start, unit }} days={counted} showNote={Boolean(p.demo || off)} demo={p.demo} />}
           {!p.demo && ready && <Install place="card" />}
         </Page>
         {!ready && tab !== "Home" && <div className="card pad loading" role="status">{t.loading}</div>}
@@ -808,11 +829,11 @@ function Content(p: Props & { unsent: boolean }) {
               <div className="board train">
                 <section id="phase" className="card pad session next">
                   <Goal now={p.now} phase={phase} onPhase={(next) => changePhase(today === monday && progress.done > 0 && learned ? keepWeek(next, phase, monday, goals.get(monday) ?? learned.usual, learned) : next)} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} open={choosing} onOpen={setChoosing} />
-                  {hasNext && !stopped && !returning && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} demo={p.demo} />}
+                  {hasNext && !stopped && !returning && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} username={p.username} demo={p.demo} />}
                   {(stopped || returning) && p.comeback.length > 0 && (
                     <Session
                       day={daysAway} workouts={p.comeback} history={p.workouts} assisted={p.assisted} unit={unit} onUnit={changeUnit}
-                      hurt={injured} onHurt={tellHurt} demo={p.demo}
+                      hurt={injured} onHurt={tellHurt} demo={p.demo} inHevy={p.easy}
                       lead={{
                         text: injured ? <p className="off-for" data-calm="">{t.session.after.sick(gone.days)}</p> : returning ? <><p className="off-for" data-calm="">{reason ? t.session.after[reason](daysAway) : t.whatIf.off(daysAway)}</p><p>{reason === "sick" ? t.session.careful : t.session.calm}</p></> : p.days >= simLimit && <><p className="off-for">{t.whatIf.off(p.days)}</p><p>{["slipping", "likely"].includes(stageAt(p.days, simLimit)) ? t.session.slowly : t.whatIf.stages.longer.title}</p></>,
                         cat: <Mascot mood={mood === "injured" ? "injured" : returning ? outfit : "happy"} band={look} coat={coat} />,
@@ -828,7 +849,7 @@ function Content(p: Props & { unsent: boolean }) {
         </Page>
         <Page {...pages.of("Calendar")} room={ROOMS["Calendar"]} sky={skyOf("Calendar")}>
           <Calendar now={p.now} workouts={p.workouts} kinds={p.kinds} usual={goal?.usual ?? null} targetOf={(from) => targetForWeek(phase, from, goals.get(from) ?? learned?.usual ?? 0)} gaps={p.gaps} coming={coming} unit={unit} onUnit={changeUnit} marks={marks} onMarks={changeMarks} draft={draft} onDraft={setDraft}>
-            <Muscles muscles={p.muscles} />
+            <Muscles workouts={p.workouts} worked={p.worked} now={p.now} failed={p.muscles === null} />
           </Calendar>
         </Page>
         <Page {...pages.of("Trophies")} room={ROOMS["Trophies"]} sky={skyOf("Trophies")}>
@@ -866,41 +887,31 @@ function Excuse({ icon, onClick, children }: { icon: keyof typeof ICONS; onClick
   );
 }
 
-function Muscles({ muscles }: { muscles: MuscleStatus[] | null }) {
+/** Cuántas series lleva cada músculo a la semana, del que menos al que más. */
+const SHORT = 5;
+function Muscles({ workouts, worked, now, failed }: { workouts: View["workouts"]; worked: View["worked"]; now: number; failed: boolean }) {
   const { t } = useLang();
-  if (muscles === null) return <p className="card pad muscles">{t.muscleTab.failed}</p>;
-  if (muscles.length === 0) return null;
-  const groups = KINDS
-    .map((kind) => ({ kind, list: muscles.filter((m) => kindOf(m.name) === kind) }))
-    .filter((g) => g.list.length > 0);
-  const bar = (m: MuscleStatus) => (
-    <div key={m.name} className="muscle" data-kind={kindOf(m.name)} data-overdue={m.overdue ? "" : undefined}>
-      <span>{muscleName(t, m.name)}</span>
-      <span className="when">{t.ago(m.days)}</span>
-      <div className="meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (m.days / m.limit) * 100)}%` }} /></div>
+  const list = useMemo(() => balanceOf(workouts, worked, now).sort((a, b) => a.weekly - b.weekly || (b.days ?? Infinity) - (a.days ?? Infinity)), [workouts, worked, now]);
+  if (failed) return <p className="card pad muscles">{t.muscleTab.failed}</p>;
+  // A quien acaba de empezar, una lista de ceros no le dice nada.
+  if (workouts.length < 4 || daysSince(workouts.at(-1)!.start_time, now) < 14) return null;
+  const bar = (b: Balance) => (
+    <div key={b.muscle} className="muscle" data-weekly="" data-kind={b.muscle === "Core" ? "core" : kindOf(b.muscle)} data-overdue={b.level === "ok" ? undefined : ""} data-late={b.level === "none" || b.level === "late" ? "" : undefined}>
+      <span>{muscleName(t, b.muscle)}</span>
+      <div className="meter" aria-hidden="true"><i style={{ width: `${Math.min(100, (b.weekly / (MINIMUM * 4)) * 100)}%` }} /></div>
+      <b>{Math.round(b.weekly)}</b>
+      <span className="when">{b.days === null ? t.muscleTab.never : t.ago(b.days)}</span>
     </div>
   );
-  const longest = [...muscles].sort((a, b) => b.days - a.days).slice(0, 3);
   return (
     <section className="muscles" aria-labelledby="muscles-title">
-      <h2 id="muscles-title">{t.more.longest}</h2>
-      <div className="muscle-groups">{longest.map(bar)}</div>
-      {muscles.length > 3 && (
-        <More label={t.more.muscles}>
-          <p className="muted">{t.muscleTab.intro}</p>
-          <div className="muscle-groups">
-            {groups.map(({ kind, list }) => (
-              <details key={kind} className="muscle-group">
-                <summary data-overdue={list.some((m) => m.overdue) ? "" : undefined}>
-                  <h3>{kind === "mixed" ? t.core : t.kinds[kind]}</h3>
-                  <span className="when">{t.ago(Math.max(...list.map((m) => m.days)))}</span>
-                </summary>
-                {list.map(bar)}
-              </details>
-            ))}
-          </div>
-        </More>
-      )}
+      <h2 id="muscles-title">{t.muscleTab.title}</h2>
+      <p className="muted small">{t.muscleTab.intro}</p>
+      <div className="muscle-groups">{list.slice(0, SHORT).map(bar)}</div>
+      <More label={t.more.muscles}>
+        <div className="muscle-groups">{list.slice(SHORT).map(bar)}</div>
+        <p className="muted small">{t.muscleTab.half}</p>
+      </More>
     </section>
   );
 }

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { KNOWN } from "./fresh";
+import { exerciseName, NAMES } from "./names";
 import { formatFor, LANGUAGES, MESSAGES, pickLang, type Lang } from "./i18n";
 
 const langs = Object.keys(LANGUAGES) as Lang[];
@@ -42,4 +44,13 @@ test("los pesos y las semanas se escriben como en cada idioma", () => {
   assert.equal(formatFor("en").weight(82.5, "kg"), "82.5 kg");
   assert.equal(formatFor("es").weight(82.5, "kg"), "82,5 kg");
   assert.deepEqual(formatFor("es").weekdays, ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]);
+});
+
+test("los ejercicios que se recomiendan tienen nombre en cada idioma", () => {
+  for (const [id, title] of Object.values(KNOWN).flat()) {
+    assert.equal(NAMES[id]?.length, 5, title);
+    for (const lang of langs) assert.ok(exerciseName(id, title, lang).trim(), `${title} ${lang}`);
+    assert.equal(exerciseName(id, title, "en"), title);
+  }
+  assert.equal(exerciseName("propio", "Mi ejercicio", "es"), "Mi ejercicio");
 });

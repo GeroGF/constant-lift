@@ -14,7 +14,7 @@ import { More } from "./more";
 import { TripCard, TripPlanner } from "./trip";
 import { UnitToggle } from "./unit";
 
-export const KINDS: Kind[] = ["push", "pull", "legs", "upper", "full", "mixed"];
+export const KINDS: Kind[] = ["push", "pull", "legs", "upper", "full", "core", "mixed"];
 const TAPPED = "day-tapped";
 const monthDate = (key: string) => new Date(Number(key.slice(0, 4)), Number(key.slice(5)) - 1, 1);
 

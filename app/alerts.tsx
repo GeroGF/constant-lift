@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { Unit } from "@/lib/gym";
 import type { Note } from "@/lib/note";
 import type { Marks } from "@/lib/marks";
 import type { Phase } from "@/lib/phase";
@@ -17,10 +18,13 @@ export type AlertsState = {
   email?: string | null;
   confirmed?: boolean;
   pausedUntil?: string | null;
+  /** Si falta, se le deja la sesión fácil en Hevy. */
+  ready?: boolean;
+  readyProblem?: "limit" | "scope" | null;
 };
 export const alertsOn = (a: AlertsState) => a.push || Boolean(a.email);
 
-type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null; start: number | null };
+type Saved = { marks: Marks; phase: Phase | null; injured: boolean; note: Note | null; start: number | null; unit: Unit };
 type Problem = "invalid" | "limit" | "expired" | "failed" | "blocked" | "none";
 
 export const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -91,13 +95,13 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
   const stop = () =>
     run(async () => {
       if (!(await stopAlerts())) return setProblem("failed");
-      onAlerts({ ...alerts, push: false, email: null, confirmed: false, pausedUntil: null });
+      onAlerts({ ...alerts, push: false, email: null, confirmed: false, pausedUntil: null, ready: false, readyProblem: null });
       setStopped(true);
     });
 
-  const pause = (on: boolean) =>
+  const change = (what: { pause: boolean } | { ready: boolean; unit: Unit }) =>
     run(async () => {
-      const res = await fetch("/api/alerts", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pause: on }) });
+      const res = await fetch("/api/alerts", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(what) });
       if (!res.ok) return setProblem("failed");
       onAlerts({ ...alerts, ...(await res.json()) });
     });
@@ -117,7 +121,7 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
         {on ? (
           <div className="alerts-buttons">
             <button className="button" disabled={busy} onClick={stop}>{a.stop}</button>
-            {!pending && <button className="text-button" disabled={busy} onClick={() => pause(!paused)}>{paused ? a.resume : a.pause}</button>}
+            {!pending && <button className="text-button" disabled={busy} onClick={() => change({ pause: !paused })}>{paused ? a.resume : a.pause}</button>}
           </div>
         ) : !demo && !byMail ? (
           <div className="alerts-buttons">
@@ -130,6 +134,13 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
             <button className="button" disabled={busy}>{a.send}</button>
           </form>
         )}
+        {on && !paused && !pending && (
+          <label className="switch">
+            <input type="checkbox" role="switch" checked={alerts.ready ?? false} disabled={busy} onChange={(e) => change({ ready: e.target.checked, unit: saved.unit })} />
+            {a.readySwitch}
+          </label>
+        )}
+        {on && alerts.ready && alerts.readyProblem && <p className="problem">{t.session.errors[alerts.readyProblem]}</p>}
         {problem && <p className="problem" role="alert">{a.errors[problem]}{problem === "failed" && detail && ` (${detail})`}</p>}
         {showSteps && (
           <div className="ios" role="status">
@@ -143,7 +154,7 @@ export function Alerts({ alerts, onAlerts, saved, days, showNote, demo }: {
       <figure className="phone" aria-label={a.example}>
         <div>
           <img src="/push-sad.png" alt="" width="52" height="52" />
-          <p><strong>{t.says.off.title[0](Math.max(5, Math.min(days, 9)))}</strong>{showNote && saved.note ? t.note.push : a.first}</p>
+          <p><strong>{t.says.off.title[0](Math.max(5, Math.min(days, 9)))}</strong>{alerts.ready || demo ? a.ready(t.kinds.legs.toLowerCase()) : showNote && saved.note ? t.note.push : a.first}</p>
           <p className="phone-actions" aria-hidden="true"><span>{t.replies.planned}</span><span>{a.stop}</span></p>
         </div>
       </figure>

@@ -151,11 +151,40 @@ export async function getWorkout(token: string, id: string): Promise<HevyWorkout
   return data.workout ?? data;
 }
 
+export type NewRoutine = { title: string; notes: string; exercises: { exercise_template_id: string }[] };
+type Listed = { id: string; title: string; updated_at?: string; exercises?: { exercise_template_id: string; rest_seconds?: number | string | null }[] };
+
+/** Las rutinas de la cuenta, de la más reciente a la más antigua. */
+async function getRoutines(token: string): Promise<Listed[]> {
+  const time = (r: Listed) => Date.parse(r.updated_at ?? "") || 0;
+  try {
+    const pages = await getAll<{ routines: Listed[] }>(token, "/v1/routines", 10, 20);
+    return pages.flatMap((p) => p.routines ?? []).filter((r) => typeof r.title === "string").sort((a, b) => time(b) - time(a));
+  } catch (error) {
+    // Sin permiso para leerlas o sin ninguna todavía. Con otro fallo no se sigue: se crearía una repetida.
+    if (error instanceof HevyError && [403, 404].includes(error.status)) return [];
+    throw error;
+  }
+}
+
+/** El descanso entre series que la persona tiene puesto en cada ejercicio: primero en esta rutina y luego en las suyas. */
+function withRests(exercises: NewRoutine["exercises"], routines: Listed[], mine: string | undefined) {
+  const order = [...routines.filter((r) => r.id === mine), ...routines.filter((r) => r.id !== mine)].flatMap((r) => r.exercises ?? []);
+  return exercises.map((e) => {
+    const seconds = Number(order.find((o) => o.exercise_template_id === e.exercise_template_id && Number(o.rest_seconds) > 0)?.rest_seconds);
+    return { ...e, rest_seconds: seconds > 0 && seconds <= 3600 ? Math.round(seconds) : null };
+  });
+}
+
 /**
- * Actualiza la rutina que creó Constant Lift o, si ya no existe, crea una nueva.
- * Nunca toca otras rutinas: solo se usa el id que guardamos al crearla.
+ * Guarda siempre en la misma rutina y solo crea una si no hay ninguna nuestra.
+ * Al crearla, Hevy puede responder sin decir su id, y en otro navegador no se conoce:
+ * entonces se busca en la cuenta por su título. Las demás rutinas no se tocan.
  */
-export async function saveRoutine(token: string, routineId: string | undefined, routine: { title: string; notes: string; exercises: object[] }) {
+export async function saveRoutine(token: string, known: string | null | undefined, plan: NewRoutine, ours: (title: string) => boolean) {
+  const routines = await getRoutines(token);
+  const found = (routines.find((r) => r.id === known) ?? routines.find((r) => ours(r.title)))?.id;
+  const routine = { ...plan, exercises: withRests(plan.exercises, routines, found) };
   const send = (method: "POST" | "PUT", path: string, body: object) =>
     fetch(`${API}${path}`, {
       method,
@@ -163,15 +192,25 @@ export async function saveRoutine(token: string, routineId: string | undefined, 
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(15_000),
     });
-
-  let res = routineId ? await send("PUT", `/v1/routines/${encodeURIComponent(routineId)}`, { routine }) : null;
-  if (res?.ok) return routineId;
-  if (!res || res.status === 404) res = await send("POST", "/v1/routines", { routine: { ...routine, folder_id: null } });
-  if (!res.ok) {
+  const failed = async (res: Response) => {
     const data = await res.json().catch(() => null);
-    throw new HevyError(res.status, typeof data?.error === "string" ? data.error.slice(0, 200) : undefined);
-  }
+    return new HevyError(res.status, typeof data?.error === "string" ? data.error.slice(0, 200) : undefined);
+  };
+  /** Falso si esa rutina ya no existe. */
+  const update = async (id: string) => {
+    const res = await send("PUT", `/v1/routines/${encodeURIComponent(id)}`, { routine });
+    if (!res.ok && res.status !== 404) throw await failed(res);
+    return res.ok;
+  };
+
+  if (found && (await update(found))) return found;
+  // Puede que no deje leer las rutinas, pero sí escribir en la que ya se conoce.
+  if (known && known !== found && (await update(known))) return known;
+
+  const res = await send("POST", "/v1/routines", { routine: { ...routine, folder_id: null } });
+  if (!res.ok) throw await failed(res);
   const data = await res.json().catch(() => null);
   const created = Array.isArray(data?.routine) ? data.routine[0] : (data?.routine ?? data);
-  return typeof created?.id === "string" ? (created.id as string) : undefined;
+  if (typeof created?.id === "string") return created.id as string;
+  return (await getRoutines(token).catch(() => [])).find((r) => ours(r.title))?.id;
 }

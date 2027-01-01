@@ -1,6 +1,7 @@
 import { MESSAGES, type Lang } from "../i18n";
+import type { Kind } from "../muscles";
 
-export type MailKind = { kind: "confirm" } | { kind: "break"; level: 1 | 2; days: number } | { kind: "lost" };
+export type MailKind = { kind: "confirm" } | { kind: "break"; level: 1 | 2; days: number; easy?: Kind } | { kind: "lost" };
 export type Mail = { subject: string; html: string; text: string };
 
 const COLORS = { bg: "#e9f1fe", sky: "#9ec8fa", ink: "#1f3058", main: "#38548f", soft: "#4f628c", well: "#dfe9fb" };
@@ -18,7 +19,7 @@ export function buildMail(what: MailKind, lang: Lang, base: string, token: strin
         : {
             subject: t.says.off.title[what.level - 1](what.days),
             title: t.says.off.title[what.level - 1](what.days),
-            text: what.level === 1 ? t.mail.first : t.says.off.long,
+            text: what.easy ? t.alerts.ready(what.easy === "mixed" ? null : t.kinds[what.easy].toLowerCase()) : what.level === 1 ? t.mail.first : t.says.off.long,
             cat: what.level === 1 ? "sad" : "very-sad",
             main: { label: t.replies.easy, url: `${base}/?open=session` },
             others: [

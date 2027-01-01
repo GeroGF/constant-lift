@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { findByCookie, freshAccess } from "@/lib/alerts/store";
-import { getConfig, refreshTokens } from "@/lib/hevy";
+import { findByCookie, freshAccess, LostError } from "@/lib/alerts/store";
+import { getConfig, HevyError, refreshTokens } from "@/lib/hevy";
 import { isOpen } from "@/lib/open";
-import { accessCookie, COOKIES, cookieOptions, clearSession, saveSession } from "@/lib/session";
+import { accessCookie, COOKIES, cookieOptions, saveSession } from "@/lib/session";
+
+class NoSession extends Error {}
 
 // El acceso de Hevy caduca pronto. Aquí se cambia por uno nuevo.
 export async function GET(request: NextRequest) {
@@ -20,15 +22,15 @@ export async function GET(request: NextRequest) {
       return res;
     }
     const token = request.cookies.get(COOKIES.refresh)?.value;
-    if (!token) throw new Error("no hay sesión");
+    if (!token) throw new NoSession("no hay sesión");
     const res = NextResponse.redirect(home);
     saveSession(res, await refreshTokens(token));
     return res;
   } catch (error) {
     console.error("No se pudo renovar la sesión:", (error as Error).message);
-    const res = NextResponse.redirect(new URL("/?error=expired", base));
-    // La cookie de avisos se queda: al volver a conectar, siguen donde estaban.
-    clearSession(res);
-    return res;
+    // Solo ha terminado si Hevy rechaza el permiso. Si es un fallo de la red, basta con volver a probar.
+    const over = error instanceof LostError || error instanceof NoSession || (error instanceof HevyError && [400, 401].includes(error.status));
+    // No se borra nada: con dos pestañas a la vez, la otra puede acabar de renovarlo.
+    return NextResponse.redirect(new URL(over ? "/?error=expired" : "/?error=down", base));
   }
 }

@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isTimeZone } from "@/lib/alerts/decide";
 import { GoneError, PushError, readTarget, sendPush } from "@/lib/alerts/push";
 import { LimitError, sendMail } from "@/lib/alerts/send";
-import { alertsEnabled, changeEmail, create, findByCookie, mailEnabled, pause, readState, remove, saveState, setPush } from "@/lib/alerts/store";
+import { alertsEnabled, changeEmail, create, findByCookie, mailEnabled, pause, readState, remove, saveState, setPush, setReady } from "@/lib/alerts/store";
 import { getWorkoutDates, HevyError } from "@/lib/hevy";
 import { isLang } from "@/lib/i18n";
 import { sameOrigin } from "@/lib/origin";
@@ -20,6 +20,7 @@ async function readBody(request: NextRequest) {
 const details = (body: Record<string, unknown>) => ({
   ...readState(body),
   lang: isLang(body.lang) ? body.lang : ("en" as const),
+  unit: body.unit === "lb" ? ("lb" as const) : ("kg" as const),
   tz: isTimeZone(body.tz) ? body.tz : "UTC",
 });
 
@@ -89,11 +90,15 @@ export async function POST(request: NextRequest) {
   }
 }
 
-/** Pausar un mes, o reanudar. */
+/** Pausar un mes o reanudar, y dejar o no la sesión fácil en Hevy. */
 export async function PATCH(request: NextRequest) {
   if (!sameOrigin(request)) return fail("origin", 403);
   const body = await readBody(request);
   const sub = await findByCookie(request.cookies.get(COOKIES.alerts)?.value);
+  if (sub && typeof body?.ready === "boolean") {
+    await setReady(sub.id, body.ready, details(body).unit);
+    return NextResponse.json({ ready: body.ready, readyProblem: null });
+  }
   if (!sub || typeof body?.pause !== "boolean") return fail("invalid", 400);
   const until = body.pause ? new Date(Date.now() + MONTH * 1000) : null;
   await pause(sub.id, until);

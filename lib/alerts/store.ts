@@ -1,3 +1,5 @@
+import type { Unit } from "../comeback";
+import { parseEasy, type EasySaved } from "../easy";
 import { getConfig, HevyError, refreshTokens, type HevyTokens } from "../hevy";
 import { isLang, type Lang } from "../i18n";
 import { parseMarks, type Marks } from "../marks";
@@ -25,7 +27,14 @@ export type Subscriber = State & {
   lost: boolean;
   sentFor: string | null;
   sentLevel: number;
+  /** Si falta, se le deja la sesión fácil en Hevy. */
+  ready: boolean;
+  /** Por qué no se pudo la última vez, si es algo que puede arreglar. */
+  readyProblem: ReadyProblem | null;
+  unit: Unit;
+  easy: EasySaved | null;
 };
+export type ReadyProblem = "limit" | "scope";
 
 function toSubscriber(r: Record<string, unknown>): Subscriber {
   return {
@@ -45,6 +54,10 @@ function toSubscriber(r: Record<string, unknown>): Subscriber {
     note: parseNote(JSON.stringify(r.note)),
     sentFor: r.sent_for as string | null,
     sentLevel: r.sent_level as number,
+    ready: r.ready as boolean,
+    readyProblem: r.ready_problem === "limit" || r.ready_problem === "scope" ? r.ready_problem : null,
+    unit: r.unit === "lb" ? "lb" : "kg",
+    easy: parseEasy(r.easy),
   };
 }
 
@@ -64,16 +77,16 @@ export async function findById(id: string) {
   return row ? toSubscriber(row) : null;
 }
 
-export type Details = State & { lang: Lang; email?: string };
+export type Details = State & { lang: Lang; unit: Unit; email?: string };
 
 /** Da de alta a alguien, aún sin ningún canal activo. Devuelve el valor de su cookie. */
 export async function create(d: Details, username: string | undefined, hevyUser: string | undefined, refreshToken: string) {
   const sql = await db();
   const secret = newSecret();
   const [row] = await sql`
-    insert into alerts (secret_hash, username, hevy_user, email, lang, tz, refresh_token, marks, phase, injured, start_days, note)
+    insert into alerts (secret_hash, username, hevy_user, email, lang, tz, refresh_token, marks, phase, injured, start_days, note, unit)
     values (${hash(secret)}, ${username ?? null}, ${hevyUser ?? null}, ${d.email ?? null}, ${d.lang}, ${d.tz}, ${seal(refreshToken)},
-            ${sql.json(d.marks)}, ${d.phase ? sql.json(d.phase) : null}, ${d.injured}, ${d.start ?? null}, ${d.note ? sql.json(d.note) : null})
+            ${sql.json(d.marks)}, ${d.phase ? sql.json(d.phase) : null}, ${d.injured}, ${d.start ?? null}, ${d.note ? sql.json(d.note) : null}, ${d.unit})
     returning id`;
   return { id: row.id as string, cookie: `${row.id}.${secret}` };
 }
@@ -83,11 +96,11 @@ export async function changeEmail(id: string, email: string) {
   await sql`update alerts set email = ${email}, confirmed = confirmed and email = ${email} where id = ${id}`;
 }
 
-export async function saveState(id: string, s: State & { lang: Lang }) {
+export async function saveState(id: string, s: State & { lang: Lang; unit: Unit }) {
   const sql = await db();
   await sql`
     update alerts set marks = ${sql.json(s.marks)}, phase = ${s.phase ? sql.json(s.phase) : null},
-      injured = ${s.injured}, start_days = ${s.start ?? null}, note = ${s.note ? sql.json(s.note) : null}, tz = ${s.tz}, lang = ${s.lang} where id = ${id}`;
+      injured = ${s.injured}, start_days = ${s.start ?? null}, note = ${s.note ? sql.json(s.note) : null}, tz = ${s.tz}, lang = ${s.lang}, unit = ${s.unit} where id = ${id}`;
 }
 
 /** Activa los avisos en un dispositivo. Si ya estaba en otra alta, la nueva la sustituye. */
@@ -107,6 +120,21 @@ export async function dropPush(id: string) {
 export async function pause(id: string, until: Date | null) {
   const sql = await db();
   await sql`update alerts set paused_until = ${until} where id = ${id}`;
+}
+
+export async function setReady(id: string, ready: boolean, unit: Unit) {
+  const sql = await db();
+  await sql`update alerts set ready = ${ready}, ready_problem = null, unit = ${unit} where id = ${id}`;
+}
+
+export async function setEasy(id: string, easy: EasySaved) {
+  const sql = await db();
+  await sql`update alerts set easy = ${sql.json(easy)}, ready_problem = null where id = ${id}`;
+}
+
+export async function setReadyProblem(id: string, problem: ReadyProblem) {
+  const sql = await db();
+  await sql`update alerts set ready_problem = ${problem} where id = ${id}`;
 }
 
 /** Confirma el correo. Si esa dirección ya estaba en otra alta, la nueva la sustituye. */

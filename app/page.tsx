@@ -9,9 +9,10 @@ import { buildView } from "@/lib/view";
 import type { AlertsState } from "./alerts";
 import { Dashboard, type Saved } from "./dashboard";
 import { Fresh } from "./fresh";
+import type { InHevy } from "./session";
 import { Footer, Header, Landing, NoWorkouts, type ErrorCode } from "./shell";
 
-const ERRORS: ErrorCode[] = ["config", "state", "denied", "token", "expired"];
+const ERRORS: ErrorCode[] = ["config", "state", "denied", "token", "expired", "down"];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string; open?: string }> }) {
   const jar = await cookies();
@@ -44,11 +45,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   // Si la base de datos falla, la página se ve igual pero sin los avisos.
   let alerts: AlertsState | undefined;
   let saved: Saved | undefined;
+  let easy: InHevy | undefined;
   if (alertsEnabled()) {
     try {
       const base = { push: false, publicKey: pushKeys().publicKey, mail: mailEnabled() };
       const sub = await findByCookie(jar.get(COOKIES.alerts)?.value);
-      alerts = sub ? { ...base, push: sub.push !== null, email: sub.email, confirmed: sub.confirmed, pausedUntil: sub.pausedUntil?.toISOString() ?? null } : base;
+      alerts = sub ? { ...base, push: sub.push !== null, email: sub.email, confirmed: sub.confirmed, pausedUntil: sub.pausedUntil?.toISOString() ?? null, ready: sub.ready, readyProblem: sub.readyProblem } : base;
+      // En cuanto entrena, lo guardado para el parón anterior deja de contar.
+      if (sub?.easy && sub.easy.after === workouts[0]?.start_time) easy = { workout: sub.easy.workout, cut: sub.easy.cut, unit: sub.easy.unit, title: sub.easy.title };
       // Sin un canal activo, los cambios ya no llegan al servidor: manda lo de este navegador.
       if (sub && (sub.push || sub.email)) saved = { marks: sub.marks, phase: sub.phase, injured: sub.injured, note: sub.note ?? null, start: sub.start ?? null };
     } catch (e) {
@@ -59,7 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
   return (
     <main>
       <Header username={username} connected help={view !== null} />
-      {view ? <Dashboard username={username ?? ""} alerts={alerts} saved={saved} open={isOpen(open) ? open : undefined} {...view} /> : <NoWorkouts />}
+      {view ? <Dashboard username={username ?? ""} alerts={alerts} saved={saved} easy={easy} open={isOpen(open) ? open : undefined} {...view} /> : <NoWorkouts />}
       <Fresh known={workouts.map((w) => w.id)} now={now} />
       <Footer />
     </main>

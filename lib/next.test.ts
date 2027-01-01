@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { freshFor, KNOWN, type Fresh } from "./fresh";
+import { freshFor, KNOWN } from "./fresh";
 import type { HevyWorkout } from "./hevy";
 import type { Kind } from "./muscles";
-import { planNext, tipFor, whoseTurn, type Mode } from "./next";
+import { planNext, whoseTurn, type Mode } from "./next";
 
 const now = Date.UTC(2027, 0, 20, 20);
 type Lifts = Record<string, [number, number[]]>;
@@ -99,55 +99,15 @@ test("no propone lo que se entrenó ayer si hay algo más descansado", () => {
   assert.deepEqual([turn.groups[0].group, turn.after], ["legs", null]);
 });
 
-const worked = {
-  squat: { main: "Quads", also: ["Glutes"] }, legcurl: { main: "Hamstrings", also: [] }, calf: { main: "Calves", also: [] },
-  deadlift: { main: "Hamstrings", also: ["Glutes"] }, thrust: { main: "Glutes", also: [] }, bridge: { main: "Glutes", also: [] },
-};
-const tip = (list: HevyWorkout[], mode: Mode = "keep", fresh: Fresh = {}) => tipFor({ workouts: list, kinds, assisted: [], worked, fresh }, "legs", mode, "kg", now);
-const three = [8, 8, 8];
-
-test("recomienda un ejercicio conocido para el músculo que menos se trabaja", () => {
-  const usual: Lifts = { squat: [90, three], legcurl: [40, three], calf: [60, three] };
-  const list = [w(2, "legs", usual), w(9, "legs", usual), w(40, "legs", { ...usual, thrust: [80, [10, 10, 10, 10]] }), w(47, "legs", { ...usual, thrust: [80, three] }), w(54, "legs", { ...usual, bridge: [50, three] })];
-  const t = tip(list)!;
-  assert.deepEqual([t.exercise.title, t.muscle, t.sets, t.top, t.topSets], ["thrust", "Glutes", 0, "Quads", 6]);
-  assert.deepEqual([t.exercise.sets.length, t.exercise.sets[0].weight_kg, t.exercise.change], [3, 62.5, "rusty"]);
-  const p = planNext({ workouts: list, kinds, assisted: [] }, "legs", "keep", "kg", now, t)!;
-  assert.deepEqual(p.exercises.map((e) => e.title), ["squat", "legcurl", "calf", "thrust"]);
-  assert.equal(tip(list, "busy"), null, "con poco tiempo no se añade nada");
-});
-
-test("no recomienda nada si no hace falta o no lo ha hecho nunca", () => {
-  const even: Lifts = { squat: [90, three], legcurl: [40, three], calf: [60, three], thrust: [80, three] };
-  assert.equal(tip([w(2, "legs", even), w(9, "legs", even)]), null, "todo va parejo");
-  const quads: Lifts = { squat: [90, three] };
-  assert.equal(tip([w(2, "legs", quads), w(9, "legs", quads)]), null, "no los conoce, y Hevy no tiene ninguno nuevo que darle");
-  assert.equal(tip([w(20, "legs", quads), w(27, "legs", { ...quads, legcurl: [40, three] })]), null, "primero hay que volver");
-});
-
-test("si no tiene ningún ejercicio de ese músculo, propone uno nuevo sin inventarse el peso", () => {
-  const quads: Lifts = { squat: [90, three] };
-  const list = [w(2, "legs", quads), w(9, "legs", quads)];
-  const fresh = { Hamstrings: { id: "11A123F3", title: "Seated Leg Curl (Machine)" } };
-  const t = tip(list, "build", fresh)!;
-  assert.deepEqual([t.exercise.title, t.muscle, t.exercise.change], ["Seated Leg Curl (Machine)", "Hamstrings", "new"]);
-  assert.deepEqual(t.exercise.sets, [1, 2, 3].map(() => ({ type: "normal", weight_kg: null, reps: 10, distance_meters: null, duration_seconds: null })));
-  assert.equal(planNext({ workouts: list, kinds, assisted: [] }, "legs", "build", "kg", now, t)!.exercises.at(-1)!.exercise_template_id, "11A123F3");
-  assert.equal(tip(list, "busy", fresh), null);
-  assert.equal(tip([w(20, "legs", quads), w(27, "legs", quads)], "build", fresh), null, "primero hay que volver");
-  // Conoce el curl femoral: se le propone ese, no el nuevo.
-  assert.equal(tip([...list, w(60, "legs", { ...quads, legcurl: [40, three] })], "build", fresh)!.exercise.title, "legcurl");
-});
-
 test("los nuevos salen de Hevy, del músculo que falta y con lo que ya usa", () => {
   const raw: Record<string, string> = { Hamstrings: "hamstrings", Glutes: "glutes", Quads: "quadriceps", Calves: "calves" };
   const catalog = Object.entries(raw).flatMap(([m, g]) => KNOWN[m].map(([id, title]) => ({ id, title, primary_muscle_group: g, secondary_muscle_groups: [] })));
   const mine = { id: "squat", primary_muscle_group: "quadriceps", secondary_muscle_groups: ["glutes"] };
-  const go = (title: string, templates = catalog) => { const x = w(2, "legs", { squat: [90, three] }); x.exercises[0].title = title; return freshFor([x], [mine, ...templates]); };
-  assert.deepEqual(Object.values(go("Hack Squat (Machine)")).map((e) => e.title), ["Seated Leg Curl (Machine)", "Hip Thrust (Machine)", "Standing Calf Raise"], "de cuádriceps ya tiene, y de pecho Hevy no dio ninguno");
-  assert.equal(go("Sentadilla (mancuerna)").Hamstrings.title, "Romanian Deadlift (Dumbbell)");
-  assert.equal(go("Sentadilla (barra)").Glutes.title, "Hip Thrust (Barbell)");
-  assert.equal(go("Squat", catalog.filter((t) => t.id !== "11A123F3")).Hamstrings.title, "Lying Leg Curl (Machine)", "si Hevy lo quita, el siguiente");
+  const go = (title: string, templates = catalog) => { const x = w(2, "legs", { squat: [90, [8, 8, 8]] }); x.exercises[0].title = title; return freshFor([x], [mine, ...templates]); };
+  assert.deepEqual(Object.entries(go("Hack Squat (Machine)")).map(([m, l]) => [m, l[0].title]), [["Quads", "Leg Press (Machine)"], ["Hamstrings", "Seated Leg Curl (Machine)"], ["Glutes", "Hip Thrust (Machine)"], ["Calves", "Standing Calf Raise"]], "de pecho Hevy no dio ninguno");
+  assert.equal(go("Sentadilla (mancuerna)").Hamstrings[0].title, "Romanian Deadlift (Dumbbell)");
+  assert.equal(go("Sentadilla (barra)").Glutes[0].title, "Hip Thrust (Barbell)");
+  assert.equal(go("Squat", catalog.filter((t) => t.id !== "11A123F3")).Hamstrings[0].title, "Lying Leg Curl (Machine)", "si Hevy lo quita, el siguiente");
   assert.deepEqual(go("Squat", []), {});
 });
 
@@ -188,7 +148,7 @@ test("avisa de lo que lleva semanas sin subir y propone una semana suave", () =>
   const weeks = (n: number, reps = (_: number) => 8) => Array.from({ length: n }, (_, i) => w(2 + i * 7, "push", { bench: [80, [reps(i), reps(i)]], dip: [20 - i, [8]] }));
   const p = plan(weeks(6), "push");
   assert.deepEqual(p.stuck, { id: "bench", title: "bench", weeks: 5, kg: 70, reps: 10 });
-  const soft = planNext({ workouts: weeks(6), kinds, assisted: [] }, "push", "build", "kg", now, null, true)!.exercises[0];
+  const soft = planNext({ workouts: weeks(6), kinds, assisted: [] }, "push", "build", "kg", now, true)!.exercises[0];
   assert.deepEqual([soft.change, soft.sets.map((x) => [x.weight_kg, x.reps])], ["reset", [[70, 10], [70, 10]]]);
   assert.equal(plan(weeks(4), "push").stuck, null, "tres semanas aún no es atasco");
   assert.equal(plan(weeks(6, (i) => (i < 2 ? 9 : 8)), "push").stuck, null, "acaba de mejorar");
