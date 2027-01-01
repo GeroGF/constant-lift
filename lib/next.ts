@@ -1,7 +1,6 @@
 // La próxima sesión: qué grupo toca, con qué ejercicios y con cuánto peso. Todo sale de los
 // entrenos de la persona. Solo se propone algo nuevo si no tiene nada para un músculo, y ella decide.
 import { pairUp, ramp, usualCount, warmupFor, type PlannedExercise, type PlannedSet } from "./comeback";
-import type { Fresh } from "./fresh";
 import { learnGym, type Gym, type Unit } from "./gym";
 import type { HevyWorkout } from "./hevy";
 import type { Kind, Worked } from "./muscles";
@@ -339,11 +338,27 @@ export function planNext(
   const turns = rotate(family);
   const replaced = new Map([...turns].map(([id, e]) => [e.exercise_template_id, family[0].exercises.find((x) => x.exercise_template_id === id)!.title]));
   const list = family[0].exercises.map((e) => { const other = turns.get(e.exercise_template_id); return other ? { ...other, superset_id: null } : e; });
+  const has = (w: HevyWorkout, id: string) => w.exercises.some((x) => x.exercise_template_id === id);
   for (const e of family.flatMap((w) => w.exercises)) {
+    const id = e.exercise_template_id;
     // Si lleva tres veces seguidas sin hacerlo, no se le olvidó: lo dejó.
-    const often = family.slice(0, 3).some((w) => ids(w).has(e.exercise_template_id)) && family.filter((w) => ids(w).has(e.exercise_template_id)).length >= family.length * 0.6;
+    const often = family.slice(0, 3).some((w) => has(w, id)) && family.filter((w) => has(w, id)).length >= family.length * 0.6;
+    if (!often || list.some((x) => x.exercise_template_id === id)) continue;
     // Su superserie era de otro día: aquí se juntaría con quien no toca.
-    if (often && !list.some((x) => x.exercise_template_id === e.exercise_template_id)) list.push({ ...e, superset_id: null });
+    const mine = { ...e, superset_id: null };
+    // ¿Hizo otro del mismo músculo en su lugar? Uno que nunca hace junto a este.
+    const at = worked?.[id] ? list.findIndex((x) => worked[x.exercise_template_id]?.main === worked[id].main && !family.some((w) => has(w, id) && has(w, x.exercise_template_id))) : -1;
+    if (at !== -1) {
+      // Dos veces seguidas es que ha cambiado. Una, que la máquina estaba ocupada: vuelve el suyo, y no los dos.
+      if (family.length > 1 && has(family[1], list[at].exercise_template_id)) continue;
+      replaced.set(id, list[at].title);
+      list[at] = mine;
+      continue;
+    }
+    // Lo que se saltó vuelve a su sitio: la banca no va al final porque un día no la hiciera.
+    const order = family.find((w) => has(w, id))!.exercises.map((x) => x.exercise_template_id);
+    const after = list.findIndex((x) => order.indexOf(x.exercise_template_id) > order.indexOf(id));
+    list.splice(after === -1 ? list.length : after, 0, mine);
   }
 
   const exercises: NextExercise[] = [];

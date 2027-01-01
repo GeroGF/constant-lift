@@ -102,7 +102,7 @@ export function Next({ now, workouts, kinds, worked, fresh, assisted, mode, unit
   // Con uno ya añadido, o si acaba de decir que no, no se insiste con otro.
   const stuck = plan.stuck && !edits.swap[plan.stuck.id] && !edits.drop.includes(plan.stuck.id) ? plan.stuck : null;
   const free = advice && edits.add.length === 0 && said.length === 0 ? advice : null;
-  const show = missing && group === missing.part ? "lack" : edits.soft ? "stuck" : free?.urgent ? "advice" : stuck ? "stuck" : free ? "advice" : null;
+  const show = missing && group === missing.part ? "lack" : edits.soft && stuck ? "stuck" : free?.urgent ? "advice" : stuck ? "stuck" : free ? "advice" : null;
   const offered = show === "advice" ? exerciseFor(data, free!.options[pick % free!.options.length], mode, unit, now) : null;
 
   function headline(a: NonNullable<typeof advice>) {

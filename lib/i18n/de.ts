@@ -384,7 +384,7 @@ export const de: Messages = {
     size: (n, m) => `${n} ${n === 1 ? "Übung" : "Übungen"}${m ? `, etwa ${m}\u00a0Min.` : ""}`,
     gap: (d, m) => `${d} nicht trainiert: ${m}.`, never: (m) => `Nie trainiert: ${m}.`,
     low: (m, n) => `${m}: ${n} ${n === 1 ? "Satz" : "Sätze"} pro Woche. Mindestens 4 sollten es sein.`,
-    setsWhy: (least, most) => `Deine Sätze pro Woche im Schnitt: ${least}, ${most}. Studien empfehlen mindestens 4 pro Muskel.`,
+    setsWhy: (least, most) => `Deine Sätze pro Woche im Schnitt: ${least}, ${most}. Eine Übersichtsarbeit empfiehlt mindestens 4 pro Muskel.`,
     other: "Andere Übung", change: "Austauschen", take: "Entfernen", taken: "Entfernt:", atEnd: "am Ende der Einheit", empty: "Es ist nichts mehr übrig. Mach etwas rückgängig, um zu speichern.",
     stuckHow: (weight, reps) => `Probier eine Woche mit ${weight} und ${reps} Wiederholungen. Danach zurück zu deinem Gewicht und weiter steigern.`,
     tipWhy: (least, most) => `Deine Sätze der letzten 4 Wochen: ${least}, ${most}.`, add: "Hinzufügen",

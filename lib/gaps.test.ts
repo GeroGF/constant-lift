@@ -157,6 +157,20 @@ test("cada ejercicio se puede cambiar por otro del mismo músculo, o quitar", ()
   assert.equal(go({ drop: ["bench", "ohp", "tri"] }).exercises.length, 0);
 });
 
+test("cambiar un ejercicio un día no mete los dos al siguiente", () => {
+  const push = (first: (k: number) => string[]) => names(next(person((i) => (i % 2 ? PULL : [...first(i / 2), "ohp", "tri"])), "push"));
+  // La máquina estaba ocupada: vuelve la suya, en su sitio, y dice qué hizo la otra vez.
+  assert.deepEqual(push((k) => [k === 0 ? "dumb" : "bench"]), PUSH);
+  assert.equal(next(person((i) => (i % 2 ? PULL : [i === 0 ? "dumb" : "bench", "ohp", "tri"])), "push")!.exercises[0].instead, MOVES.dumb[0]);
+  assert.deepEqual(push((k) => [k === 0 || k === 5 ? "dumb" : "bench"]), PUSH, "aunque le pase de vez en cuando");
+  // Dos seguidas es que ha cambiado de ejercicio.
+  assert.deepEqual(push((k) => [k < 2 ? "dumb" : "bench"]), ["dumb", "ohp", "tri"]);
+  // Si se la saltó, vuelve la primera y no al final.
+  assert.deepEqual(push((k) => (k === 0 ? [] : ["bench"])), PUSH);
+  // Y quien hace las dos siempre, sigue haciendo las dos.
+  assert.deepEqual(push((k) => (k === 0 ? ["dumb"] : ["bench", "dumb"])), ["bench", "dumb", "ohp", "tri"]);
+});
+
 test("lo que llega del navegador se comprueba", () => {
   assert.deepEqual(readEdits({ add: ["a1"], drop: [], swap: { b: "c" }, soft: true, peso: 300 }), { add: ["a1"], drop: [], swap: { b: "c" }, soft: true });
   for (const bad of [null, "x", {}, { add: "a", drop: [], swap: {} }, { add: ["<b>"], drop: [], swap: {} }, { add: [], drop: [], swap: { a: 3 } }, { add: Array(20).fill("a"), drop: [], swap: {} }]) assert.equal(readEdits(bad), null);

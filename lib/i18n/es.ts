@@ -382,7 +382,7 @@ export const es: Messages = {
     size: (n, m) => `${n} ${n === 1 ? "ejercicio" : "ejercicios"}${m ? `, unos ${m}\u00a0min` : ""}`,
     gap: (d, m) => `Hace ${d} que no entrenas ${m}.`, never: (m) => `No entrenas ${m}.`,
     low: (m, n) => `${m}: ${n} ${n === 1 ? "serie" : "series"} por semana. Lo mínimo son 4.`,
-    setsWhy: (least, most) => `Tus series por semana, de media: ${least}, ${most}. Los estudios recomiendan al menos 4 por músculo.`,
+    setsWhy: (least, most) => `Tus series por semana, de media: ${least}, ${most}. Una revisión de estudios recomienda al menos 4 por músculo.`,
     other: "Otro ejercicio", change: "Cambiar por otro", take: "Quitar", taken: "Has quitado:", atEnd: "al final de la sesión", empty: "No queda nada que hacer. Deshaz algo para guardarla.",
     stuckHow: (weight, reps) => `Prueba una semana con ${weight} y ${reps} repeticiones. Después vuelve a tu peso y sigue subiendo.`,
     tipWhy: (least, most) => `Tus series de las últimas 4 semanas: ${least}, ${most}.`, add: "Añadirlo",

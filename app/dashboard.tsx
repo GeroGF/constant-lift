@@ -554,9 +554,9 @@ function Content(p: Props & { unsent: boolean }) {
   // Con una lesión, o sin entrenos que se puedan clasificar, no hay próxima sesión.
   const turn = useMemo(() => {
     const group = whoseTurn(p.workouts, p.kinds, p.now)?.groups[0].group;
-    const plan = group && planNext({ workouts: p.workouts, kinds: p.kinds, assisted: p.assisted }, group, active?.kind ?? "keep", unit, p.now);
+    const plan = group && planNext({ workouts: p.workouts, kinds: p.kinds, assisted: p.assisted, worked: p.worked }, group, active?.kind ?? "keep", unit, p.now);
     return plan ? { group, minutes: plan.minutes } : null;
-  }, [p.workouts, p.kinds, p.assisted, p.now, active?.kind, unit]);
+  }, [p.workouts, p.kinds, p.assisted, p.worked, p.now, active?.kind, unit]);
   // Tras unas vacaciones, una lesión o un descanso largo no hay culpa, pero el cuerpo también ha parado: se vuelve igual de poco a poco.
   const gone = timeAway(p.days, lastDay, today, marks);
   const reason = injured ? "sick" : gone.reason;
@@ -829,7 +829,7 @@ function Content(p: Props & { unsent: boolean }) {
               <div className="board train">
                 <section id="phase" className="card pad session next">
                   <Goal now={p.now} phase={phase} onPhase={(next) => changePhase(today === monday && progress.done > 0 && learned ? keepWeek(next, phase, monday, goals.get(monday) ?? learned.usual, learned) : next)} learned={goal && !active ? goal : learned} start={known ? null : start} onStart={changeStart} open={choosing} onOpen={setChoosing} />
-                  {hasNext && !stopped && !returning && <Next now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} username={p.username} demo={p.demo} />}
+                  {hasNext && !stopped && !returning && <Next key={p.workouts[0].id} now={p.now} workouts={p.workouts} kinds={p.kinds} worked={p.worked} fresh={p.fresh} assisted={p.assisted} mode={active?.kind ?? "keep"} unit={unit} onUnit={changeUnit} username={p.username} demo={p.demo} />}
                   {(stopped || returning) && p.comeback.length > 0 && (
                     <Session
                       day={daysAway} workouts={p.comeback} history={p.workouts} assisted={p.assisted} unit={unit} onUnit={changeUnit}

@@ -137,6 +137,12 @@ export function assistedIds(templates: { id: string; type?: string }[]) {
   return new Set(templates.filter((t) => t.type === "bodyweight_assisted_reps").map((t) => t.id));
 }
 
+/** Para volver sirve el último entreno de verdad: no un rato de core o de cardio, salvo que no haga otra cosa. */
+export function forReturn(workouts: HevyWorkout[], kinds: Record<string, string>) {
+  const real = workouts.filter((w) => kinds[w.id] !== "core" && kinds[w.id] !== "mixed");
+  return recentDistinct(real.length ? real : workouts);
+}
+
 /** Los últimos entrenos distintos, para poder elegir cuál repetir. */
 export function recentDistinct(workouts: HevyWorkout[], max = 4) {
   const seen = new Set<string>();

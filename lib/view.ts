@@ -1,5 +1,5 @@
 import { freshFor, type Fresh } from "./fresh";
-import { assistedIds, recentDistinct } from "./comeback";
+import { assistedIds, forReturn } from "./comeback";
 import type { ExerciseTemplate, HevyWorkout } from "./hevy";
 import { musclesWorked, muscleStatus, sortWorkouts, type Kind, type MuscleStatus, type Part, type Worked } from "./muscles";
 import { daysSince, getRhythm, goalFrom, pastBreaks, weeklyPace } from "./rhythm";
@@ -58,7 +58,7 @@ export function buildView(
     muscles: templates && muscleStatus(workouts, templates, now),
     worked: templates ? musclesWorked(workouts, templates) : {},
     fresh: templates ? freshFor(workouts, templates) : {},
-    comeback: templates ? recentDistinct(workouts).map(slim) : [],
+    comeback: templates ? forReturn(workouts, sortWorkouts(workouts, templates).kinds).map(slim) : [],
     assisted: templates ? [...assistedIds(templates)] : [],
   };
 }

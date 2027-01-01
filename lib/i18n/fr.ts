@@ -382,7 +382,7 @@ export const fr: Messages = {
     size: (n, m) => `${n} ${n === 1 ? "exercice" : "exercices"}${m ? `, environ ${m}\u00a0min` : ""}`,
     gap: (d, m) => `${d} sans entraînement\u00a0: ${m}.`, never: (m) => `Jamais entraîné\u00a0: ${m}.`,
     low: (m, n) => `${m}\u00a0: ${n} ${n === 1 ? "série" : "séries"} par semaine. Le minimum est de 4.`,
-    setsWhy: (least, most) => `Tes séries par semaine, en moyenne\u00a0: ${least}, ${most}. Les études en recommandent au moins 4 par muscle.`,
+    setsWhy: (least, most) => `Tes séries par semaine, en moyenne\u00a0: ${least}, ${most}. Une revue d'études en recommande au moins 4 par muscle.`,
     other: "Un autre exercice", change: "Remplacer", take: "Retirer", taken: "Retiré\u00a0:", atEnd: "à la fin de la séance", empty: "Il ne reste plus rien. Annule un changement pour enregistrer.",
     stuckHow: (weight, reps) => `Essaie une semaine avec ${weight} et ${reps} répétitions. Puis reprends ta charge et continue de monter.`,
     tipWhy: (least, most) => `Tes séries des 4 dernières semaines : ${least}, ${most}.`, add: "L'ajouter",

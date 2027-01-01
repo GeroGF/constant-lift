@@ -255,6 +255,7 @@ It's built from your own workouts:
 - **It notices what you leave behind.** *"You haven't trained core in 5 weeks."* It counts your sets per week and how long it's been, looks at what today's session already covers, and recommends one exercise: one of yours if you have it, or a well-known one from Hevy's library with no weight, so you start light. Don't like it? Tap **Another exercise**. It only ever gives you one piece of advice at a time, the one that matters most.
 - **Core goes where you do it.** If you train it on its own days, it gets its own button. If not, it goes at the end of the session, when it doesn't get in the way of the big lifts.
 - **You have the last word.** Machine taken, or something hurts? Tap an exercise to swap it for another one for the same muscle, or take it out. What you see is what gets saved.
+- **One odd day doesn't change your routine.** If you swapped the bench for dumbbells because it was taken, next time you get your bench back, in its place. Do it twice in a row and it understands you've switched.
 - **A short day doesn't shrink your plan.** If you only had time for one set, next time you get your usual ones back. Do fewer for a few sessions and it takes the hint.
 - **Save to Hevy** puts it in your routines, with your warm-up sets and your rest times. It always updates the same one, so they don't pile up.
 

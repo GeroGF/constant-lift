@@ -1,7 +1,7 @@
 // Que las rutinas las firmaría un entrenador: con errores al apuntar, días cortos, máximos y mil historiales distintos.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { forHevy, planComeback, recentDistinct, type Unit } from "./comeback";
+import { forHevy, forReturn, planComeback, recentDistinct, type Unit } from "./comeback";
 import { learnGym } from "./gym";
 import type { HevyWorkout } from "./hevy";
 import type { Kind } from "./muscles";
@@ -99,4 +99,12 @@ test("con miles de historiales al azar nunca sale una barbaridad", () => {
       if (name === "fácil") assert.ok(plan.length > 0, `${where}: vacía`);
     }
   }
+});
+
+test("se vuelve con el último entreno de verdad, no con un rato de core o de cardio", () => {
+  const list = [day(6, [lift("plank", [set(null, null)], null, "Plank")]), day(8, [lift("run", [set(null, null)], null, "Running")]), ...usual];
+  const kinds = { w6: "core", w8: "mixed", ...Object.fromEntries(usual.map((w) => [w.id, "push"])) };
+  assert.equal(forReturn(list, kinds)[0].id, "w9");
+  // Quien solo corre, vuelve corriendo.
+  assert.equal(forReturn(list.slice(0, 2), kinds)[0].id, "w6");
 });

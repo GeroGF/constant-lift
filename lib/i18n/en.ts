@@ -381,7 +381,7 @@ export const en = {
     size: (n: number, m: number) => `${n} ${n === 1 ? "exercise" : "exercises"}${m ? `, about ${m}\u00a0min` : ""}`,
     gap: (d: string, m: string) => `You haven't trained ${m} in ${d}.`, never: (m: string) => `You don't train ${m}.`,
     low: (m: string, n: number) => `${m}: ${n} ${n === 1 ? "set" : "sets"} a week. The minimum is 4.`,
-    setsWhy: (least: string, most: string) => `Your sets per week, on average: ${least}, ${most}. Studies suggest at least 4 for each muscle.`,
+    setsWhy: (least: string, most: string) => `Your sets per week, on average: ${least}, ${most}. A review of studies suggests at least 4 for each muscle.`,
     other: "Another exercise", change: "Swap it", take: "Remove", taken: "Removed:", atEnd: "at the end of the session", empty: "There's nothing left to do. Undo something to save it.",
     stuckHow: (weight: string, reps: number) => `Try one week with ${weight} and ${reps} reps. Then go back to your weight and keep going up.`,
     tipWhy: (least: string, most: string) => `Your sets in the last 4 weeks: ${least}, ${most}.`, add: "Add it",

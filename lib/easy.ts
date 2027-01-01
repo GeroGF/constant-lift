@@ -1,5 +1,5 @@
 // La sesión fácil que se guarda en Hevy: la pide la persona desde la página o la deja el aviso diario.
-import { assistedIds, forHevy, planComeback, recentDistinct, type Unit } from "./comeback";
+import { assistedIds, forHevy, planComeback, forReturn, type Unit } from "./comeback";
 import { learnGym } from "./gym";
 import { saveRoutine, type ExerciseTemplate, type HevyWorkout } from "./hevy";
 import { MESSAGES, type Lang } from "./i18n";
@@ -44,9 +44,10 @@ export async function saveEasy(token: string, known: string | null | undefined, 
 
 /** La que propone la página al abrirla: el último entreno y el peso que le toca tras estos días. */
 export function suggestEasy(workouts: HevyWorkout[], templates: ExerciseTemplate[], daysOff: number) {
-  const workout = recentDistinct(workouts)[0];
+  const { kinds } = sortWorkouts(workouts, templates);
+  const workout = forReturn(workouts, kinds)[0];
   if (!workout) return null;
-  return { workout, cut: learnedCut(lessons(workouts, [...assistedIds(templates)]), daysOff), kind: sortWorkouts(workouts, templates).kinds[workout.id] ?? ("mixed" as const) };
+  return { workout, cut: learnedCut(lessons(workouts, [...assistedIds(templates)]), daysOff), kind: kinds[workout.id] ?? ("mixed" as const) };
 }
 
 export function parseEasy(v: unknown): EasySaved | null {
